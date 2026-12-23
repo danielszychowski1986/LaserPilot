@@ -1,7 +1,8 @@
 """Buduje LaserPilot.exe dla Windows: .venv\\Scripts\\python zbuduj_exe.py
 
 Wynik: dist\\LaserPilot\\LaserPilot.exe oraz dist\\LaserPilot-<wersja>-windows.zip.
-Zapisuje tylko w folderach build i dist. Wymaga: pip install -r requirements-dev.txt
+Zapisuje tylko w folderze dist. Pliki robocze powstają w folderze tymczasowym i są kasowane, bo leży wśród nich
+drugi, niedziałający LaserPilot.exe. Wymaga: pip install -r requirements-dev.txt
 
 Uwaga: nie zmieniaj folderu wyniku na główny. Windows nie odróżnia „LaserPilot” od „laserpilot”,
 więc program nadpisałby własne źródła.
@@ -11,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -19,7 +21,8 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from laserpilot import __version__  # noqa: E402
 
-BUILD, DIST = ROOT / "build", ROOT / "dist"
+_TMP = tempfile.TemporaryDirectory(prefix="laserpilot_budowa_", ignore_cleanup_errors=True)
+BUILD, DIST = Path(_TMP.name), ROOT / "dist"
 DOCS = ("LICENCJA.txt", "LICENCJE-BIBLIOTEK.txt", "ZMIANY.md", "PLANY.md")
 LIBS = ("PySide6_Essentials", "shiboken6", "numpy", "opencv-python-headless", "pillow", "shapely", "pypdfium2", "ezdxf",
         "fonttools", "pyparsing", "typing_extensions", "svgelements", "segno", "pyserial", "pyinstaller")
@@ -85,7 +88,6 @@ def licences(to: Path) -> None:
 
 
 def main() -> int:
-    BUILD.mkdir(exist_ok=True)
     data = [("jezyki", "jezyki"), ("laserpilot/zasoby", "laserpilot/zasoby"), *((d, ".") for d in DOCS)]
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--name", "LaserPilot",
            "--icon", str(make_icon()), "--version-file", str(version_file()), "--distpath", str(DIST),
