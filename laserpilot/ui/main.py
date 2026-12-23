@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QInputDia
 from .. import APP_NAME, __version__, drivers, i18n
 from ..core import geometry as g
 from ..core import ops
-from ..core.devices import Settings, config_dir
+from ..core.devices import Settings, adopt_grbl, config_dir
 from ..core.job import JobError, JobOptions
 from ..core.model import TOOL_BASE, Cut, Document, Layer, Shape
 from ..core.planner import build_plan
@@ -23,6 +23,8 @@ from ..i18n import tr
 from ..formats import IMPORT_FILTER, ImportError_, export_dxf, export_svg, import_file
 from ..formats.lightburn import SETTINGS_EXT
 from ..ruida import protocol as p
+from ..grbl.gcode import MAX_RUN
+from ..grbl.link import alarm_text
 from ..ruida.rdfile import save_rd
 from . import dialogs as dlg
 from . import theme
@@ -346,6 +348,7 @@ class MainWindow(QMainWindow):
         m.error.connect(self._error)
         m.progress.connect(self._progress)
         m.done.connect(self._done)
+        m.result.connect(self._result)
 
     # ------------------------------------------------------------ zdarzenia
     def say(self, t):
@@ -1167,8 +1170,12 @@ class MainWindow(QMainWindow):
         c, r = d.job_origin
         return b[0] + (b[2] - b[0]) * c / 2, b[1] + (b[3] - b[1]) * r / 2
 
-    def options(self) -> JobOptions:
-        return JobOptions(self.canvas.doc.start_from, self.anchor(), name=os.path.splitext(
+    def options(self, live=True) -> JobOptions:
+        d, how, last = self.settings.device, self.canvas.doc.start_from, self.machine.last
+        at = None
+        if d.kind == "grbl" and live:              # GRBL dostaje gotowe współrzędne, w pliku punkt startu jest otwarty
+            at = tuple(d.grbl_origin) or None if how == "origin" else (last["x"], last["y"]) if "x" in last else None
+        return JobOptions(how, self.anchor(), at=at, name=os.path.splitext(
             os.path.basename(self.canvas.doc.path))[0])
 
     def _start_pos(self):
@@ -1209,12 +1216,18 @@ class MainWindow(QMainWindow):
         if doc.start_from == "absolute":
             return q * k
         a, last = self.anchor(), self.machine.last
+        if doc.start_from == "origin" and d.kind == "grbl":
+            if not d.grbl_origin:
+                raise JobError(tr("Najpierw ustaw punkt użytkownika: najedź głowicą i naciśnij „Ustaw Origin”."))
+            return (q - d.to_machine(*a)) * k + d.grbl_origin
         if doc.start_from == "origin" or a is None or "x" not in last:
             return None
         return (q - d.to_machine(*a)) * k + [last["x"], last["y"]]
 
     def _outside(self, q) -> bool:
         d = self.settings.device
+        if not d.bounded and self.canvas.doc.start_from != "absolute":
+            return False                           # bez bazowania nikt nie wie, gdzie głowica stoi na stole
         ok = [True, True]
         if d.rotary:
             ok["xy".index(d.rotary_axis)] = False
@@ -1224,6 +1237,8 @@ class MainWindow(QMainWindow):
     def _no_runway(self, plan):
         """Sterownik sam dodaje rozbieg poza grawerowanym polem - musi się zmieścić na stole."""
         d = self.settings.device
+        if not d.bounded:
+            return None
         for o in plan.ops:
             if o.kind == "vector" or d.rotary:
                 continue
@@ -1233,6 +1248,8 @@ class MainWindow(QMainWindow):
                 continue
             i = 0 if o.kind == "hscan" else 1
             run = o.cut.speed ** 2 / (2 * d.acc_scan)
+            if d.kind == "grbl":
+                run = min(run, MAX_RUN)
             if w[:, i].min() < run or w[:, i].max() > (d.width, d.height)[i] - run:
                 return o
         return None
@@ -1261,12 +1278,16 @@ class MainWindow(QMainWindow):
                 notes.append(tr("{a}: grawerowanie kończy się za blisko krawędzi stołu i głowicy "
                                 "może zabraknąć miejsca na rozpęd. Odsuń projekt albo zmniejsz "
                                 "prędkość.", a=o.name))
+            if live and not self.machine.laser_mode:
+                notes.append(tr("Tryb lasera jest wyłączony w sterowniku ($32=0): moc nie dopasuje się do "
+                                "prędkości, a narożniki mogą się przypalać."))
             if d.rotary:
                 notes.append(tr("Obrotnica jest włączona (oś {a}).", a=d.rotary_axis.upper()))
             if notes and not ask(self, tr("Sprawdź przed startem"), "• " + "\n• ".join(notes), tr("Kontynuuj"),
                                  danger=True):
                 return None
-            opt = self.options()
+            opt = self.options(live)
+            self._at = opt.at if opt.start_from == "current" else None
             return self.background(tr("Przygotowuję zadanie..."), lambda: drivers.build_job(plan, d, opt))
         except (JobError, ValueError) as e:
             warn(self, str(e))
@@ -1286,7 +1307,7 @@ class MainWindow(QMainWindow):
             return
         cmds = self.make_job(True)
         if cmds:
-            self.machine.run_job(cmds, self._short_name())
+            self.machine.run_job(cmds, self._short_name(), self._at)
             self.vis.used = self.vis.on
             self._advance()
 
@@ -1340,7 +1361,8 @@ class MainWindow(QMainWindow):
         except (JobError, ValueError) as e:
             warn(self, str(e))
             return
-        w[:, 0], w[:, 1] = np.clip(w[:, 0], 0, None), np.clip(w[:, 1], 0, None)
+        if d.bounded:
+            w[:, 0], w[:, 1] = np.clip(w[:, 0], 0, None), np.clip(w[:, 1], 0, None)
         pts = [tuple(v) for v in w]
         if doc.start_from == "current":
             pts.append((self.machine.last["x"], self.machine.last["y"]))
@@ -1388,14 +1410,15 @@ class MainWindow(QMainWindow):
         cmds = self.make_job(False)
         if not cmds:
             return
-        gcc = self.settings.device.kind == "gcc"
+        kind = self.settings.device.kind
+        title, ext, flt = {"gcc": (tr("Zapisz plik zadania GCC"), ".prn", "GCC LaserPro (*.prn)"),
+                           "grbl": (tr("Zapisz plik G-code"), ".gcode", "G-code (*.gcode *.nc)")}.get(
+            kind, (tr("Zapisz plik RD"), ".rd", "Ruida (*.rd)"))
         fn, _ = QFileDialog.getSaveFileName(
-            self, tr("Zapisz plik zadania GCC") if gcc else tr("Zapisz plik RD"),
-            os.path.join(self.settings.ui.get("dir", ""), self._short_name() + (".prn" if gcc else ".rd")),
-            "GCC LaserPro (*.prn)" if gcc else "Ruida (*.rd)")
+            self, title, os.path.join(self.settings.ui.get("dir", ""), self._short_name() + ext), flt)
         if fn:
             try:
-                if gcc:
+                if kind != "ruida":
                     with open(fn, "wb") as f:
                         f.write(b"".join(cmds))
                 else:
@@ -1468,9 +1491,11 @@ class MainWindow(QMainWindow):
         if self.tools["laser"].isChecked() and not d.can("motion"):
             self.canvas.set_tool("select")
         self.acts["save_rd"].setText(tr("Zapisz plik zadania GCC (PRN)...") if d.kind == "gcc"
+                                     else tr("Zapisz plik G-code...") if d.kind == "grbl"
                                      else tr("Zapisz plik RD..."))
         self.acts["start"].setText(tr("Wyślij do maszyny") if d.kind == "gcc" else tr("Start"))
         self.layers.device_changed()
+        self.console.device_changed()
         self.materials.refresh()
 
     def _printer_ok(self) -> bool:
@@ -1504,11 +1529,43 @@ class MainWindow(QMainWindow):
                                 b=info["transport"]))
             self.panel.set_state(tr("Gotowy do wysyłania - {a}", a=info["transport"]), "#cdeed4")
             return
+        if info.get("grbl"):
+            self._grbl_connected(info)
+            return
         self.console.add(tr("Połączono: {a}, {b}, wariant 0x{c:02X}", a=info['model'], b=info['transport'], c=info['magic'])
                          + (tr(", wersja {a}", a=info['version']) if info.get("version") else ""))
         d, bed = self.settings.device, info.get("bed")
         if bed and (abs(bed[0] - d.width) > 1 or abs(bed[1] - d.height) > 1):
             QTimer.singleShot(0, lambda: self._bed(bed))
+
+    def _grbl_connected(self, info):
+        d, bed = self.settings.device, info["bed"]
+        self.console.add(tr("Połączono: {a}, {b}", a=info["model"], b=info["transport"]))
+        for t in adopt_grbl(d, info["settings"]):
+            self.console.add(tr("Przejęto ze sterownika: {a}", a=t))
+        self.settings.save()
+        self.panel.load_devices(self.settings)
+        if bed and (abs(bed[0] - d.width) > 1 or abs(bed[1] - d.height) > 1):
+            QTimer.singleShot(0, lambda: self._bed(bed))
+        if not info["laser_mode"]:
+            QTimer.singleShot(0, self._laser_mode)
+
+    def _laser_mode(self):
+        if self.machine.is_connected and ask(self, tr("Tryb lasera"), tr(
+                "Sterownik ma wyłączony tryb lasera ($32=0). Bez niego moc nie dopasowuje się do prędkości, a "
+                "narożniki się przypalają. Włączyć go? Zmienię w sterowniku tylko to jedno ustawienie."), tr("Włącz")):
+            self.machine.write_params({32: 1000})
+
+    def _result(self, kind, data):
+        if kind != "corner":
+            return
+        d = self.settings.device
+        if ask(self, tr("Współrzędne maszyny"), tr(
+                "Po bazowaniu ta maszyna liczy współrzędne od przeciwległego rogu, więc zero stołu ma u niej "
+                "X {a:g}, Y {b:g}. Przyjąć te wartości do profilu? Bez tego zadania z „Współrzędne bezwzględne” "
+                "wyjdą poza stół.", a=data[0], b=data[1]), tr("Przyjmij")):
+            d.grbl_x0, d.grbl_y0 = data
+            self.settings.save()
 
     def _bed(self, bed):
         d = self.settings.device
@@ -1534,7 +1591,10 @@ class MainWindow(QMainWindow):
         self.canvas.update()
         self.move_panel.show_pos(st)
         self.panel.pause.setText(tr("Wznów") if st["paused"] else tr("Pauza"))
-        if st["paused"]:
+        if st.get("alarm"):
+            self.panel.set_state(tr("Zablokowana: {a}. Zbazuj ją albo odblokuj w panelu Ruch.",
+                                    a=alarm_text(st["alarm"])), "#ffd5d1")
+        elif st["paused"]:
             self.panel.set_state(tr("Wstrzymany"), "#ffe2b0")
         elif st["running"]:
             self.panel.set_state(tr("Pracuje - laser aktywny"), "#ffc9c4")

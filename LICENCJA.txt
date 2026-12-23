@@ -18,12 +18,10 @@ BRAK GWARANCJI. Program jest dostarczany "taki, jaki jest", bez gwarancji dział
 określonego celu. W granicach dopuszczonych prawem autor nie odpowiada za szkody wynikłe z jego
 użycia, w tym za uszkodzenie maszyny lub materiału.
 
-BEZPIECZEŃSTWO. Laser CO2 grozi pożarem, oparzeniem i uszkodzeniem wzroku. Nie zostawiaj pracującej
+BEZPIECZEŃSTWO. Laser grozi pożarem, oparzeniem i uszkodzeniem wzroku. Nie zostawiaj pracującej
 maszyny bez nadzoru. Przycisk STOP w programie nie zastępuje wyłącznika awaryjnego.
 
-LaserPilot jest programem niezależnym. Nie jest związany z firmami Ruida Technology, GCC ani LightBurn
-Software; ich nazw użyto tylko do wskazania zgodności. "QR Code" jest znakiem towarowym DENSO WAVE
-INCORPORATED.
+"QR Code" jest znakiem towarowym DENSO WAVE INCORPORATED.
 
 --------------------------------------------------------------------------------------------------
 LaserPilot - FREEWARE LICENCE (summary in English; the Polish text above prevails)
@@ -34,5 +32,5 @@ versions without the author's consent. Translation files (folder "jezyki") may b
 shared freely. Third-party libraries remain under their own licences, see LICENCJE-BIBLIOTEK.txt.
 
 The program is provided "as is", without warranty of any kind. To the extent permitted by law the author
-is not liable for any damage arising from its use. A CO2 laser can cause fire, burns and eye injury:
+is not liable for any damage arising from its use. A laser can cause fire, burns and eye injury:
 never leave it unattended. The on-screen STOP button does not replace the emergency stop switch.

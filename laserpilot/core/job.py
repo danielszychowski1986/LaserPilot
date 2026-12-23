@@ -23,3 +23,4 @@ class JobOptions:
     moves_only: bool = False                 # same przejazdy bez lasera (ramka)
     check_bounds: bool = True
     name: str = ""                           # nazwa zadania pokazywana na maszynie (GCC)
+    at: tuple[float, float] | None = None    # położenie tego punktu na stole (GRBL liczy je w programie)

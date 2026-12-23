@@ -28,6 +28,9 @@ PyInstaller                GPL-2.0 z wyjątkiem, który      program startowy w 
 
 Opis protokołu Ruida pochodzi z publicznych projektów MeerK40t i ruida-pa (licencja MIT).
 
+Obsługę GRBL napisano od nowa na podstawie oficjalnej dokumentacji GRBL 1.1:
+  https://github.com/gnea/grbl
+
 Format zadań GCC LaserPro Spirit ustalono na podstawie publicznych opisów i zapisów wydruku. Kod w
 LaserPilot napisano od nowa, niczego z tych projektów nie skopiowano:
   gccspirit-lasercutter-pythondriver, A. T. Markettos, University of Cambridge (BSD-2-Clause)

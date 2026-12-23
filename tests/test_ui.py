@@ -453,14 +453,15 @@ def test_no_field_hides_a_qt_function():
 
 
 def test_about_window(win):
-    """Informacja o AI i plan wersji są, a o patentach nic nie zostało."""
+    """Informacja o AI i plan wersji są, a patentów i zdania o niezależności nie ma."""
     from laserpilot.ui.about import AboutDialog
     d = AboutDialog(win)
     names = [d.tabs.tabText(i) for i in range(d.tabs.count())]
     text = "\n".join(d.tabs.widget(i).toPlainText() for i in range(d.tabs.count()))
     assert names == ["O programie", "Licencja", "Biblioteki", "Zmiany", "Kolejne wersje"]
     assert "sztucznej inteligencji" in d.tabs.widget(0).toPlainText() and "M2 Nano" in d.tabs.widget(4).toPlainText()
-    assert "patent" not in text.lower() and "Brak pliku" not in text
+    assert "przyjazna w obsłudze" in d.tabs.widget(0).toPlainText() and "GRBL" in d.tabs.widget(3).toPlainText()
+    assert not any(t in text.lower() for t in ("patent", "niezależny", "nie jest związan", "brak pliku"))
 
 
 def test_app_icon_in_all_sizes():

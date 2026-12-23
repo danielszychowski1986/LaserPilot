@@ -50,6 +50,7 @@ class Cut:
     passes: int = 1
     air: bool = True
     ppi: int = 400                     # impulsy na cal (tylko GCC)
+    const_power: bool = False          # stała moc M3 zamiast dynamicznej M4 (tylko GRBL)
     output: bool = True
     # linia
     kerf: float = 0.0

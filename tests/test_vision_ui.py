@@ -4,6 +4,7 @@ import pytest
 
 from laserpilot.core import geometry as g
 from laserpilot.core import vision as v
+from laserpilot.core.devices import new_device
 from laserpilot.core.model import TOOL_BASE, Shape
 from tests.test_ui import connect, wait, win  # noqa: F401 - win to fixture
 
@@ -56,8 +57,26 @@ def test_marks_in_design(dlg, win, qapp, tmp_path, monkeypatch):  # noqa: F811
     assert all(s.layer == TOOL_BASE for s in win.canvas.doc.shapes[1:])
 
 
+@pytest.fixture
+def grbl(win):  # noqa: F811
+    d = new_device("grbl")
+    d.link, d.width, d.height, d.grbl_home = "sim", 900, 600, False
+    win.settings.devices[0] = d
+    win.panel.load_devices(win.settings)
+    win._device_changed()
+
+
 @pytest.mark.sim
 def test_print_and_cut_with_camera(dlg, win, qapp):  # noqa: F811
+    print_and_cut(dlg, win, qapp)
+
+
+def test_print_and_cut_on_grbl(grbl, dlg, win, qapp):  # noqa: F811
+    print_and_cut(dlg, win, qapp)
+    assert not win.machine._sim.overflow and win.machine._sim.burned_still < 1e-3
+
+
+def print_and_cut(dlg, win, qapp):  # noqa: F811
     dev, doc = win.settings.device, win.canvas.doc
     sim = connect(qapp, win)
     dev.cam_delay, dev.cam_speed = 30, 1000

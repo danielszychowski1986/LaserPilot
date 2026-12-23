@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFileDialo
                                QPlainTextEdit, QProgressBar, QTableWidget, QTableWidgetItem,
                                QVBoxLayout, QWidget)
 
+from ..grbl.params import PARAMS as GRBL_PARAMS
 from ..i18n import tr
 from ..ruida.params import INFO, PARAMS
 from . import theme
@@ -113,14 +114,24 @@ class LaserPanel(QWidget):
         d = s.device
         self.info.setText(tr("Zadanie trafia do pamięci maszyny. Uruchamiasz i zatrzymujesz je klawiszem "
                              "Start/Stop na jej panelu.") if d.kind == "gcc" else
-                          tr("Obrotnica włączona (oś {a})", a=d.rotary_axis.upper()) if d.rotary else "")
+                          "\n".join(self._info(d)))
         self.start.setText(tr("Wyślij") if d.kind == "gcc" else tr("Start"))
         self.start.setToolTip(tr("Wyślij zadanie do pamięci maszyny (Alt+S)") if d.kind == "gcc"
                               else tr("Wyślij i uruchom (Alt+S)"))
         self.stop.setToolTip(tr("Przerwij wysyłanie. Pracującą maszynę zatrzymasz tylko z jej panelu.")
                              if d.kind == "gcc" else tr("Natychmiast zatrzymaj (Ctrl+Pauza)"))
-        self.save.setText(tr("Zapisz PRN...") if d.kind == "gcc" else tr("Zapisz RD..."))
+        self.save.setText({"gcc": tr("Zapisz PRN..."), "grbl": tr("Zapisz G-code...")}.get(d.kind, tr("Zapisz RD...")))
         self.set_connected(self.win.machine.is_connected)
+
+    @staticmethod
+    def _info(d) -> list[str]:
+        out = [tr("Obrotnica włączona (oś {a})", a=d.rotary_axis.upper())] if d.rotary else []
+        if d.kind == "grbl":
+            out.append(tr("Zadanie płynie z komputera przez cały czas pracy. Nie zamykaj programu i nie odłączaj "
+                          "kabla."))
+            if not d.grbl_home:
+                out.append(tr("Maszyna nie ma bazowania: zero jest tam, gdzie stała głowica przy włączeniu lub połączeniu."))
+        return out
 
     def set_connected(self, on, busy=False):
         self.conn.setText(tr("Rozłącz") if on else tr("Połącz"))
@@ -184,10 +195,10 @@ class MovePanel(QWidget):
         self.gx, self.gy = Num(0, 0, 9999, 2, 1), Num(0, 0, 9999, 2, 1)
         fo.addRow(tr("Idź do X / Y"), row(self.gx, self.gy, button(tr("Idź"), fn=self.go)))
         v.addLayout(fo)
-        v.addWidget(row(button(tr("Ustaw Origin"), fn=self.origin,
-                               tip=tr("Zapamiętaj bieżącą pozycję jako punkt użytkownika. Działa przez "
-                                   "sieć; przy USB użyj klawisza Origin na panelu maszyny.")),
-                        button(tr("Do środka stołu"), fn=self.center), stretch=True))
+        self.unl = button(tr("Odblokuj"), fn=self.unlock,
+                          tip=tr("Zdejmij blokadę po alarmie bez bazowania ($X)"))
+        self.org = button(tr("Ustaw Origin"), fn=self.origin)
+        v.addWidget(row(self.org, button(tr("Do środka stołu"), fn=self.center), self.unl, stretch=True))
         self.saved = QListWidget()
         self.saved.setMaximumHeight(90)
         self.saved.itemDoubleClicked.connect(lambda *_: self.go_saved())
@@ -207,8 +218,13 @@ class MovePanel(QWidget):
         live = self.d.can("motion")
         self.setEnabled(live)
         self.pos.setText("X —   Y —" if live else tr("Głowicę GCC przesuwasz\nz panelu maszyny"))
+        grbl = self.d.kind == "grbl"
         for b in (self.zu, self.zd, self.zf):
-            b.setVisible(self.d.has_z)
+            b.setVisible(self.d.has_z and not (grbl and b is self.zf))
+        self.unl.setVisible(grbl)
+        self.org.setToolTip(tr("Zapamiętaj bieżącą pozycję jako punkt użytkownika.") if grbl else tr(
+            "Zapamiętaj bieżącą pozycję jako punkt użytkownika. Działa przez sieć; przy USB użyj klawisza "
+            "Origin na panelu maszyny."))
         self.saved.clear()
         for n, x, y in self.win.settings.ui.get("positions", []):
             it = QListWidgetItem(f"{n}   (X {x:g}, Y {y:g})")
@@ -235,7 +251,7 @@ class MovePanel(QWidget):
         k = self.dist.value()
         dx, dy = self.d.dir_to_machine(sx * k, sy * k)
         last = self.win.machine.last
-        if "x" in last and not last.get("moving"):          # nie wyjeżdżaj poza stół
+        if "x" in last and not last.get("moving") and self.d.bounded:      # nie wyjeżdżaj poza stół
             dx = min(max(dx, -last["x"]), self.d.width - last["x"])
             dy = min(max(dy, -last["y"]), self.d.height - last["y"])
         if abs(dx) < 0.001 and abs(dy) < 0.001:
@@ -256,6 +272,12 @@ class MovePanel(QWidget):
         if self._free():
             self.win.machine.home()
 
+    def unlock(self):
+        if self._free() and ask(self, tr("Odblokuj"), tr(
+                "Po alarmie maszyna mogła zgubić pozycję. Odblokować ją bez bazowania? Jeśli maszyna ma krańcówki, "
+                "lepiej ją zbazuj."), tr("Odblokuj")):
+            self.win.machine.unlock()
+
     def go(self):
         self.goto(self.gx.value(), self.gy.value())
 
@@ -273,6 +295,15 @@ class MovePanel(QWidget):
 
     def origin(self):
         if self._free():
+            last = self.win.machine.last
+            if self.d.kind == "grbl":
+                if "x" not in last or last["moving"] or last["alarm"]:
+                    self.win.say(tr("Nieznana pozycja głowicy."))
+                    return
+                self.d.grbl_origin = [last["x"], last["y"]]
+                self.win.settings.save()
+                self.win.say(tr("Punkt użytkownika: X {a:.2f}, Y {b:.2f}", a=last["x"], b=last["y"]))
+                return
             if self.d.link not in ("udp", "sim"):
                 warn(self, tr("Ten punkt można ustawić z komputera tylko przy połączeniu sieciowym "
                            "(UDP). Przy USB użyj klawisza Origin na panelu maszyny."))
@@ -320,7 +351,6 @@ class Console(QWidget):
         self.raw_on = QCheckBox(tr("Surowe polecenia"))
         self.raw_on.setToolTip(tr("Dla zaawansowanych: bajty wysyłane są wprost do sterownika"))
         self.raw = QLineEdit()
-        self.raw.setPlaceholderText(tr("np. DA 00 04 00 (odczyt stanu)"))
         self.raw.setEnabled(False)
         self.raw.returnPressed.connect(self._raw)
         self.raw_on.toggled.connect(self.raw.setEnabled)
@@ -331,7 +361,20 @@ class Console(QWidget):
     def add(self, text):
         self.out.appendPlainText(f"{time.strftime('%H:%M:%S')}  {text}")
 
+    def device_changed(self):
+        self.raw.setPlaceholderText(tr("np. $$ (ustawienia) albo $I (wersja)") if self.win.settings.device.kind == "grbl"
+                                    else tr("np. DA 00 04 00 (odczyt stanu)"))
+
     def _raw(self):
+        if self.win.settings.device.kind == "grbl":
+            t = self.raw.text().strip()
+            if self.win.machine.busy:                  # polecenie czekałoby w kolejce do końca zadania
+                self.add(tr("Sterownik jest zajęty."))
+            elif t:
+                self.add("-> " + t)
+                self.win.machine.raw(t)
+                self.raw.clear()
+            return
         try:
             b = bytes.fromhex(self.raw.text())
         except ValueError:
@@ -423,7 +466,9 @@ class ParamsDialog(QDialog):
         self.unlock.toggled.connect(self.w.setEnabled)
         v.addWidget(row(button(tr("Odczytaj"), fn=self.read), button(tr("Zapisz kopię..."), fn=self.backup),
                         button(tr("Wczytaj kopię..."), fn=self.restore), self.unlock, self.w, stretch=True))
-        self.all = PARAMS + INFO
+        self.grbl = win.settings.device.kind == "grbl"
+        self.params = GRBL_PARAMS if self.grbl else PARAMS
+        self.all = self.params if self.grbl else PARAMS + INFO
         win.machine.result.connect(self._result)
         self.t.itemChanged.connect(self._mark)
         self._busy = False
@@ -448,7 +493,8 @@ class ParamsDialog(QDialog):
             val = self.edits.get(q.addr, self.raw[q.addr])
             for c, text in enumerate((q.group, q.name, _fmt(q, val), "" if q.unit == "raw" else q.unit)):
                 it = QTableWidgetItem(text)
-                it.setToolTip(tr("adres 0x{a:04X}, wartość surowa {b}", a=q.addr, b=self.raw[q.addr]))
+                it.setToolTip(f"${q.addr}" if self.grbl else
+                              tr("adres 0x{a:04X}, wartość surowa {b}", a=q.addr, b=self.raw[q.addr]))
                 if c != 2 or not self.unlock.isChecked() or q in INFO:
                     it.setFlags(it.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 if c == 2 and q.addr in self.edits:
@@ -477,32 +523,37 @@ class ParamsDialog(QDialog):
     def backup(self):
         if not self.raw:
             return
-        fn, _ = QFileDialog.getSaveFileName(self, tr("Zapisz kopię parametrów"), "parametry-ruida.json",
+        fn, _ = QFileDialog.getSaveFileName(self, tr("Zapisz kopię parametrów"),
+                                            f"parametry-{'grbl' if self.grbl else 'ruida'}.json",
                                             tr("Kopia parametrów (*.json)"))
         if fn:
             with open(fn, "w", encoding="utf-8") as f:
-                json.dump({f"0x{q.addr:04X}": {"nazwa": f"{q.group}: {q.name}", "surowa": self.raw[q.addr]}
-                           for q in PARAMS if self.raw.get(q.addr) is not None}, f,
+                json.dump({f"${q.addr}" if self.grbl else f"0x{q.addr:04X}":
+                           {"nazwa": f"{q.group}: {q.name}", "surowa": self.raw[q.addr]}
+                           for q in self.params if self.raw.get(q.addr) is not None}, f,
                           ensure_ascii=False, indent=1)
 
     def restore(self):
         fn, _ = QFileDialog.getOpenFileName(self, tr("Wczytaj kopię parametrów"), "",
+                                            tr("Kopia parametrów (*.json)") if self.grbl else
                                             tr("Kopia parametrów (*.json *.lbset)"))
         if not fn:
             return
         if not self.raw:
             warn(self, tr("Najpierw odczytaj parametry ze sterownika, żeby było z czym porównać."))
             return
-        if fn.lower().endswith(".lbset"):
+        if fn.lower().endswith(".lbset") and not self.grbl:
             self._lbset(fn)
             return
         try:
             with open(fn, encoding="utf-8") as f:
-                d = {int(k, 16): int(v["surowa"]) for k, v in json.load(f).items()}
+                # klucze "$30" (GRBL) i "0x0030" (Ruida) różnią się celowo: kopii nie da się pomylić
+                d = {int(k.removeprefix("$"), 10) if self.grbl else int(k, 16): int(v["surowa"])
+                     for k, v in json.load(f).items()}
         except (OSError, ValueError, KeyError, TypeError) as e:
             warn(self, tr("To nie jest prawidłowa kopia parametrów: {e}", e=e))
             return
-        ok = {q.addr for q in PARAMS}
+        ok = {q.addr for q in self.params}
         self.edits = {a: v for a, v in d.items() if a in ok and self.raw.get(a) not in (None, v)}
         self._fill()
         self.win.say(tr("Różnic względem sterownika: {a}. Nic jeszcze nie zapisano.", a=len(self.edits)))

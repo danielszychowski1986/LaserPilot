@@ -81,6 +81,7 @@ def _cut(p: _P, typ: str) -> tuple[Cut, list[str]]:
     c.max_power, c.max_power2 = pw["maxPower"], pw["maxPower2"]
     const = p.on("forceConstantPower")
     c.min_power = c.max_power if const else pw["minPower"]
+    c.const_power = bool(const)
     c.min_power2 = c.max_power2 if const else pw["minPower2"]
     c.laser1, c.laser2 = p.on("enableLaser1", default=True), p.on("enableLaser2")
     c.passes = max(1, int(p.num("numPasses", 1)))

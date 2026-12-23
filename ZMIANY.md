@@ -1,5 +1,21 @@
 # Zmiany
 
+## 0.5.0 (23 grudnia 2026)
+
+**Nowe**
+- **Lasery na sterownikach GRBL** (GRBL 1.1, grblHAL, FluidNC), przez USB albo sieć Wi-Fi. *Laser, Urządzenia, Dodaj,
+  GRBL*. Sprawdzone na symulatorze, jeszcze nie na prawdziwej maszynie.
+- Start, pauza, STOP, ramka, ruch ręczny, bazowanie, odblokowanie po alarmie, pozycja głowicy i postęp pracy.
+- Moc dopasowana do prędkości (M4) albo stała (M3) dla każdej warstwy, skala szarości, nadmuch.
+- Po połączeniu program sam odczytuje zakres mocy, prędkości i przyspieszenia, i sprawdza tryb lasera.
+- Ustawienia sterownika GRBL z kopią zapasową, polecenia tekstowe w konsoli i zapis pliku G-code.
+- Kamera ze znacznikami druku i obrotnica działają także z GRBL.
+- Symulator GRBL do ćwiczenia bez maszyny.
+- Import maszyn GRBL z LightBurna.
+
+**Zmienione**
+- Nowy opis w oknie *O programie*.
+
 ## 0.4.2 (23 grudnia 2026)
 
 **Nowe**

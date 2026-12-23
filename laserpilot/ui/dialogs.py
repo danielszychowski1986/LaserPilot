@@ -24,12 +24,16 @@ from .widgets import (Combo, Form, Int, Num, SpeedNum, ask, button, on_change, r
 class DeviceDialog(QDialog):
     LINKS = {"ruida": {"usb": tr("USB (port COM)"), "udp": tr("Sieć Ethernet (UDP)"),
                        "tcp": tr("Sieć TCP (RDC8445S, moduły Wi-Fi)"), "sim": tr("Symulator")},
+             "grbl": {"usb": tr("USB (port COM)"), "tcp": tr("Sieć Wi-Fi lub Ethernet (TCP)"),
+                      "sim": tr("Symulator")},
              "gcc": {"printer": tr("Drukarka Windows (USB, LPT lub sieć)"), "lpt": tr("Bezpośrednio port LPT"),
                      "sim": tr("Symulator")}}
-    # pola widoczne tylko dla jednego rodzaju sterownika
-    ONLY = {"ruida": ("port", "host", "model", "magic", "origin", "laser2", "has_z", "z_invert", "z_speed",
-                      "head_dx", "head_dy"),
-            "gcc": ("printer", "lpt", "gcc_help", "max_speed", "gcc_x0", "gcc_raster")}
+    # pola widoczne tylko dla niektórych rodzajów sterownika
+    ONLY = {**dict.fromkeys(("model", "magic", "laser2"), ("ruida",)),
+            **dict.fromkeys(("port", "host", "origin", "has_z", "z_invert", "z_speed", "head_dx", "head_dy"),
+                            ("ruida", "grbl")),
+            **dict.fromkeys(("baud", "tcp_port", "grbl_smax", "grbl_air", "grbl_home", "grbl_x0", "grbl_y0"), ("grbl",)),
+            **dict.fromkeys(("printer", "lpt", "gcc_help", "max_speed", "gcc_x0", "gcc_raster"), ("gcc",))}
 
     def __init__(self, win):
         super().__init__(win)
@@ -66,7 +70,10 @@ class DeviceDialog(QDialog):
                 "okno ponownie."))),
             ("port", tr("Port COM"), Combo([("", tr("wykryj automatycznie"))] + [
                 (d, f"{t}{tr('  (FTDI - możliwa Ruida)') if r else ''}") for d, t, r in list_serial_ports()])),
+            ("baud", tr("Prędkość łącza"), Combo([(b, f"{b}") for b in (
+                9600, 57600, 115200, 230400, 250000, 460800, 921600)])),
             ("host", tr("Adres IP"), QLineEdit()),
+            ("tcp_port", tr("Port TCP"), Int(23, 1, 65535, tip=tr("Zwykle 23 (Telnet). Niektóre moduły używają 8080."))),
             ("model", tr("Model sterownika"), Combo([(k, k) for k in p.MODELS])),
             ("magic", tr("Wariant szyfrowania"), Combo([(-1, tr("automatycznie")), (0x88, "0x88 (644x, 844x, 6332)"),
                                                    (0x11, "0x11 (634XG)"), (0x38, "0x38")]))])
@@ -82,6 +89,14 @@ class DeviceDialog(QDialog):
                 "50 mm. Jeśli zadania z „Współrzędne bezwzględne” wychodzą przesunięte w bok, popraw tę "
                 "wartość."))),
             ("gcc_raster", tr("Grawerowanie"), QCheckBox(tr("rastrem (szybsze, jeszcze niesprawdzone)"))),
+            ("grbl_home", tr("Bazowanie"), QCheckBox(tr("maszyna ma krańcówki ($22)"))),
+            ("grbl_smax", tr("Wartość S przy 100 %"), Num(1000, 1, 100000, 0, 100, "", tr(
+                "Ustawienie $30. Program odczytuje je sam po połączeniu."))),
+            ("grbl_air", tr("Nadmuch"), Combo({"M8": "M8", "M7": "M7", "": tr("brak sterowania")})),
+            ("grbl_x0", tr("Zero stołu: X"), Num(0, -10000, 10000, 2, 1, " mm", tr(
+                "Współrzędna maszyny w rogu stołu wybranym wyżej. Zwykle 0. Gdy po bazowaniu maszyna liczy "
+                "ujemnie, program zaproponuje właściwą wartość."))),
+            ("grbl_y0", tr("Zero stołu: Y"), Num(0, -10000, 10000, 2, 1, " mm")),
             ("max_power", tr("Ostrzegaj powyżej mocy"), Num(80, 1, 100, 0, 5, " %")),
             ("frame_speed", tr("Prędkość ramki"), Num(200, 1, 2000, 0, 10, " mm/s")),
             ("laser2", tr("Drugi laser"), QCheckBox(tr("maszyna ma dwie rury"))),
@@ -131,9 +146,12 @@ class DeviceDialog(QDialog):
         return la
 
     def _link_rows(self):
-        """GCC: tylko pola wybranego sposobu połączenia."""
-        if self.devs[self.cur].kind == "gcc":
-            link = self.f["link"].key()
+        """Tylko pola wybranego sposobu połączenia."""
+        link, kind = self.f["link"].key(), self.devs[self.cur].kind
+        if kind == "grbl":
+            for k, on in (("port", "usb"), ("baud", "usb"), ("host", "tcp"), ("tcp_port", "tcp")):
+                self.form[k].setRowVisible(self.f[k], link == on)
+        if kind == "gcc":
             for k, on in (("printer", link == "printer"), ("lpt", link == "lpt"),
                           ("gcc_help", link == "printer")):
                 self.form[k].setRowVisible(self.f[k], on)
@@ -162,11 +180,10 @@ class DeviceDialog(QDialog):
         self.f["link"].clear()
         for k, t in self.LINKS[d.kind].items():
             self.f["link"].addItem(t, k)
-        for kind, keys in self.ONLY.items():
-            for k in keys:
-                self.form[k].setRowVisible(self.f[k], d.kind == kind)
+        for k, kinds in self.ONLY.items():
+            self.form[k].setRowVisible(self.f[k], d.kind in kinds)
         for i in (3, 4):                                 # obrotnica i korekta skanu
-            self.tabs.setTabVisible(i, d.kind == "ruida")
+            self.tabs.setTabVisible(i, d.kind != "gcc")
         for k, w in self.f.items():
             if k == "gcc_help":
                 continue
@@ -192,7 +209,7 @@ class DeviceDialog(QDialog):
     def _store(self):
         d = self.devs[self.cur]
         for k, w in self.f.items():
-            if k in self.ONLY["ruida" if d.kind == "gcc" else "gcc"]:
+            if d.kind not in self.ONLY.get(k, (d.kind,)):
                 continue                                 # pole innego rodzaju maszyny
             if k == "gcc_help":
                 continue

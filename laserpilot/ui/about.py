@@ -34,13 +34,12 @@ class AboutDialog(QDialog):
         v.addWidget(row(pic, head, stretch=True))
         self.tabs = QTabWidget()
         v.addWidget(self.tabs, 1)
-        self._page(tr("O programie"), "<p>" + tr("Projektowanie, cięcie i grawerowanie laserem CO2 na sterownikach "
-                                               "Ruida i GCC LaserPro Spirit, z odczytem znaczników druku z kamery.")
+        self._page(tr("O programie"), "<p>" + tr("Projektowanie, cięcie i grawerowanie laserem na sterownikach Ruida, "
+                                               "GRBL i GCC LaserPro Spirit, z odczytem znaczników druku z kamery.")
                    + "</p><p>" + tr("<b>Program został stworzony przy użyciu sztucznej inteligencji (AI).</b> Zanim "
                                     "użyjesz go do prawdziwej pracy, wypróbuj go na symulatorze i na odpadzie.")
-                   + "</p><p>" + tr("Program niezależny, niezwiązany z firmami LightBurn Software, Ruida "
-                                    "Technology ani GCC. Opisy protokołów: projekty wymienione w zakładce "
-                                    "Biblioteki.")
+                   + "</p><p>" + tr("LaserPilot powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest "
+                                    "przyjazna w obsłudze, mówi po polsku i działa z różnymi sterownikami.")
                    + "</p><p>" + tr("Program możesz przetłumaczyć na swój język: Edycja, Ustawienia programu, "
                                     "Pliki tłumaczeń.") + "</p>", "html")
         self._page(tr("Licencja"), _read("LICENCJA.txt"), "text")

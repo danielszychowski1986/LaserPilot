@@ -92,7 +92,8 @@ def prefs(**dev):
                         {**lay, "index": 2, "name": "Foto", "type": "Image"}],
             "DeviceList": [{"DisplayName": "Duzy", "Name": "Ruida", "Width": 1300, "Height": 900, "MirrorX": False,
                             "MirrorY": True, "Type": "Serial", "DefaultCutList": [], **dev},
-                           {"DisplayName": "Dioda", "Name": "GRBL", "Width": 400, "Height": 400, "MirrorX": False}],
+                           {"DisplayName": "Dioda", "Name": "GRBL", "Width": 400, "Height": 380, "MirrorX": False},
+                           {"DisplayName": "Stary", "Name": "Smoothieware", "Width": 400, "Height": 400}],
             "GridSpacing": 20, "GridSnap": 1, "MoveJogSpeed": 80, "DefaultFontName": "Arial",
             "Optimize_RemoveOverlaps": True, "Optimize_ByPriority": -1, "Optimize_InnerToOuter": True}
 
@@ -104,9 +105,10 @@ def test_preferences(tmp_path):
     lay = [i.data.layer for i in it if i.kind == "layer"]
     assert [(q.index, q.name) for q in lay] == [(1, ""), (2, "Foto")]     # warstwa fabryczna pominięta
     assert (lay[0].cuts[0].speed, lay[0].cuts[0].max_power) == (25, 60)
-    a, b = [i for i in it if i.kind == "device"]
+    a, b, c = [i for i in it if i.kind == "device"]
     assert (a.data.name, a.data.width, a.data.height, a.data.origin_right, a.data.kind) == ("Duzy", 1300, 900, False, "ruida")
-    assert b.data.kind == "" and "GRBL" in b.notes[0]
+    assert (b.data.kind, b.data.height, b.data.origin_front) == ("grbl", 380, True)
+    assert c.data.kind == "" and "Smoothieware" in c.notes[0]
     s = dict(i.data for i in it if i.kind == "setting")
     assert (s["grid"], s["jog"], s["optimize"]["remove_overlaps"], s["optimize"]["by_priority"]) == (20, 80, True, False)
 
@@ -141,7 +143,7 @@ def test_bundle_and_bad_files(tmp_path):
         z.writestr("prefs.lbprefs", json.dumps(prefs()))
         z.writestr("hotkeys.txt", "xyz")
     it = lb.read(f)
-    assert sum(i.kind == "material" for i in it) == 2 and sum(i.kind == "device" for i in it) == 2
+    assert sum(i.kind == "material" for i in it) == 2 and sum(i.kind == "device" for i in it) == 3
     assert "hotkeys.txt" in it[-1].data
     for name, b in (("a.clb", b"<LightBurnLibrary><Mat"), ("b.clb", b"<svg/>"), ("c.lbdev", b"{zle"), ("d.lbzip", b"PK\3\4zz"),
                     ("e.lbprefs", b"[General]\nx=1"), ("f.clb", b""), ("g.lbdev", b"{}")):
@@ -229,7 +231,7 @@ def test_window_imports_selected(win, tmp_path, qapp):
     d = LightBurnImport(win, [a, b])
     r = rows(d)
     assert "zastąpi" in r["3 mm  Ciecie"].text(2) and "osi Z" in r["Grawer: Logo"].text(2)
-    assert not r["Dioda"].flags() & Qt.ItemFlag.ItemIsUserCheckable
+    assert not r["Stary"].flags() & Qt.ItemFlag.ItemIsUserCheckable
     r["C02 Foto"].setCheckState(0, Qt.CheckState.Unchecked)
     d._all(False)
     assert not d.go.isEnabled()
@@ -242,7 +244,8 @@ def test_window_imports_selected(win, tmp_path, qapp):
     assert len(lib) == 4 and lib["Pleksi", "Moje"][0].speed == 5 and lib["Sklejka", "Ciecie"][0].speed == 18
     assert ("Warstwy z LightBurna", "C02 Foto") not in lib
     assert (win.settings.file.parent / "materialy-przed-importem.json").is_file()
-    dev, = win.settings.devices
+    dev, diode = win.settings.devices
+    assert (diode.name, diode.kind, diode.link) == ("Dioda", "grbl", "usb")
     assert (dev.width, dev.height, dev.link, dev.jog_speed) == (1300, 900, "sim", 80)     # połączenie bez zmian
     assert win.settings.ui["grid"] == 20 and win.canvas.grid == 20
     # nowe projekty dostają warstwy i optymalizację z LightBurna

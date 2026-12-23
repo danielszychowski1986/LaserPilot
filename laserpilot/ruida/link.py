@@ -12,6 +12,7 @@ from .transport import LinkError
 
 class RuidaLink:
     oneway = False                       # sterownik odpowiada: znamy pozycję i stan
+    streams = False                      # całe zadanie trafia do pamięci sterownika
 
     def __init__(self, transport, magic: int | None = None, timeout: float = 6.0, log=None):
         self.t = transport
@@ -167,6 +168,43 @@ class RuidaLink:
         if with_z:
             out["z"] = self.read_mem(p.MEM_POS_Z, True) / 1000
         return out
+
+    # -------------------------------------------------------- ruch i sterowanie (układ maszyny, mm)
+    def jog_abs(self, x: float, y: float, speed: float) -> None:
+        self.send([p.set_speed(speed), p.jog_xy(round(x * 1000), round(y * 1000))])
+
+    def jog_rel(self, dx: float, dy: float, speed: float) -> None:
+        c = [p.set_speed(speed)]
+        ix, iy = round(dx * 1000), round(dy * 1000)
+        if ix and iy:
+            c.append(p.jog_xy(ix, iy, True))
+        elif ix or iy:
+            c.append(p.jog_axis("x" if ix else "y", ix or iy, True))
+        self.send(c)
+
+    def jog_z(self, dz: float, speed: float) -> None:
+        self.send([p.set_speed(speed), p.jog_axis("z", round(dz * 1000), True)])
+
+    def home(self, abort=None) -> None:
+        self.send(p.HOME_XY)
+
+    def halt(self) -> None:
+        """Ruida: STOP idzie zwykłą kolejką z najwyższym priorytetem."""
+
+    def stop(self) -> None:
+        for i in range(3):
+            try:
+                self.send(p.STOP)
+                return
+            except LinkError:
+                if i == 2:
+                    raise
+
+    def pause(self) -> None:
+        self.send(p.PAUSE)
+
+    def resume(self) -> None:
+        self.send(p.RESUME)
 
     # -------------------------------------------------------- pliki
     def list_files(self) -> list[tuple[int, str]]:

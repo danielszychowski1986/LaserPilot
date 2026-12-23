@@ -27,6 +27,7 @@ class CutForm(QWidget):
         self.cut = cut
         self.f: dict[str, QWidget] = {}
         gcc = dev is not None and dev.kind == "gcc"
+        self.grbl = dev is not None and dev.kind == "grbl"
         h = QHBoxLayout(self)
         left, right = QVBoxLayout(), QVBoxLayout()
         h.addLayout(left)
@@ -42,7 +43,12 @@ class CutForm(QWidget):
             "Liczba impulsów lasera na cal linii. Więcej to gładsza krawędź, mniej to mniej ciepła. "
             "Sterownik GCC domyślnie używa 400.")))
         f.setRowVisible(self.f["ppi"], gcc)              # GCC: jedna moc na pisak i PPI
-        f.setRowVisible(self.f["min_power"], not gcc)
+        f.setRowVisible(self.f["min_power"], not gcc and not self.grbl)
+        self._add(f, "const_power", tr("Stała moc (M3)"), QCheckBox(tr("włączona")))
+        self.f["const_power"].setToolTip(tr(
+            "Zwykle wyłączona: sterownik sam zmniejsza moc, gdy głowica zwalnia (M4). Włącz, gdy cienkie cięcie "
+            "nie przechodzi na narożnikach albo potrzebujesz opóźnienia na przepalenie."))
+        f.setRowVisible(self.f["const_power"], self.grbl)
         self._add(f, "passes", tr("Liczba przejść"), Int(1, 1, 200))
         self._add(f, "air", tr("Nadmuch"), QCheckBox(tr("włączony")))
         self._add(f, "output", tr("Wyjście"), QCheckBox(tr("wykonuj tę podwarstwę")))
@@ -120,6 +126,8 @@ class CutForm(QWidget):
         self.f["tab_size"].setEnabled(self.cut.tabs > 0 or self.cut.tab_spacing > 0)
         for k in ("bidir", "crosshatch", "angle", "angle_inc", "fill_group"):
             self.f[k].setEnabled(m != "offset")
+        for k in ("on_delay", "off_delay"):
+            self.f[k].setEnabled(not self.grbl or self.cut.const_power)
         for k in ("halftone_lpi", "halftone_angle"):
             self.f[k].setEnabled(self.cut.dither in ("halftone", "newsprint"))
 
@@ -283,8 +291,9 @@ class LayersPanel(QWidget):
         d = self.win.settings.device
         self._loading = True
         self.speed.set_device(d)
-        self.pmin.setVisible(d.kind != "gcc")
-        self.pow_l.setText(tr("Moc") if d.kind == "gcc" else tr("Moc maks. / min."))
+        one = d.kind in ("gcc", "grbl")                  # GRBL sam zmniejsza moc przy zwalnianiu
+        self.pmin.setVisible(not one)
+        self.pow_l.setText(tr("Moc") if one else tr("Moc maks. / min."))
         self._loading = False
         self.refresh()
 

@@ -18,17 +18,18 @@ def config_dir() -> Path:
     return d
 
 
-KINDS = {"ruida": "Ruida", "gcc": "GCC LaserPro Spirit"}
+KINDS = {"ruida": "Ruida", "grbl": "GRBL (grblHAL, FluidNC)", "gcc": "GCC LaserPro Spirit"}
 # motion: ruch ręczny i odczyt pozycji; control: pauza i STOP; files/params: pamięć sterownika
-ABILITIES = {"ruida": ("motion", "control", "files", "params"), "gcc": ()}
+ABILITIES = {"ruida": ("motion", "control", "files", "params"), "grbl": ("motion", "control", "params"),
+             "gcc": ()}
 
 
 @dataclass
 class Device:
     name: str = "Ruida 644xG"
-    kind: str = "ruida"                 # ruida | gcc
+    kind: str = "ruida"                 # ruida | grbl | gcc
     model: str = "RDC6442G / RDC6442S / RDC6445 (644x)"
-    link: str = "usb"                   # ruida: usb | udp | tcp | sim; gcc: printer | lpt | sim
+    link: str = "usb"                   # ruida: usb | udp | tcp | sim; grbl: usb | tcp | sim; gcc: printer | lpt | sim
     port: str = ""                      # COMx; puste = wykryj układ FTDI
     host: str = "192.168.1.100"
     magic: int = -1                     # -1 = automatycznie / wg modelu
@@ -82,6 +83,16 @@ class Device:
     max_speed: float = 1524.0           # 100 % prędkości [mm/s]
     gcc_x0: float = 50.0                # lewy brzeg stołu w układzie maszyny [mm]
     gcc_raster: bool = False            # grawerowanie rastrem zamiast liniami
+    # GRBL
+    baud: int = 115200
+    tcp_port: int = 23
+    grbl_smax: float = 1000.0           # wartość S przy 100 % mocy ($30)
+    grbl_air: str = "M8"                # polecenie nadmuchu: M8 | M7 | "" (brak)
+    grbl_home: bool = True              # maszyna ma krańcówki i bazowanie ($22)
+    grbl_x0: float = 0.0                # współrzędne rogu stołu, w którym leży zero profilu
+    grbl_y0: float = 0.0
+    grbl_origin: list = field(default_factory=list)    # punkt użytkownika zapamiętany przez program
+    grbl_vmax: float = 0.0              # największa prędkość osi ($110, $111) [mm/s]; 0 = jeszcze nieodczytana
 
     @classmethod
     def from_dict(cls, d):
@@ -91,6 +102,11 @@ class Device:
     def can(self, what: str) -> bool:
         """Co sterownik potrafi zrobić na polecenie programu."""
         return what in ABILITIES.get(self.kind, ())
+
+    @property
+    def bounded(self) -> bool:
+        """Czy położenie głowicy na stole jest pewne. Bez bazowania zero jest tam, gdzie ją włączono."""
+        return self.kind != "grbl" or self.grbl_home
 
     def speed_pct(self, v: float) -> float:
         return v / max(1.0, self.max_speed) * 100
@@ -136,7 +152,28 @@ def new_device(kind: str, n: int = 1) -> Device:
         return Device(name=f"GCC Spirit {n}", kind="gcc", link="printer", width=640.0, height=460.0,
                       origin_right=False, max_power=100.0, rapid_speed=1000.0, frame_speed=150.0,
                       acc_cut=5000.0, acc_scan=20000.0)
+    if kind == "grbl":
+        return Device(name=f"GRBL {n}", kind="grbl", width=400.0, height=400.0, origin_right=False, origin_front=True,
+                      max_power=100.0, jog_speed=50.0, frame_speed=50.0, rapid_speed=100.0, acc_rapid=1000.0,
+                      acc_cut=1000.0, acc_scan=1000.0, corner_speed=10.0, cam_speed=50.0)
     return Device(name=f"Ruida {n}")
+
+
+def adopt_grbl(dev: Device, s: dict[int, float]) -> list[str]:
+    """Przejmuje do profilu to, co sterownik GRBL mówi o maszynie ($$). Zwraca opis ważnych zmian."""
+    out = []
+    if s.get(30, 0) > 0 and abs(s[30] - dev.grbl_smax) > 0.5:
+        dev.grbl_smax = s[30]
+        out.append(tr("pełna moc to S{a:g} ($30)", a=s[30]))
+    if 22 in s and dev.grbl_home != bool(s[22]):
+        dev.grbl_home = bool(s[22])
+        out.append(tr("bazowanie jest włączone ($22)") if s[22] else tr("bazowanie jest wyłączone ($22)"))
+    v, a = ([s[k] for k in ks if s.get(k, 0) > 0] for ks in ((110, 111), (120, 121)))
+    if len(v) == 2:
+        dev.grbl_vmax = dev.rapid_speed = round(max(1.0, min(v) / 60), 1)
+    if len(a) == 2:
+        dev.acc_rapid = dev.acc_cut = dev.acc_scan = max(10.0, min(a))
+    return out
 
 
 def lightburn_dir() -> Path:
@@ -185,10 +222,20 @@ def from_lightburn(d: dict) -> tuple[Device, list[str]]:
                  height=_number(d.get("Height"), 10, 20000, 600.0), origin_right=bool(d.get("MirrorX")),
                  origin_front=not d.get("MirrorY"),
                  link="usb" if any(x in t for x in ("serial", "usb", "packet")) else "udp")
-    if "ruida" not in (ctl + name).lower():
+    if "grbl" in ctl.lower():
+        base = new_device("grbl")
+        base.name, base.width, base.height = dev.name, dev.width, dev.height
+        base.origin_right, base.origin_front = dev.origin_right, dev.origin_front
+        base.link = "usb" if dev.link == "usb" else "tcp"
+        smax = next((v for k, v in d.items() if re.fullmatch(r"(?i)s.?(value)?.?max", str(k))), None)
+        base.grbl_smax = _number(smax, 1, 1e6, 1000.0)
+        dev = base
+        if dev.link == "usb":
+            notes.append(tr("wybierz port COM w Urządzeniach"))
+    elif "ruida" not in (ctl + name).lower():
         dev.kind = ""                                # tego sterownika program jeszcze nie obsługuje
         return dev, [tr("sterownik {a} nie jest jeszcze obsługiwany", a=ctl or "?")]
-    if dev.link == "udp":
+    if dev.link in ("udp", "tcp"):
         ip = re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", json.dumps(d))
         if ip:
             dev.host = ip[0]

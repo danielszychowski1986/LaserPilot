@@ -73,7 +73,7 @@ def run(report: str) -> int:
     def jobs():
         from . import drivers
         plan = build_plan(doc)
-        for d in (dev, new_device("gcc")):
+        for d in (dev, new_device("gcc"), new_device("grbl")):
             assert sum(map(len, drivers.build_job(plan, d, JobOptions()))) > 100, d.kind
 
     def vision():
@@ -94,7 +94,7 @@ def run(report: str) -> int:
         return f"shapely {shapely.__version__}"
 
     check("tłumaczenia", lambda: "en" in i18n.available())
-    for name, fn in (("okno programu", window), ("SVG i DXF", files), ("PDF", pdf), ("zadania Ruida i GCC", jobs),
+    for name, fn in (("okno programu", window), ("SVG i DXF", files), ("PDF", pdf), ("zadania Ruida, GCC i GRBL", jobs),
                      ("obraz i kamera", vision), ("pozostałe biblioteki", others)):
         check(name, fn)
     lines.insert(0, f"LaserPilot {__version__}, Python {sys.version.split()[0]}, błędów: {bad}")

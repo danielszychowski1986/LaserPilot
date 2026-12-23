@@ -10,7 +10,7 @@
 #     The free Poedit editor opens this file directly.
 msgid ""
 msgstr ""
-"Project-Id-Version: LaserPilot 0.4.2\n"
+"Project-Id-Version: LaserPilot 0.5.0\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -29,41 +29,62 @@ msgid ""
 "Szczegóły zapisano w {a}"
 msgstr ""
 
+#. EN: full power is S{a:g} ($30)
+#: laserpilot/core/devices.py:167
+#, python-brace-format
+msgid "pełna moc to S{a:g} ($30)"
+msgstr ""
+
 #. EN: enter the pointer offset X {a:g}, Y {b:g} mm in Devices
-#: laserpilot/core/devices.py:204
+#: laserpilot/core/devices.py:251
 #, python-brace-format
 msgid "przesunięcie wskaźnika X {a:g}, Y {b:g} mm wpisz w Urządzeniach"
 msgstr ""
 
 #. EN: second laser offset
-#: laserpilot/core/devices.py:207
+#: laserpilot/core/devices.py:254
 msgid "przesunięcie drugiego lasera"
 msgstr ""
 
-#. EN: controller {a} is not supported yet
-#: laserpilot/core/devices.py:190
-#, python-brace-format
-msgid "sterownik {a} nie jest jeszcze obsługiwany"
+#. EN: homing is enabled ($22)
+#: laserpilot/core/devices.py:170
+msgid "bazowanie jest włączone ($22)"
+msgstr ""
+
+#. EN: homing is disabled ($22)
+#: laserpilot/core/devices.py:170
+msgid "bazowanie jest wyłączone ($22)"
+msgstr ""
+
+#. EN: select the COM port in Devices
+#: laserpilot/core/devices.py:234
+msgid "wybierz port COM w Urządzeniach"
 msgstr ""
 
 #. EN: enter the controller's IP address
-#: laserpilot/core/devices.py:196
+#: laserpilot/core/devices.py:243
 msgid "wpisz adres IP sterownika"
 msgstr ""
 
 #. EN: scan correction: {a} speeds, check it on a sample
-#: laserpilot/core/devices.py:200
+#: laserpilot/core/devices.py:247
 #, python-brace-format
 msgid "korekta skanu: {a} prędkości, sprawdź ją na próbce"
 msgstr ""
 
 #. EN: scan correction was switched off, so it was skipped
-#: laserpilot/core/devices.py:202
+#: laserpilot/core/devices.py:249
 msgid "korekta skanu była wyłączona, pominięto ją"
 msgstr ""
 
+#. EN: controller {a} is not supported yet
+#: laserpilot/core/devices.py:237
+#, python-brace-format
+msgid "sterownik {a} nie jest jeszcze obsługiwany"
+msgstr ""
+
 #. EN: Simulator (no machine)
-#: laserpilot/core/devices.py:243
+#: laserpilot/core/devices.py:290
 msgid "Symulator (bez maszyny)"
 msgstr ""
 
@@ -73,12 +94,12 @@ msgid "macierz osobliwa"
 msgstr ""
 
 #. EN: Line
-#: laserpilot/core/model.py:31 laserpilot/ui/layers.py:57
+#: laserpilot/core/model.py:31 laserpilot/ui/layers.py:63
 msgid "Linia"
 msgstr ""
 
 #. EN: Fill
-#: laserpilot/core/model.py:31 laserpilot/ui/layers.py:75
+#: laserpilot/core/model.py:31 laserpilot/ui/layers.py:81
 msgid "Wypełnienie"
 msgstr ""
 
@@ -88,7 +109,7 @@ msgid "Wypełnienie offsetem"
 msgstr ""
 
 #. EN: Image
-#: laserpilot/core/model.py:32 laserpilot/ui/layers.py:85 laserpilot/ui/props.py:91
+#: laserpilot/core/model.py:32 laserpilot/ui/layers.py:91 laserpilot/ui/props.py:91
 msgid "Obraz"
 msgstr ""
 
@@ -118,7 +139,7 @@ msgid "Skala szarości"
 msgstr ""
 
 #. EN: This is not a LaserPilot project.
-#: laserpilot/core/model.py:338
+#: laserpilot/core/model.py:339
 msgid "To nie jest projekt LaserPilot."
 msgstr ""
 
@@ -294,13 +315,25 @@ msgid "Zgubiłem znacznik podczas najazdu. Popraw ostrość i oświetlenie."
 msgstr ""
 
 #. EN: Some layers are faster than 100 % of what the machine can do and will be limited.
-#: laserpilot/drivers.py:28
+#: laserpilot/drivers.py:31
 msgid "Prędkość niektórych warstw przekracza 100 % możliwości maszyny i zostanie ograniczona."
 msgstr ""
 
 #. EN: Raster engraving on GCC lasers has not been tested on a real machine yet. Make the first try on scrap with low power.
-#: laserpilot/drivers.py:31
+#: laserpilot/drivers.py:34
 msgid "Grawerowanie rastrem na laserach GCC nie było jeszcze sprawdzone na prawdziwej maszynie. Pierwszą próbę zrób na odpadzie z małą mocą."
+msgstr ""
+
+#. EN: Some layers are faster than the machine allows ({a:g} mm/s) and will be slowed down.
+#: laserpilot/drivers.py:42
+#, python-brace-format
+msgid "Prędkość niektórych warstw przekracza możliwości maszyny ({a:g} mm/s) i zostanie ograniczona."
+msgstr ""
+
+#. EN: This image needs a faster link than {a} baud, so the head may slow down. Reduce the speed or increase the line interval.
+#: laserpilot/drivers.py:46
+#, python-brace-format
+msgid "Ten obraz wymaga szybszego łącza niż {a} b/s, więc głowica może zwalniać. Zmniejsz prędkość albo zwiększ odstęp linii."
 msgstr ""
 
 #. EN: All supported files (*.svg *.dxf *.pdf *.ai *.lbrn *.lbrn2 *.rd *.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff *.webp);;SVG (*.svg);;DXF (*.dxf);;PDF / AI (*.pdf *.ai);;LightBurn (*.lbrn *.lbrn2);;Ruida RD (*.rd);;Images (*.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff *.webp)
@@ -346,13 +379,13 @@ msgid "projekt nie zawiera kształtów"
 msgstr ""
 
 #. EN: damaged file ({e})
-#: laserpilot/formats/lbrn.py:165 laserpilot/formats/lightburn.py:370 laserpilot/formats/lightburn.py:333
+#: laserpilot/formats/lbrn.py:165 laserpilot/formats/lightburn.py:371 laserpilot/formats/lightburn.py:334
 #, python-brace-format
 msgid "uszkodzony plik ({e})"
 msgstr ""
 
 #. EN: this is not a LightBurn settings file
-#: laserpilot/formats/lightburn.py:347
+#: laserpilot/formats/lightburn.py:348
 msgid "to nie jest plik ustawień LightBurna"
 msgstr ""
 
@@ -368,141 +401,141 @@ msgid "stary tryb „wypełnij i wytnij”: dodaj podwarstwę z linią"
 msgstr ""
 
 #. EN: PPI works only on a GCC laser
-#: laserpilot/formats/lightburn.py:91
+#: laserpilot/formats/lightburn.py:92
 msgid "PPI działa tylko w laserze GCC"
 msgstr ""
 
 #. EN: LightBurn used the machine's default power or speed, check the values
-#: laserpilot/formats/lightburn.py:93
+#: laserpilot/formats/lightburn.py:94
 msgid "LightBurn brał moc lub prędkość domyślną maszyny, sprawdź wpisane wartości"
 msgstr ""
 
 #. EN: laser frequency {v:g} Hz
-#: laserpilot/formats/lightburn.py:95
+#: laserpilot/formats/lightburn.py:96
 #, python-brace-format
 msgid "częstotliwość lasera {v:g} Hz"
 msgstr ""
 
 #. EN: air assist strength {v:g} %
-#: laserpilot/formats/lightburn.py:97
+#: laserpilot/formats/lightburn.py:98
 #, python-brace-format
 msgid "siła nadmuchu {v:g} %"
 msgstr ""
 
 #. EN: Z axis offset
-#: laserpilot/formats/lightburn.py:98
+#: laserpilot/formats/lightburn.py:99
 msgid "przesunięcie osi Z"
 msgstr ""
 
 #. EN: Z axis step per pass
-#: laserpilot/formats/lightburn.py:98
+#: laserpilot/formats/lightburn.py:99
 msgid "zmiana osi Z co przejście"
 msgstr ""
 
 #. EN: U axis offset
-#: laserpilot/formats/lightburn.py:99
+#: laserpilot/formats/lightburn.py:100
 msgid "przesunięcie osi U"
 msgstr ""
 
 #. EN: dot mode
-#: laserpilot/formats/lightburn.py:103
+#: laserpilot/formats/lightburn.py:104
 msgid "tryb punktowy"
 msgstr ""
 
 #. EN: dot width correction {v:g} mm
-#: laserpilot/formats/lightburn.py:105
+#: laserpilot/formats/lightburn.py:106
 #, python-brace-format
 msgid "korekta szerokości plamki {v:g} mm"
 msgstr ""
 
 #. EN: manually placed tabs: set them again
-#: laserpilot/formats/lightburn.py:157
+#: laserpilot/formats/lightburn.py:158
 msgid "mostki rozmieszczone ręcznie: ustaw je ponownie"
 msgstr ""
 
 #. EN: tabs will also be placed on inner holes
-#: laserpilot/formats/lightburn.py:167
+#: laserpilot/formats/lightburn.py:168
 msgid "mostki będą też na otworach wewnętrznych"
 msgstr ""
 
 #. EN: tab cut power {v:g} %
-#: laserpilot/formats/lightburn.py:169
+#: laserpilot/formats/lightburn.py:170
 #, python-brace-format
 msgid "nacinanie mostków mocą {v:g} %"
 msgstr ""
 
 #. EN: the bundle has no settings this program knows
-#: laserpilot/formats/lightburn.py:372
+#: laserpilot/formats/lightburn.py:373
 msgid "w pakiecie nie ma ustawień, które program zna"
 msgstr ""
 
 #. EN: the file is too large
-#: laserpilot/formats/lightburn.py:381
+#: laserpilot/formats/lightburn.py:382
 msgid "plik jest zbyt duży"
 msgstr ""
 
 #. EN: lead-in and lead-out will be a line at 45°
-#: laserpilot/formats/lightburn.py:131
+#: laserpilot/formats/lightburn.py:132
 msgid "wejście i wyjście będzie linią pod kątem 45°"
 msgstr ""
 
 #. EN: separate through power {v:g} %
-#: laserpilot/formats/lightburn.py:137
+#: laserpilot/formats/lightburn.py:138
 #, python-brace-format
 msgid "osobna moc przebijania {v:g} %"
 msgstr ""
 
 #. EN: power ramp {v:g} mm
-#: laserpilot/formats/lightburn.py:139
+#: laserpilot/formats/lightburn.py:140
 #, python-brace-format
 msgid "rampa mocy {v:g} mm"
 msgstr ""
 
 #. EN: fill by groups changed to “each shape separately”
-#: laserpilot/formats/lightburn.py:144
+#: laserpilot/formats/lightburn.py:145
 msgid "wypełnianie grupami zamieniono na „każdy kształt osobno”"
 msgstr ""
 
 #. EN: flood fill
-#: laserpilot/formats/lightburn.py:146
+#: laserpilot/formats/lightburn.py:147
 msgid "wypełnianie obszarami (flood fill)"
 msgstr ""
 
 #. EN: tab limit per shape: {v:g}
-#: laserpilot/formats/lightburn.py:163
+#: laserpilot/formats/lightburn.py:164
 #, python-brace-format
 msgid "limit mostków na kształt: {v:g}"
 msgstr ""
 
 #. EN: Files skipped from the bundle: {a}
-#: laserpilot/formats/lightburn.py:374
+#: laserpilot/formats/lightburn.py:375
 #, python-brace-format
 msgid "Pominięte pliki z pakietu: {a}"
 msgstr ""
 
 #. EN: pass-through image
-#: laserpilot/formats/lightburn.py:149
+#: laserpilot/formats/lightburn.py:150
 msgid "obraz bez przeliczania (pass-through)"
 msgstr ""
 
 #. EN: dithering method “{t}”
-#: laserpilot/formats/lightburn.py:151
+#: laserpilot/formats/lightburn.py:152
 #, python-brace-format
 msgid "metoda rastrowania „{t}”"
 msgstr ""
 
 #. EN: Layers: LightBurn has only factory settings here, there is nothing to transfer.
-#: laserpilot/formats/lightburn.py:284
+#: laserpilot/formats/lightburn.py:285
 msgid "Warstwy: w LightBurnie są same ustawienia fabryczne, nie ma czego przenosić."
 msgstr ""
 
 #. EN: the bundle is too large
-#: laserpilot/formats/lightburn.py:360
+#: laserpilot/formats/lightburn.py:361
 msgid "pakiet jest zbyt duży"
 msgstr ""
 
 #. EN: Untitled
-#: laserpilot/formats/lightburn.py:239 laserpilot/ui/main.py:424
+#: laserpilot/formats/lightburn.py:240 laserpilot/ui/main.py:427
 msgid "Bez nazwy"
 msgstr ""
 
@@ -518,7 +551,7 @@ msgid "to nie jest PDF ani AI zgodny z PDF ({e})"
 msgstr ""
 
 #. EN: The project is empty.
-#: laserpilot/formats/printsheet.py:30 laserpilot/ui/vision.py:503
+#: laserpilot/formats/printsheet.py:30 laserpilot/ui/vision.py:504
 msgid "Projekt jest pusty."
 msgstr ""
 
@@ -613,12 +646,12 @@ msgid "Zadanie używa {n} różnych ustawień mocy i prędkości, a laser GCC ma
 msgstr ""
 
 #. EN: Frame
-#: laserpilot/gcc/spirit.py:240 laserpilot/ruida/rdfile.py:199 laserpilot/ui/control.py:46
+#: laserpilot/gcc/spirit.py:240 laserpilot/ruida/rdfile.py:199 laserpilot/ui/control.py:47
 msgid "Ramka"
 msgstr ""
 
 #. EN: There is nothing to cut (check the layers and their Output option).
-#: laserpilot/gcc/spirit.py:169 laserpilot/gcc/spirit.py:226 laserpilot/ruida/rdfile.py:127
+#: laserpilot/gcc/spirit.py:169 laserpilot/gcc/spirit.py:226 laserpilot/grbl/gcode.py:165
 msgid "Brak elementów do wycięcia (sprawdź warstwy i ich opcję Wyjście)."
 msgstr ""
 
@@ -638,7 +671,7 @@ msgid "Zadanie jest za duże dla pamięci maszyny. Podziel projekt na części."
 msgstr ""
 
 #. EN: The project extends beyond the machine's work area.
-#: laserpilot/gcc/spirit.py:88 laserpilot/gcc/spirit.py:189 laserpilot/ruida/rdfile.py:142
+#: laserpilot/gcc/spirit.py:88 laserpilot/gcc/spirit.py:189 laserpilot/grbl/gcode.py:175
 msgid "Projekt wychodzi poza pole robocze maszyny."
 msgstr ""
 
@@ -648,7 +681,7 @@ msgid "Grawer jest za duży dla pamięci maszyny. Zwiększ odstęp linii albo po
 msgstr ""
 
 #. EN: Layer {a}: the speed must be greater than zero.
-#: laserpilot/gcc/spirit.py:178 laserpilot/ruida/rdfile.py:133
+#: laserpilot/gcc/spirit.py:178 laserpilot/grbl/gcode.py:168 laserpilot/ruida/rdfile.py:133
 #, python-brace-format
 msgid "Warstwa {a}: prędkość musi być większa od zera."
 msgstr ""
@@ -675,78 +708,416 @@ msgstr ""
 msgid "Warstwa {a}: grawerowanie rastrem wymaga odstępu linii 0,2, 0,1, 0,05 albo 0,025 mm."
 msgstr ""
 
+#. EN: bad number format
+#: laserpilot/grbl/link.py:24
+msgid "zły format liczby"
+msgstr ""
+
+#. EN: unknown $ command
+#: laserpilot/grbl/link.py:24
+msgid "nieznane polecenie $"
+msgstr ""
+
+#. EN: homing is disabled in the settings ($22)
+#: laserpilot/grbl/link.py:24
+msgid "bazowanie jest wyłączone w ustawieniach ($22)"
+msgstr ""
+
+#. EN: the machine must be idle for this
+#: laserpilot/grbl/link.py:25
+msgid "maszyna musi stać, żeby to wykonać"
+msgstr ""
+
+#. EN: the machine is locked by an alarm
+#: laserpilot/grbl/link.py:25
+msgid "maszyna jest zablokowana alarmem"
+msgstr ""
+
+#. EN: soft limits need homing to be enabled
+#: laserpilot/grbl/link.py:26
+msgid "granice programowe wymagają włączonego bazowania"
+msgstr ""
+
+#. EN: line too long
+#: laserpilot/grbl/link.py:26
+msgid "za długa linia"
+msgstr ""
+
+#. EN: safety door is open
+#: laserpilot/grbl/link.py:27
+msgid "otwarte drzwi bezpieczeństwa"
+msgstr ""
+
+#. EN: the move exceeds the machine travel
+#: laserpilot/grbl/link.py:27
+msgid "ruch wychodzi poza zakres maszyny"
+msgstr ""
+
+#. EN: laser mode needs a PWM output
+#: laserpilot/grbl/link.py:28
+msgid "tryb lasera wymaga wyjścia PWM"
+msgstr ""
+
+#. EN: the controller does not know this command
+#: laserpilot/grbl/link.py:28
+msgid "sterownik nie zna tego polecenia"
+msgstr ""
+
+#. EN: missing speed
+#: laserpilot/grbl/link.py:29
+msgid "brak prędkości"
+msgstr ""
+
+#. EN: invalid motion target
+#: laserpilot/grbl/link.py:29
+msgid "nieprawidłowy cel ruchu"
+msgstr ""
+
+#. EN: a limit switch was triggered
+#: laserpilot/grbl/link.py:31
+msgid "zadziałała krańcówka"
+msgstr ""
+
+#. EN: the move leaves the work area
+#: laserpilot/grbl/link.py:31
+msgid "ruch wychodzi poza pole robocze"
+msgstr ""
+
+#. EN: stopped while moving, the position may be lost
+#: laserpilot/grbl/link.py:32
+msgid "zatrzymanie w trakcie ruchu, pozycja mogła zostać utracona"
+msgstr ""
+
+#. EN: probe error
+#: laserpilot/grbl/link.py:32 laserpilot/grbl/link.py:32
+msgid "błąd sondy"
+msgstr ""
+
+#. EN: homing interrupted
+#: laserpilot/grbl/link.py:33
+msgid "bazowanie przerwane"
+msgstr ""
+
+#. EN: homing interrupted by the safety door
+#: laserpilot/grbl/link.py:33
+msgid "bazowanie przerwane otwarciem drzwi"
+msgstr ""
+
+#. EN: homing: the limit switch did not release
+#: laserpilot/grbl/link.py:34
+msgid "bazowanie: krańcówka nie puściła"
+msgstr ""
+
+#. EN: homing: limit switch not found
+#: laserpilot/grbl/link.py:34
+msgid "bazowanie: nie znaleziono krańcówki"
+msgstr ""
+
+#. EN: homing: second limit switch not found
+#: laserpilot/grbl/link.py:35
+msgid "bazowanie: nie znaleziono drugiej krańcówki"
+msgstr ""
+
+#. EN: GRBL error {a}: {b}
+#: laserpilot/grbl/link.py:40
+#, python-brace-format
+msgid "błąd GRBL {a}: {b}"
+msgstr ""
+
+#. EN: GRBL alarm {a}: {b}
+#: laserpilot/grbl/link.py:47
+#, python-brace-format
+msgid "alarm GRBL {a}: {b}"
+msgstr ""
+
+#. EN: the machine is waiting for homing or unlocking
+#: laserpilot/grbl/link.py:45
+msgid "maszyna czeka na bazowanie albo odblokowanie"
+msgstr ""
+
+#. EN: The controller could not be identified on USB. Choose the COM port in the device settings.
+#: laserpilot/grbl/link.py:55 laserpilot/ui/machine.py:194
+msgid "Nie wykryto jednoznacznie sterownika na USB. Wybierz port COM w ustawieniach urządzenia."
+msgstr ""
+
+#. EN: The controller is not responding (no acknowledgement).
+#: laserpilot/grbl/link.py:189 laserpilot/ruida/link.py:57
+msgid "Sterownik nie odpowiada (brak potwierdzenia)."
+msgstr ""
+
+#. EN: The controller does not respond.
+#: laserpilot/grbl/link.py:243
+msgid "Sterownik nie odpowiada."
+msgstr ""
+
+#. EN: command rejected
+#: laserpilot/grbl/link.py:40
+msgid "polecenie odrzucone"
+msgstr ""
+
+#. EN: the machine stopped
+#: laserpilot/grbl/link.py:47
+msgid "maszyna się zatrzymała"
+msgstr ""
+
+#. EN: Cannot open port {port}. Check that no other program is using it. ({e})
+#: laserpilot/grbl/link.py:101
+#, python-brace-format
+msgid "Nie można otworzyć portu {port}. Sprawdź, czy nie używa go inny program. ({e})"
+msgstr ""
+
+#. EN: The GRBL controller does not respond. Check the port, the baud rate (usually 115200) and the power supply.
+#: laserpilot/grbl/link.py:206
+msgid "Sterownik GRBL nie odpowiada. Sprawdź port, prędkość łącza (zwykle 115200) i zasilanie."
+msgstr ""
+
+#. EN: USB write error: {e}
+#: laserpilot/grbl/link.py:71 laserpilot/ruida/transport.py:134
+#, python-brace-format
+msgid "Błąd zapisu USB: {e}"
+msgstr ""
+
+#. EN: USB read error: {e}
+#: laserpilot/grbl/link.py:82 laserpilot/ruida/transport.py:144
+#, python-brace-format
+msgid "Błąd odczytu USB: {e}"
+msgstr ""
+
+#. EN: The controller runs GRBL {a}. This program needs version 1.1 or newer.
+#: laserpilot/grbl/link.py:220
+#, python-brace-format
+msgid "Sterownik ma GRBL {a}. Program wymaga wersji 1.1 lub nowszej."
+msgstr ""
+
+#. EN: The controller stopped responding during the job.
+#: laserpilot/grbl/link.py:357
+msgid "Sterownik przestał odpowiadać w trakcie pracy."
+msgstr ""
+
+#. EN: Job aborted, {a} (line {n}: {b}).
+#: laserpilot/grbl/link.py:366
+#, python-brace-format
+msgid "Zadanie przerwane, {a} (linia {n}: {b})."
+msgstr ""
+
+#. EN: Job aborted, {a}.
+#: laserpilot/grbl/link.py:370 laserpilot/grbl/link.py:373
+#, python-brace-format
+msgid "Zadanie przerwane, {a}."
+msgstr ""
+
+#. EN: The controller restarted during the job. Check the power supply and the cable.
+#: laserpilot/grbl/link.py:379
+msgid "Sterownik uruchomił się ponownie w trakcie pracy. Sprawdź zasilanie i kabel."
+msgstr ""
+
+#. EN: Laser
+#: laserpilot/grbl/params.py:23 laserpilot/ruida/params.py:53 laserpilot/ruida/params.py:54
+msgid "Laser"
+msgstr ""
+
+#. EN: Homing and limit switches
+#: laserpilot/grbl/params.py:23
+msgid "Bazowanie i krańcówki"
+msgstr ""
+
+#. EN: Controller
+#: laserpilot/grbl/params.py:23
+msgid "Sterownik"
+msgstr ""
+
+#. EN: S value at full power
+#: laserpilot/grbl/params.py:25
+msgid "Wartość S przy pełnej mocy"
+msgstr ""
+
+#. EN: Lowest S value
+#: laserpilot/grbl/params.py:25
+msgid "Najmniejsza wartość S"
+msgstr ""
+
+#. EN: Laser mode (1 = on)
+#: laserpilot/grbl/params.py:26
+msgid "Tryb lasera (1 = włączony)"
+msgstr ""
+
+#. EN: Soft limits (1 = on)
+#: laserpilot/grbl/params.py:27
+msgid "Programowe granice pola (1 = włączone)"
+msgstr ""
+
+#. EN: Limit switches stop the machine
+#: laserpilot/grbl/params.py:27
+msgid "Krańcówki zatrzymują maszynę"
+msgstr ""
+
+#. EN: Homing (1 = on)
+#: laserpilot/grbl/params.py:28
+msgid "Bazowanie (1 = włączone)"
+msgstr ""
+
+#. EN: Homing direction (bits)
+#: laserpilot/grbl/params.py:28
+msgid "Kierunek bazowania (bity)"
+msgstr ""
+
+#. EN: Homing: precise approach
+#: laserpilot/grbl/params.py:29
+msgid "Bazowanie: dojazd dokładny"
+msgstr ""
+
+#. EN: Homing: search
+#: laserpilot/grbl/params.py:29
+msgid "Bazowanie: szukanie"
+msgstr ""
+
+#. EN: Homing: switch debounce
+#: laserpilot/grbl/params.py:30
+msgid "Bazowanie: opóźnienie czujnika"
+msgstr ""
+
+#. EN: Pull-off from the limit switch
+#: laserpilot/grbl/params.py:30
+msgid "Odjazd od krańcówki"
+msgstr ""
+
+#. EN: Step pulse length
+#: laserpilot/grbl/params.py:34
+msgid "Długość impulsu kroku"
+msgstr ""
+
+#. EN: Motor idle delay
+#: laserpilot/grbl/params.py:34
+msgid "Wyłączenie silników po"
+msgstr ""
+
+#. EN: Step signal inversion (bits)
+#: laserpilot/grbl/params.py:35
+msgid "Odwrócenie sygnału kroku (bity)"
+msgstr ""
+
+#. EN: Axis direction inversion (bits)
+#: laserpilot/grbl/params.py:35
+msgid "Odwrócenie kierunku osi (bity)"
+msgstr ""
+
+#. EN: Motor enable inversion
+#: laserpilot/grbl/params.py:36
+msgid "Odwrócenie sygnału włączenia silników"
+msgstr ""
+
+#. EN: Limit switch inversion
+#: laserpilot/grbl/params.py:36
+msgid "Odwrócenie krańcówek"
+msgstr ""
+
+#. EN: Probe inversion
+#: laserpilot/grbl/params.py:37
+msgid "Odwrócenie sondy"
+msgstr ""
+
+#. EN: Status report contents (bits)
+#: laserpilot/grbl/params.py:37
+msgid "Zakres raportu stanu (bity)"
+msgstr ""
+
+#. EN: Junction deviation
+#: laserpilot/grbl/params.py:38
+msgid "Odchyłka na zakręcie"
+msgstr ""
+
+#. EN: Arc tolerance
+#: laserpilot/grbl/params.py:38
+msgid "Dokładność łuków"
+msgstr ""
+
+#. EN: Report in inches
+#: laserpilot/grbl/params.py:39
+msgid "Raport w calach"
+msgstr ""
+
+#. EN: Axis {letter}
+#: laserpilot/grbl/params.py:31 laserpilot/ruida/params.py:35
+#, python-brace-format
+msgid "Oś {letter}"
+msgstr ""
+
+#. EN: Steps per millimetre
+#: laserpilot/grbl/params.py:32
+msgid "Kroków na milimetr"
+msgstr ""
+
+#. EN: Maximum speed
+#: laserpilot/grbl/params.py:32 laserpilot/ruida/params.py:39
+msgid "Prędkość maksymalna"
+msgstr ""
+
+#. EN: Acceleration
+#: laserpilot/grbl/params.py:33
+msgid "Przyspieszenie"
+msgstr ""
+
+#. EN: Travel range
+#: laserpilot/grbl/params.py:33 laserpilot/ruida/params.py:42
+msgid "Zakres ruchu"
+msgstr ""
+
 #. EN: A language code is two or three lowercase letters, e.g. de, uk, pt_BR.
 #: laserpilot/i18n.py:237
 msgid "Kod języka to dwie lub trzy małe litery, np. de, uk, pt_BR."
 msgstr ""
 
 #. EN: The controller rejected the packet several times (bad checksum).
-#: laserpilot/ruida/link.py:64
+#: laserpilot/ruida/link.py:65
 msgid "Sterownik wielokrotnie odrzucił pakiet (błędna suma kontrolna)."
 msgstr ""
 
 #. EN: Unexpected reply 0x{raw:02X} - wrong encryption variant?
-#: laserpilot/ruida/link.py:63
+#: laserpilot/ruida/link.py:64
 #, python-brace-format
 msgid "Nieoczekiwana odpowiedź 0x{raw:02X} - zły wariant szyfrowania?"
 msgstr ""
 
 #. EN: Panel keys are available over UDP only.
-#: laserpilot/ruida/link.py:192
+#: laserpilot/ruida/link.py:230
 msgid "Klawisze panelu są dostępne tylko przez UDP."
 msgstr ""
 
-#. EN: The controller is not responding (no acknowledgement).
-#: laserpilot/ruida/link.py:56
-msgid "Sterownik nie odpowiada (brak potwierdzenia)."
-msgstr ""
-
 #. EN: Packet rejected - retrying
-#: laserpilot/ruida/link.py:61
+#: laserpilot/ruida/link.py:62
 msgid "Pakiet odrzucony - powtarzam"
 msgstr ""
 
 #. EN: No reply to the query.
-#: laserpilot/ruida/link.py:95
+#: laserpilot/ruida/link.py:96
 msgid "Brak odpowiedzi na zapytanie."
 msgstr ""
 
 #. EN: The controller is not responding. Check the IP address, cable and power.
-#: laserpilot/ruida/link.py:125
+#: laserpilot/ruida/link.py:126
 msgid "Sterownik nie odpowiada. Sprawdź adres IP, kabel i zasilanie."
 msgstr ""
 
 #. EN: The controller is not responding on USB. Check the COM port and the model.
-#: laserpilot/ruida/link.py:143
+#: laserpilot/ruida/link.py:144
 msgid "Sterownik nie odpowiada na USB. Sprawdź port COM i model."
 msgstr ""
 
 #. EN: unknown
-#: laserpilot/ruida/link.py:145
+#: laserpilot/ruida/link.py:146
 msgid "nieznany"
 msgstr ""
 
 #. EN: The chosen variant does not match - detected magic 0x{magic:02X}
-#: laserpilot/ruida/link.py:129
+#: laserpilot/ruida/link.py:130
 #, python-brace-format
 msgid "Wybrany wariant nie pasuje - wykryto magic 0x{magic:02X}"
 msgstr ""
 
 #. EN: Port {a} is in use: {e}
-#: laserpilot/ruida/link.py:197
+#: laserpilot/ruida/link.py:235
 #, python-brace-format
 msgid "Port {a} zajęty: {e}"
-msgstr ""
-
-#. EN: Axis {letter}
-#: laserpilot/ruida/params.py:35
-#, python-brace-format
-msgid "Oś {letter}"
-msgstr ""
-
-#. EN: Laser
-#: laserpilot/ruida/params.py:53 laserpilot/ruida/params.py:54 laserpilot/ruida/params.py:55
-msgid "Laser"
 msgstr ""
 
 #. EN: System control mode
@@ -840,12 +1211,12 @@ msgid "Ustawienia systemowe (bity)"
 msgstr ""
 
 #. EN: Cornering speed
-#: laserpilot/ruida/params.py:69 laserpilot/ui/dialogs.py:98
+#: laserpilot/ruida/params.py:69 laserpilot/ui/dialogs.py:113
 msgid "Prędkość na zakręcie"
 msgstr ""
 
 #. EN: Cutting acceleration
-#: laserpilot/ruida/params.py:70 laserpilot/ui/dialogs.py:96
+#: laserpilot/ruida/params.py:70 laserpilot/ui/dialogs.py:111
 msgid "Przyspieszenie cięcia"
 msgstr ""
 
@@ -885,7 +1256,7 @@ msgid "Współczynnik przyspieszenia G0"
 msgstr ""
 
 #. EN: Rotary
-#: laserpilot/ruida/params.py:78 laserpilot/ruida/params.py:79 laserpilot/ui/dialogs.py:100
+#: laserpilot/ruida/params.py:78 laserpilot/ruida/params.py:79 laserpilot/ui/dialogs.py:115
 msgid "Obrotnica"
 msgstr ""
 
@@ -979,11 +1350,6 @@ msgstr ""
 msgid "Długość kroku (surowa)"
 msgstr ""
 
-#. EN: Maximum speed
-#: laserpilot/ruida/params.py:39
-msgid "Prędkość maksymalna"
-msgstr ""
-
 #. EN: Start speed
 #: laserpilot/ruida/params.py:40
 msgid "Prędkość startowa"
@@ -992,11 +1358,6 @@ msgstr ""
 #. EN: Maximum acceleration
 #: laserpilot/ruida/params.py:41
 msgid "Przyspieszenie maksymalne"
-msgstr ""
-
-#. EN: Travel range
-#: laserpilot/ruida/params.py:42
-msgid "Zakres ruchu"
 msgstr ""
 
 #. EN: Keys: start speed
@@ -1064,18 +1425,6 @@ msgstr ""
 msgid "Utracono połączenie TCP: {e}"
 msgstr ""
 
-#. EN: USB write error: {e}
-#: laserpilot/ruida/transport.py:134
-#, python-brace-format
-msgid "Błąd zapisu USB: {e}"
-msgstr ""
-
-#. EN: USB read error: {e}
-#: laserpilot/ruida/transport.py:144
-#, python-brace-format
-msgid "Błąd odczytu USB: {e}"
-msgstr ""
-
 #. EN: Unknown address {a}
 #: laserpilot/ruida/transport.py:56
 #, python-brace-format
@@ -1100,22 +1449,22 @@ msgid "O programie"
 msgstr ""
 
 #. EN: Licence
-#: laserpilot/ui/about.py:46
+#: laserpilot/ui/about.py:45
 msgid "Licencja"
 msgstr ""
 
 #. EN: Libraries
-#: laserpilot/ui/about.py:47
+#: laserpilot/ui/about.py:46
 msgid "Biblioteki"
 msgstr ""
 
 #. EN: Changes
-#: laserpilot/ui/about.py:48
+#: laserpilot/ui/about.py:47
 msgid "Zmiany"
 msgstr ""
 
 #. EN: Roadmap
-#: laserpilot/ui/about.py:49
+#: laserpilot/ui/about.py:48
 msgid "Kolejne wersje"
 msgstr ""
 
@@ -1125,18 +1474,18 @@ msgid "Program na licencji <b>freeware</b>: bezpłatny do użytku prywatnego i w
 msgstr ""
 
 #. EN: You can translate the program into your own language: Edit, Program settings, Translation files.
-#: laserpilot/ui/about.py:44
+#: laserpilot/ui/about.py:43
 msgid "Program możesz przetłumaczyć na swój język: Edycja, Ustawienia programu, Pliki tłumaczeń."
 msgstr ""
 
 #. EN: Close
-#: laserpilot/ui/about.py:51 laserpilot/ui/lbimport.py:68 laserpilot/ui/main.py:678
+#: laserpilot/ui/about.py:50 laserpilot/ui/lbimport.py:68 laserpilot/ui/main.py:681
 msgid "Zamknij"
 msgstr ""
 
-#. EN: An independent program, not affiliated with LightBurn Software, Ruida Technology or GCC. Protocol descriptions: the projects listed on the Libraries tab.
+#. EN: LaserPilot was born out of need: there was no free alternative that is friendly to use, speaks Polish and works with different controllers.
 #: laserpilot/ui/about.py:41
-msgid "Program niezależny, niezwiązany z firmami LightBurn Software, Ruida Technology ani GCC. Opisy protokołów: projekty wymienione w zakładce Biblioteki."
+msgid "LaserPilot powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest przyjazna w obsłudze, mówi po polsku i działa z różnymi sterownikami."
 msgstr ""
 
 #. EN: <b>This program was created with the help of artificial intelligence (AI).</b> Before using it for real work, try it on the simulator and on scrap material.
@@ -1144,9 +1493,9 @@ msgstr ""
 msgid "<b>Program został stworzony przy użyciu sztucznej inteligencji (AI).</b> Zanim użyjesz go do prawdziwej pracy, wypróbuj go na symulatorze i na odpadzie."
 msgstr ""
 
-#. EN: Design, cutting and engraving with a CO2 laser on Ruida and GCC LaserPro Spirit controllers, with camera reading of print marks.
+#. EN: Laser design, cutting and engraving on Ruida, GRBL and GCC LaserPro Spirit controllers, with camera reading of print marks.
 #: laserpilot/ui/about.py:37
-msgid "Projektowanie, cięcie i grawerowanie laserem CO2 na sterownikach Ruida i GCC LaserPro Spirit, z odczytem znaczników druku z kamery."
+msgid "Projektowanie, cięcie i grawerowanie laserem na sterownikach Ruida, GRBL i GCC LaserPro Spirit, z odczytem znaczników druku z kamery."
 msgstr ""
 
 #. EN: Camera error: {e}
@@ -1239,228 +1588,228 @@ msgid "Odległość: {a:.3f} mm"
 msgstr ""
 
 #. EN: Absolute coordinates
-#: laserpilot/ui/control.py:20
+#: laserpilot/ui/control.py:21
 msgid "Współrzędne bezwzględne"
 msgstr ""
 
 #. EN: Current position
-#: laserpilot/ui/control.py:20
+#: laserpilot/ui/control.py:21
 msgid "Bieżąca pozycja"
 msgstr ""
 
 #. EN: User origin
-#: laserpilot/ui/control.py:21
+#: laserpilot/ui/control.py:22
 msgid "Punkt użytkownika (Origin)"
 msgstr ""
 
 #. EN: Differences from the controller: {a}. Nothing has been written yet.
-#: laserpilot/ui/control.py:527 laserpilot/ui/control.py:508
+#: laserpilot/ui/control.py:578 laserpilot/ui/control.py:559
 #, python-brace-format
 msgid "Różnic względem sterownika: {a}. Nic jeszcze nie zapisano."
 msgstr ""
 
 #. EN: Connect
-#: laserpilot/ui/control.py:32 laserpilot/ui/control.py:126
+#: laserpilot/ui/control.py:33 laserpilot/ui/control.py:137
 msgid "Połącz"
 msgstr ""
 
 #. EN: Disconnected
-#: laserpilot/ui/control.py:36 laserpilot/ui/main.py:1525
+#: laserpilot/ui/control.py:37 laserpilot/ui/main.py:1582
 msgid "Rozłączony"
 msgstr ""
 
 #. EN: Start
-#: laserpilot/ui/control.py:42 laserpilot/ui/control.py:117 laserpilot/ui/main.py:213
+#: laserpilot/ui/control.py:43 laserpilot/ui/control.py:118 laserpilot/ui/main.py:215
 msgid "Start"
 msgstr ""
 
 #. EN: Send and run (Alt+S)
-#: laserpilot/ui/control.py:42 laserpilot/ui/control.py:119
+#: laserpilot/ui/control.py:43 laserpilot/ui/control.py:120
 msgid "Wyślij i uruchom (Alt+S)"
 msgstr ""
 
 #. EN: Pause
-#: laserpilot/ui/control.py:43 laserpilot/ui/main.py:1536
+#: laserpilot/ui/control.py:44 laserpilot/ui/main.py:1593
 msgid "Pauza"
 msgstr ""
 
 #. EN: Pause / resume (Alt+Pause)
-#: laserpilot/ui/control.py:43
+#: laserpilot/ui/control.py:44
 msgid "Wstrzymaj / wznów (Alt+Pauza)"
 msgstr ""
 
 #. EN: Stop immediately (Ctrl+Pause)
-#: laserpilot/ui/control.py:44 laserpilot/ui/control.py:121
+#: laserpilot/ui/control.py:45 laserpilot/ui/control.py:122
 msgid "Natychmiast zatrzymaj (Ctrl+Pauza)"
 msgstr ""
 
 #. EN: Trace a rectangle around the project with the laser off
-#: laserpilot/ui/control.py:47
+#: laserpilot/ui/control.py:48
 msgid "Objedź prostokąt wokół projektu z wyłączonym laserem"
 msgstr ""
 
 #. EN: Outline
-#: laserpilot/ui/control.py:48
+#: laserpilot/ui/control.py:49
 msgid "Obrys"
 msgstr ""
 
 #. EN: Trace the outline (rubber band) around the project with the laser off
-#: laserpilot/ui/control.py:49
+#: laserpilot/ui/control.py:50
 msgid "Objedź obrys (gumkę) wokół projektu z wyłączonym laserem"
 msgstr ""
 
 #. EN: Send file...
-#: laserpilot/ui/control.py:50
+#: laserpilot/ui/control.py:51
 msgid "Wyślij plik..."
 msgstr ""
 
 #. EN: Save the job in the controller's memory
-#: laserpilot/ui/control.py:50
+#: laserpilot/ui/control.py:51
 msgid "Zapisz zadanie w pamięci sterownika"
 msgstr ""
 
 #. EN: Save RD...
-#: laserpilot/ui/control.py:51 laserpilot/ui/control.py:122
+#: laserpilot/ui/control.py:52 laserpilot/ui/control.py:123
 msgid "Zapisz RD..."
 msgstr ""
 
 #. EN: Save the job to a file for a USB stick
-#: laserpilot/ui/control.py:51
+#: laserpilot/ui/control.py:52
 msgid "Zapisz zadanie do pliku na pendrive"
 msgstr ""
 
 #. EN: Controller files...
-#: laserpilot/ui/control.py:52
+#: laserpilot/ui/control.py:53
 msgid "Pliki sterownika..."
 msgstr ""
 
 #. EN: Start from
-#: laserpilot/ui/control.py:68
+#: laserpilot/ui/control.py:69
 msgid "Zacznij od"
 msgstr ""
 
 #. EN: Job origin
-#: laserpilot/ui/control.py:69
+#: laserpilot/ui/control.py:70
 msgid "Początek zadania"
 msgstr ""
 
 #. EN: Cut selected only
-#: laserpilot/ui/control.py:72
+#: laserpilot/ui/control.py:73
 msgid "Wykonaj tylko zaznaczone"
 msgstr ""
 
 #. EN: Job origin from selection
-#: laserpilot/ui/control.py:73
+#: laserpilot/ui/control.py:74
 msgid "Początek zadania z zaznaczenia"
 msgstr ""
 
 #. EN: The origin is taken from the selected shapes, not from the whole project
-#: laserpilot/ui/control.py:74
+#: laserpilot/ui/control.py:75
 msgid "Punkt początku liczony od zaznaczonych kształtów, a nie od całego projektu"
 msgstr ""
 
 #. EN: Home XY
-#: laserpilot/ui/control.py:160
+#: laserpilot/ui/control.py:171
 msgid "Bazowanie XY (Home)"
 msgstr ""
 
 #. EN: Homing
-#: laserpilot/ui/control.py:161
+#: laserpilot/ui/control.py:172 laserpilot/ui/dialogs.py:92
 msgid "Bazowanie"
 msgstr ""
 
 #. EN: Step
-#: laserpilot/ui/control.py:182
+#: laserpilot/ui/control.py:193
 msgid "Krok"
 msgstr ""
 
 #. EN: Speed
-#: laserpilot/ui/control.py:183 laserpilot/ui/dialogs.py:404 laserpilot/ui/layers.py:36
+#: laserpilot/ui/control.py:194 laserpilot/ui/dialogs.py:421 laserpilot/ui/layers.py:37
 msgid "Prędkość"
 msgstr ""
 
 #. EN: Go to X / Y
-#: laserpilot/ui/control.py:185
+#: laserpilot/ui/control.py:196
 msgid "Idź do X / Y"
 msgstr ""
 
+#. EN: Unlock
+#: laserpilot/ui/control.py:198 laserpilot/ui/control.py:276 laserpilot/ui/control.py:278
+msgid "Odblokuj"
+msgstr ""
+
+#. EN: Set origin
+#: laserpilot/ui/control.py:200
+msgid "Ustaw Origin"
+msgstr ""
+
 #. EN: Save position
-#: laserpilot/ui/control.py:287 laserpilot/ui/dialogs.py:487
+#: laserpilot/ui/control.py:318 laserpilot/ui/dialogs.py:504
 msgid "Zapisz pozycję"
 msgstr ""
 
 #. EN: Name
-#: laserpilot/ui/control.py:288 laserpilot/ui/dialogs.py:59 laserpilot/ui/layers.py:137
+#: laserpilot/ui/control.py:319 laserpilot/ui/dialogs.py:63 laserpilot/ui/layers.py:145
 msgid "Nazwa"
 msgstr ""
 
 #. EN: Raw commands
-#: laserpilot/ui/control.py:320
+#: laserpilot/ui/control.py:351
 msgid "Surowe polecenia"
 msgstr ""
 
 #. EN: For advanced users: the bytes are sent straight to the controller
-#: laserpilot/ui/control.py:321
+#: laserpilot/ui/control.py:352
 msgid "Dla zaawansowanych: bajty wysyłane są wprost do sterownika"
 msgstr ""
 
-#. EN: e.g. DA 00 04 00 (read status)
-#: laserpilot/ui/control.py:323
-msgid "np. DA 00 04 00 (odczyt stanu)"
-msgstr ""
-
 #. EN: Files in the controller
-#: laserpilot/ui/control.py:352
+#: laserpilot/ui/control.py:395
 msgid "Pliki w sterowniku"
 msgstr ""
 
 #. EN: Reading...
-#: laserpilot/ui/control.py:359 laserpilot/ui/control.py:365
+#: laserpilot/ui/control.py:402 laserpilot/ui/control.py:408
 msgid "Odczytuję..."
 msgstr ""
 
 #. EN: Controller parameters
-#: laserpilot/ui/control.py:405 laserpilot/ui/lbimport.py:225
+#: laserpilot/ui/control.py:448 laserpilot/ui/lbimport.py:225
 msgid "Parametry sterownika"
 msgstr ""
 
 #. EN: A wrong value can disable the machine. Save a backup before you change anything. Changed fields are highlighted.
-#: laserpilot/ui/control.py:409
+#: laserpilot/ui/control.py:452
 msgid "Błędna wartość może unieruchomić maszynę. Zanim cokolwiek zmienisz, zapisz kopię. Zmienione pola są podświetlone."
 msgstr ""
 
 #. EN: Allow editing
-#: laserpilot/ui/control.py:419
+#: laserpilot/ui/control.py:462
 msgid "Pozwól edytować"
 msgstr ""
 
 #. EN: Write to controller...
-#: laserpilot/ui/control.py:421
+#: laserpilot/ui/control.py:464
 msgid "Zapisz do sterownika..."
 msgstr ""
 
 #. EN: Save parameter backup
-#: laserpilot/ui/control.py:480
+#: laserpilot/ui/control.py:526
 msgid "Zapisz kopię parametrów"
 msgstr ""
 
 #. EN: Parameter backup (*.json)
-#: laserpilot/ui/control.py:481
+#: laserpilot/ui/control.py:528 laserpilot/ui/control.py:538
 msgid "Kopia parametrów (*.json)"
 msgstr ""
 
 #. EN: Load parameter backup
-#: laserpilot/ui/control.py:489
+#: laserpilot/ui/control.py:537
 msgid "Wczytaj kopię parametrów"
 msgstr ""
 
-#. EN: Parameter backup (*.json *.lbset)
-#: laserpilot/ui/control.py:490
-msgid "Kopia parametrów (*.json *.lbset)"
-msgstr ""
-
 #. ... and {a} more
-#: laserpilot/ui/control.py:542
+#: laserpilot/ui/control.py:593
 #, python-brace-format
 msgid ""
 "\n"
@@ -1468,537 +1817,588 @@ msgid ""
 msgstr ""
 
 #. EN: Write parameters
-#: laserpilot/ui/control.py:543
+#: laserpilot/ui/control.py:594
 msgid "Zapis parametrów"
 msgstr ""
 
 #. EN: Save
-#: laserpilot/ui/control.py:544 laserpilot/ui/dialogs.py:120 laserpilot/ui/main.py:489
+#: laserpilot/ui/control.py:595 laserpilot/ui/dialogs.py:135 laserpilot/ui/main.py:492
 msgid "Zapisz"
 msgstr ""
 
 #. EN: The job goes into the machine's memory. You start and stop it with the Start/Stop key on its panel.
-#: laserpilot/ui/control.py:114
+#: laserpilot/ui/control.py:115
 msgid "Zadanie trafia do pamięci maszyny. Uruchamiasz i zatrzymujesz je klawiszem Start/Stop na jej panelu."
 msgstr ""
 
 #. EN: Send
-#: laserpilot/ui/control.py:117
+#: laserpilot/ui/control.py:118
 msgid "Wyślij"
 msgstr ""
 
 #. EN: Send the job to the machine's memory (Alt+S)
-#: laserpilot/ui/control.py:118
+#: laserpilot/ui/control.py:119
 msgid "Wyślij zadanie do pamięci maszyny (Alt+S)"
 msgstr ""
 
 #. EN: Stop sending. A running machine can only be stopped from its panel.
-#: laserpilot/ui/control.py:120
+#: laserpilot/ui/control.py:121
 msgid "Przerwij wysyłanie. Pracującą maszynę zatrzymasz tylko z jej panelu."
 msgstr ""
 
-#. EN: Save PRN...
-#: laserpilot/ui/control.py:122
-msgid "Zapisz PRN..."
+#. EN: Rotary on (axis {a})
+#: laserpilot/ui/control.py:128
+#, python-brace-format
+msgid "Obrotnica włączona (oś {a})"
+msgstr ""
+
+#. EN: The job is streamed from the computer the whole time. Do not close the program or unplug the cable.
+#: laserpilot/ui/control.py:130
+msgid "Zadanie płynie z komputera przez cały czas pracy. Nie zamykaj programu i nie odłączaj kabla."
 msgstr ""
 
 #. EN: Disconnect
-#: laserpilot/ui/control.py:126
+#: laserpilot/ui/control.py:137
 msgid "Rozłącz"
 msgstr ""
 
 #. EN: Left-back
-#: laserpilot/ui/control.py:152
+#: laserpilot/ui/control.py:163
 msgid "Lewo-tył"
 msgstr ""
 
 #. EN: Back
-#: laserpilot/ui/control.py:152
+#: laserpilot/ui/control.py:163
 msgid "Do tyłu"
 msgstr ""
 
 #. EN: Right-back
-#: laserpilot/ui/control.py:153
+#: laserpilot/ui/control.py:164
 msgid "Prawo-tył"
 msgstr ""
 
 #. EN: Left
-#: laserpilot/ui/control.py:153
+#: laserpilot/ui/control.py:164
 msgid "W lewo"
 msgstr ""
 
 #. EN: Right
-#: laserpilot/ui/control.py:154
+#: laserpilot/ui/control.py:165
 msgid "W prawo"
 msgstr ""
 
 #. EN: Left-front
-#: laserpilot/ui/control.py:154
+#: laserpilot/ui/control.py:165
 msgid "Lewo-przód"
 msgstr ""
 
 #. EN: Forward
-#: laserpilot/ui/control.py:155
+#: laserpilot/ui/control.py:166
 msgid "Do przodu"
 msgstr ""
 
 #. EN: Right-front
-#: laserpilot/ui/control.py:155
+#: laserpilot/ui/control.py:166
 msgid "Prawo-przód"
 msgstr ""
 
 #. EN: Z axis up
-#: laserpilot/ui/control.py:164
+#: laserpilot/ui/control.py:175
 msgid "Oś Z w górę"
 msgstr ""
 
 #. EN: Z axis down
-#: laserpilot/ui/control.py:165
+#: laserpilot/ui/control.py:176
 msgid "Oś Z w dół"
 msgstr ""
 
 #. EN: Autofocus (if the machine has it)
-#: laserpilot/ui/control.py:166
+#: laserpilot/ui/control.py:177
 msgid "Autofokus (jeśli maszyna go ma)"
 msgstr ""
 
+#. EN: Clear the lock after an alarm without homing ($X)
+#: laserpilot/ui/control.py:199
+msgid "Zdejmij blokadę po alarmie bez bazowania ($X)"
+msgstr ""
+
 #. EN: Saved positions
-#: laserpilot/ui/control.py:194
+#: laserpilot/ui/control.py:205
 msgid "Zapisane pozycje"
 msgstr ""
 
 #. EN: Move the GCC head
 #. from the machine's panel
-#: laserpilot/ui/control.py:209
+#: laserpilot/ui/control.py:220
 msgid ""
 "Głowicę GCC przesuwasz\n"
 "z panelu maszyny"
 msgstr ""
 
+#. EN: Store the current position as the user origin.
+#: laserpilot/ui/control.py:225
+msgid "Zapamiętaj bieżącą pozycję jako punkt użytkownika."
+msgstr ""
+
+#. EN: Store the current position as the user origin. Works over the network; with USB, use the Origin key on the machine's panel.
+#: laserpilot/ui/control.py:225
+msgid "Zapamiętaj bieżącą pozycję jako punkt użytkownika. Działa przez sieć; przy USB użyj klawisza Origin na panelu maszyny."
+msgstr ""
+
 #. EN: Not connected to the controller.
-#: laserpilot/ui/control.py:225 laserpilot/ui/machine.py:129
+#: laserpilot/ui/control.py:241 laserpilot/ui/machine.py:139
 msgid "Brak połączenia ze sterownikiem."
 msgstr ""
 
 #. EN: A job is running - manual movement is locked.
-#: laserpilot/ui/control.py:228
+#: laserpilot/ui/control.py:244
 msgid "Trwa zadanie - ruch ręczny jest zablokowany."
 msgstr ""
 
 #. EN: The head is already at the edge of the work area.
-#: laserpilot/ui/control.py:242
+#: laserpilot/ui/control.py:258
 msgid "Głowica jest już na krawędzi pola roboczego."
 msgstr ""
 
 #. EN: Autofocus
-#: laserpilot/ui/control.py:252 laserpilot/ui/control.py:253
+#: laserpilot/ui/control.py:268 laserpilot/ui/control.py:269
 msgid "Autofokus"
 msgstr ""
 
 #. EN: Run autofocus? The Z axis will start moving.
-#: laserpilot/ui/control.py:252
+#: laserpilot/ui/control.py:268
 msgid "Uruchomić autofokus? Oś Z zacznie się poruszać."
 msgstr ""
 
+#. EN: After an alarm the machine may have lost its position. Unlock it without homing? If the machine has limit switches, homing is the better choice.
+#: laserpilot/ui/control.py:276
+msgid "Po alarmie maszyna mogła zgubić pozycję. Odblokować ją bez bazowania? Jeśli maszyna ma krańcówki, lepiej ją zbazuj."
+msgstr ""
+
 #. EN: The point is outside the work area.
-#: laserpilot/ui/control.py:267
+#: laserpilot/ui/control.py:289
 msgid "Punkt leży poza polem roboczym."
 msgstr ""
 
 #. EN: The head position is unknown.
-#: laserpilot/ui/control.py:285 laserpilot/ui/main.py:986 laserpilot/ui/main.py:1334
+#: laserpilot/ui/control.py:316 laserpilot/ui/control.py:301 laserpilot/ui/main.py:989
 msgid "Nieznana pozycja głowicy."
 msgstr ""
 
 #. EN: Position {a}
-#: laserpilot/ui/control.py:288
+#: laserpilot/ui/control.py:319
 #, python-brace-format
 msgid "Pozycja {a}"
 msgstr ""
 
 #. EN: Clear
-#: laserpilot/ui/control.py:327
+#: laserpilot/ui/control.py:357
 msgid "Wyczyść"
 msgstr ""
 
+#. EN: e.g. $$ (settings) or $I (version)
+#: laserpilot/ui/control.py:365
+msgid "np. $$ (ustawienia) albo $I (wersja)"
+msgstr ""
+
+#. EN: e.g. DA 00 04 00 (read status)
+#: laserpilot/ui/control.py:366
+msgid "np. DA 00 04 00 (odczyt stanu)"
+msgstr ""
+
 #. EN: Files: {a}
-#: laserpilot/ui/control.py:375
+#: laserpilot/ui/control.py:418
 #, python-brace-format
 msgid "Plików: {a}"
 msgstr ""
 
 #. EN: Run file
-#: laserpilot/ui/control.py:382
+#: laserpilot/ui/control.py:425
 msgid "Uruchom plik"
 msgstr ""
 
 #. EN: Run the file {a}? The laser will start working.
-#: laserpilot/ui/control.py:382
+#: laserpilot/ui/control.py:425
 #, python-brace-format
 msgid "Uruchomić plik {a}? Laser zacznie pracować."
 msgstr ""
 
 #. EN: Run
-#: laserpilot/ui/control.py:383 laserpilot/ui/control.py:357
+#: laserpilot/ui/control.py:426 laserpilot/ui/control.py:400
 msgid "Uruchom"
 msgstr ""
 
 #. EN: Delete file
-#: laserpilot/ui/control.py:387
+#: laserpilot/ui/control.py:430
 msgid "Usuń plik"
 msgstr ""
 
 #. EN: Permanently delete the file {a} from the controller's memory? This cannot be undone.
-#: laserpilot/ui/control.py:387
+#: laserpilot/ui/control.py:430
 #, python-brace-format
 msgid "Trwale usunąć plik {a} z pamięci sterownika? Nie da się tego cofnąć."
 msgstr ""
 
 #. EN: Delete
-#: laserpilot/ui/control.py:388 laserpilot/ui/control.py:197 laserpilot/ui/control.py:358
+#: laserpilot/ui/control.py:431 laserpilot/ui/control.py:208 laserpilot/ui/control.py:401
 msgid "Usuń"
 msgstr ""
 
 #. EN: Group
-#: laserpilot/ui/control.py:414 laserpilot/ui/props.py:91
+#: laserpilot/ui/control.py:457 laserpilot/ui/props.py:91
 msgid "Grupa"
 msgstr ""
 
 #. EN: Parameter
-#: laserpilot/ui/control.py:414
+#: laserpilot/ui/control.py:457
 msgid "Parametr"
 msgstr ""
 
 #. EN: Value
-#: laserpilot/ui/control.py:414
+#: laserpilot/ui/control.py:457
 msgid "Wartość"
 msgstr ""
 
 #. EN: Unit
-#: laserpilot/ui/control.py:414
+#: laserpilot/ui/control.py:457
 msgid "Jednostka"
 msgstr ""
 
+#. EN: Parameter backup (*.json *.lbset)
+#: laserpilot/ui/control.py:539
+msgid "Kopia parametrów (*.json *.lbset)"
+msgstr ""
+
 #. EN: First read the parameters from the controller so there is something to compare with.
-#: laserpilot/ui/control.py:494
+#: laserpilot/ui/control.py:543
 msgid "Najpierw odczytaj parametry ze sterownika, żeby było z czym porównać."
 msgstr ""
 
 #. EN: No parameter was changed.
-#: laserpilot/ui/control.py:537
+#: laserpilot/ui/control.py:588
 msgid "Nie zmieniono żadnego parametru."
 msgstr ""
 
 #. EN: Preview
-#: laserpilot/ui/control.py:56 laserpilot/ui/preview.py:224
+#: laserpilot/ui/control.py:57 laserpilot/ui/preview.py:224
 msgid "Podgląd"
 msgstr ""
 
 #. EN: Optimization...
-#: laserpilot/ui/control.py:78
+#: laserpilot/ui/control.py:79
 msgid "Optymalizacja..."
 msgstr ""
 
 #. EN: Devices...
-#: laserpilot/ui/control.py:79 laserpilot/ui/main.py:225
+#: laserpilot/ui/control.py:80 laserpilot/ui/main.py:227
 msgid "Urządzenia..."
 msgstr ""
 
-#. EN: Rotary on (axis {a})
-#: laserpilot/ui/control.py:116
-#, python-brace-format
-msgid "Obrotnica włączona (oś {a})"
+#. EN: The machine has no homing: zero is where the head was at power-on or when connecting.
+#: laserpilot/ui/control.py:133
+msgid "Maszyna nie ma bazowania: zero jest tam, gdzie stała głowica przy włączeniu lub połączeniu."
 msgstr ""
 
 #. EN: Go
-#: laserpilot/ui/control.py:185 laserpilot/ui/control.py:196
+#: laserpilot/ui/control.py:196 laserpilot/ui/control.py:207
 msgid "Idź"
 msgstr ""
 
-#. EN: Set origin
-#: laserpilot/ui/control.py:187
-msgid "Ustaw Origin"
-msgstr ""
-
 #. EN: To table centre
-#: laserpilot/ui/control.py:190
+#: laserpilot/ui/control.py:201
 msgid "Do środka stołu"
 msgstr ""
 
 #. EN: Save current...
-#: laserpilot/ui/control.py:196
+#: laserpilot/ui/control.py:207
 msgid "Zapisz bieżącą..."
 msgstr ""
 
+#. EN: User origin: X {a:.2f}, Y {b:.2f}
+#: laserpilot/ui/control.py:305
+#, python-brace-format
+msgid "Punkt użytkownika: X {a:.2f}, Y {b:.2f}"
+msgstr ""
+
 #. EN: This point can be set from the computer over a network connection (UDP) only. With USB, use the Origin key on the machine's panel.
-#: laserpilot/ui/control.py:277
+#: laserpilot/ui/control.py:308
 msgid "Ten punkt można ustawić z komputera tylko przy połączeniu sieciowym (UDP). Przy USB użyj klawisza Origin na panelu maszyny."
 msgstr ""
 
+#. EN: The controller is busy.
+#: laserpilot/ui/control.py:372 laserpilot/ui/main.py:1301
+msgid "Sterownik jest zajęty."
+msgstr ""
+
 #. EN: Enter the bytes in hex, e.g. DA 00 04 00
-#: laserpilot/ui/control.py:338
+#: laserpilot/ui/control.py:381
 msgid "Podaj bajty szesnastkowo, np. DA 00 04 00"
 msgstr ""
 
 #. EN: Refresh
-#: laserpilot/ui/control.py:357
+#: laserpilot/ui/control.py:400
 msgid "Odśwież"
 msgstr ""
 
 #. EN: Read
-#: laserpilot/ui/control.py:424
+#: laserpilot/ui/control.py:467
 msgid "Odczytaj"
 msgstr ""
 
 #. EN: Save backup...
-#: laserpilot/ui/control.py:424
+#: laserpilot/ui/control.py:467
 msgid "Zapisz kopię..."
 msgstr ""
 
 #. EN: Load backup...
-#: laserpilot/ui/control.py:425
+#: laserpilot/ui/control.py:468
 msgid "Wczytaj kopię..."
 msgstr ""
 
-#. EN: address 0x{a:04X}, raw value {b}
-#: laserpilot/ui/control.py:451
-#, python-brace-format
-msgid "adres 0x{a:04X}, wartość surowa {b}"
-msgstr ""
-
 #. EN: This is not a valid parameter backup: {e}
-#: laserpilot/ui/control.py:503 laserpilot/ui/control.py:517
+#: laserpilot/ui/control.py:554 laserpilot/ui/control.py:568
 #, python-brace-format
 msgid "To nie jest prawidłowa kopia parametrów: {e}"
 msgstr ""
 
 #. EN: Items in the file that the program does not compare: {a}. It is not certain how LightBurn stores them, so check them yourself. The list is in the details.
-#: laserpilot/ui/control.py:530
+#: laserpilot/ui/control.py:581
 #, python-brace-format
 msgid "Pozycji z pliku, których program nie porównuje: {a}. Nie ma pewności, jak LightBurn je zapisuje, więc sprawdź je sam. Lista jest w szczegółach."
 msgstr ""
 
 #. EN: Write these changes to the controller?
-#: laserpilot/ui/control.py:543
+#: laserpilot/ui/control.py:594
 msgid ""
 "Zapisać do sterownika te zmiany?\n"
 "\n"
 msgstr ""
 
-#. EN: Store the current position as the user origin. Works over the network; with USB, use the Origin key on the machine's panel.
-#: laserpilot/ui/control.py:188
-msgid "Zapamiętaj bieżącą pozycję jako punkt użytkownika. Działa przez sieć; przy USB użyj klawisza Origin na panelu maszyny."
+#. EN: Save PRN...
+#: laserpilot/ui/control.py:123
+msgid "Zapisz PRN..."
+msgstr ""
+
+#. EN: Save G-code...
+#: laserpilot/ui/control.py:123
+msgid "Zapisz G-code..."
+msgstr ""
+
+#. EN: address 0x{a:04X}, raw value {b}
+#: laserpilot/ui/control.py:497
+#, python-brace-format
+msgid "adres 0x{a:04X}, wartość surowa {b}"
 msgstr ""
 
 #. EN: Grid array
-#: laserpilot/ui/dialogs.py:244
+#: laserpilot/ui/dialogs.py:261
 msgid "Szyk prostokątny"
 msgstr ""
 
 #. EN: Columns
-#: laserpilot/ui/dialogs.py:245
+#: laserpilot/ui/dialogs.py:262
 msgid "Kolumny"
 msgstr ""
 
 #. EN: Rows
-#: laserpilot/ui/dialogs.py:246
+#: laserpilot/ui/dialogs.py:263
 msgid "Wiersze"
 msgstr ""
 
 #. EN: Distance measured
-#: laserpilot/ui/dialogs.py:247
+#: laserpilot/ui/dialogs.py:264
 msgid "Odległość liczona"
 msgstr ""
 
 #. EN: X spacing
-#: laserpilot/ui/dialogs.py:248
+#: laserpilot/ui/dialogs.py:265
 msgid "Odstęp X"
 msgstr ""
 
 #. EN: Y spacing
-#: laserpilot/ui/dialogs.py:249
+#: laserpilot/ui/dialogs.py:266
 msgid "Odstęp Y"
 msgstr ""
 
 #. EN: Shift every other row
-#: laserpilot/ui/dialogs.py:250
+#: laserpilot/ui/dialogs.py:267
 msgid "Przesunięcie co drugiego wiersza"
 msgstr ""
 
 #. EN: Circular array
-#: laserpilot/ui/dialogs.py:270
+#: laserpilot/ui/dialogs.py:287
 msgid "Szyk kołowy"
 msgstr ""
 
 #. EN: Number of items
-#: laserpilot/ui/dialogs.py:271
+#: laserpilot/ui/dialogs.py:288
 msgid "Liczba elementów"
 msgstr ""
 
 #. EN: Centre X
-#: laserpilot/ui/dialogs.py:274
+#: laserpilot/ui/dialogs.py:291
 msgid "Środek X"
 msgstr ""
 
 #. EN: Centre Y
-#: laserpilot/ui/dialogs.py:275
+#: laserpilot/ui/dialogs.py:292
 msgid "Środek Y"
 msgstr ""
 
 #. EN: Total angle
-#: laserpilot/ui/dialogs.py:276
+#: laserpilot/ui/dialogs.py:293
 msgid "Kąt całkowity"
 msgstr ""
 
 #. EN: Offset
-#: laserpilot/ui/dialogs.py:286
+#: laserpilot/ui/dialogs.py:303
 msgid "Offset"
 msgstr ""
 
 #. EN: Distance
-#: laserpilot/ui/dialogs.py:287
+#: laserpilot/ui/dialogs.py:304
 msgid "Odległość"
 msgstr ""
 
 #. EN: Direction
-#: laserpilot/ui/dialogs.py:288
+#: laserpilot/ui/dialogs.py:305
 msgid "Kierunek"
 msgstr ""
 
 #. EN: Corners
-#: laserpilot/ui/dialogs.py:289
+#: laserpilot/ui/dialogs.py:306
 msgid "Narożniki"
 msgstr ""
 
 #. EN: Material test
-#: laserpilot/ui/dialogs.py:375
+#: laserpilot/ui/dialogs.py:392
 msgid "Test materiału"
 msgstr ""
 
 #. EN: A grid of fields with different speed and power. Enter a range as from-to/count (e.g. 50-300/6) or as a list of values separated by spaces.
-#: laserpilot/ui/dialogs.py:375
+#: laserpilot/ui/dialogs.py:392
 msgid "Siatka pól o różnej prędkości i mocy. Zakres wpisz jako od-do/liczba (np. 50-300/6) albo jako listę wartości oddzielonych spacją."
 msgstr ""
 
 #. EN: Create
-#: laserpilot/ui/dialogs.py:376 laserpilot/ui/dialogs.py:402 laserpilot/ui/dialogs.py:415
+#: laserpilot/ui/dialogs.py:393 laserpilot/ui/dialogs.py:419 laserpilot/ui/dialogs.py:432
 msgid "Utwórz"
 msgstr ""
 
 #. EN: Powers [%]
-#: laserpilot/ui/dialogs.py:380
+#: laserpilot/ui/dialogs.py:397
 msgid "Moce [%]"
 msgstr ""
 
 #. EN: Type
-#: laserpilot/ui/dialogs.py:381 laserpilot/ui/dialogs.py:103
+#: laserpilot/ui/dialogs.py:398 laserpilot/ui/dialogs.py:118
 msgid "Rodzaj"
 msgstr ""
 
 #. EN: Line interval
-#: laserpilot/ui/dialogs.py:382 laserpilot/ui/layers.py:76
+#: laserpilot/ui/dialogs.py:399 laserpilot/ui/layers.py:82
 msgid "Odstęp linii"
 msgstr ""
 
 #. EN: Passes
-#: laserpilot/ui/dialogs.py:383
+#: laserpilot/ui/dialogs.py:400
 msgid "Przejścia"
 msgstr ""
 
 #. EN: Field size
-#: laserpilot/ui/dialogs.py:384
+#: laserpilot/ui/dialogs.py:401
 msgid "Rozmiar pola"
 msgstr ""
 
 #. EN: Field spacing
-#: laserpilot/ui/dialogs.py:385
+#: laserpilot/ui/dialogs.py:402
 msgid "Odstęp pól"
 msgstr ""
 
 #. EN: Label power
-#: laserpilot/ui/dialogs.py:386
+#: laserpilot/ui/dialogs.py:403
 msgid "Moc opisów"
 msgstr ""
 
 #. EN: Interval test
-#: laserpilot/ui/dialogs.py:402
+#: laserpilot/ui/dialogs.py:419
 msgid "Test odstępu linii"
 msgstr ""
 
 #. EN: Intervals [mm]
-#: laserpilot/ui/dialogs.py:403
+#: laserpilot/ui/dialogs.py:420
 msgid "Odstępy [mm]"
 msgstr ""
 
 #. EN: Power
-#: laserpilot/ui/dialogs.py:405 laserpilot/ui/layers.py:287 laserpilot/ui/vision.py:230
+#: laserpilot/ui/dialogs.py:422 laserpilot/ui/layers.py:296 laserpilot/ui/vision.py:231
 msgid "Moc"
 msgstr ""
 
 #. EN: QR code
-#: laserpilot/ui/dialogs.py:415
+#: laserpilot/ui/dialogs.py:432
 msgid "Kod QR"
 msgstr ""
 
 #. EN: Content / address
-#: laserpilot/ui/dialogs.py:416
+#: laserpilot/ui/dialogs.py:433
 msgid "Treść / adres"
 msgstr ""
 
 #. EN: Size
-#: laserpilot/ui/dialogs.py:417
+#: laserpilot/ui/dialogs.py:434
 msgid "Rozmiar"
 msgstr ""
 
 #. EN: Error correction
-#: laserpilot/ui/dialogs.py:418
+#: laserpilot/ui/dialogs.py:435
 msgid "Odporność na uszkodzenia"
 msgstr ""
 
 #. EN: Variable fields
-#: laserpilot/ui/dialogs.py:425
+#: laserpilot/ui/dialogs.py:442
 msgid "Pola zmienne"
 msgstr ""
 
 #. EN: In texts, use {serial:4}, {data:%d.%m.%Y}, {czas:%H:%M}, {csv:1}.
-#: laserpilot/ui/dialogs.py:425
+#: laserpilot/ui/dialogs.py:442
 #, python-brace-format
 msgid "W tekstach używaj {serial:4}, {data:%d.%m.%Y}, {czas:%H:%M}, {csv:1}."
 msgstr ""
 
 #. EN: Current number
-#: laserpilot/ui/dialogs.py:426
+#: laserpilot/ui/dialogs.py:443
 msgid "Bieżący numer"
 msgstr ""
 
 #. EN: Increase by
-#: laserpilot/ui/dialogs.py:427
+#: laserpilot/ui/dialogs.py:444
 msgid "Zwiększaj o"
 msgstr ""
 
 #. EN: Current CSV row (from 0)
-#: laserpilot/ui/dialogs.py:428
+#: laserpilot/ui/dialogs.py:445
 msgid "Bieżący wiersz CSV (od 0)"
 msgstr ""
 
 #. EN: CSV rows: {a}
-#: laserpilot/ui/dialogs.py:432 laserpilot/ui/dialogs.py:446
+#: laserpilot/ui/dialogs.py:449 laserpilot/ui/dialogs.py:463
 #, python-brace-format
 msgid "Wierszy CSV: {a}"
 msgstr ""
 
 #. EN: Cut optimization
-#: laserpilot/ui/dialogs.py:455 laserpilot/ui/lbimport.py:222
+#: laserpilot/ui/dialogs.py:472 laserpilot/ui/lbimport.py:222
 msgid "Optymalizacja cięcia"
 msgstr ""
 
 #. EN: Curve accuracy
-#: laserpilot/ui/dialogs.py:463
+#: laserpilot/ui/dialogs.py:480
 msgid "Dokładność krzywych"
 msgstr ""
 
 #. EN: USB (COM port)
-#: laserpilot/ui/dialogs.py:25
+#: laserpilot/ui/dialogs.py:25 laserpilot/ui/dialogs.py:27
 msgid "USB (port COM)"
 msgstr ""
 
@@ -2013,196 +2413,201 @@ msgid "Sieć TCP (RDC8445S, moduły Wi-Fi)"
 msgstr ""
 
 #. EN: Simulator
-#: laserpilot/ui/dialogs.py:26 laserpilot/ui/dialogs.py:28
+#: laserpilot/ui/dialogs.py:26 laserpilot/ui/dialogs.py:28 laserpilot/ui/dialogs.py:30
 msgid "Symulator"
 msgstr ""
 
-#. EN: Windows printer (USB, LPT or network)
+#. EN: Wi-Fi or Ethernet network (TCP)
 #: laserpilot/ui/dialogs.py:27
+msgid "Sieć Wi-Fi lub Ethernet (TCP)"
+msgstr ""
+
+#. EN: Windows printer (USB, LPT or network)
+#: laserpilot/ui/dialogs.py:29
 msgid "Drukarka Windows (USB, LPT lub sieć)"
 msgstr ""
 
 #. EN: LPT port directly
-#: laserpilot/ui/dialogs.py:27
+#: laserpilot/ui/dialogs.py:29
 msgid "Bezpośrednio port LPT"
 msgstr ""
 
 #. EN: Devices
-#: laserpilot/ui/dialogs.py:36 laserpilot/ui/dialogs.py:229
+#: laserpilot/ui/dialogs.py:40 laserpilot/ui/dialogs.py:246
 msgid "Urządzenia"
 msgstr ""
 
 #. EN: Add
-#: laserpilot/ui/dialogs.py:49
+#: laserpilot/ui/dialogs.py:53
 msgid "Dodaj"
 msgstr ""
 
 #. EN: Connection
-#: laserpilot/ui/dialogs.py:58 laserpilot/ui/dialogs.py:59
+#: laserpilot/ui/dialogs.py:62 laserpilot/ui/dialogs.py:63
 msgid "Połączenie"
 msgstr ""
 
 #. EN: Machine
-#: laserpilot/ui/dialogs.py:73
+#: laserpilot/ui/dialogs.py:80
 msgid "Maszyna"
 msgstr ""
 
 #. EN: Job time
-#: laserpilot/ui/dialogs.py:93
+#: laserpilot/ui/dialogs.py:108
 msgid "Czas pracy"
 msgstr ""
 
 #. EN: These values are used only to estimate time. Read them from the controller parameters.
-#: laserpilot/ui/dialogs.py:99
+#: laserpilot/ui/dialogs.py:114
 msgid "Te wartości służą tylko do szacowania czasu. Odczytaj je z parametrów sterownika."
 msgstr ""
 
 #. EN: Millimetres per revolution: how far the controller "thinks" it moved the axis when the rotary makes a full turn. Remember to switch the rotary off after using it.
-#: laserpilot/ui/dialogs.py:107
+#: laserpilot/ui/dialogs.py:122
 msgid "Milimetry na obrót: o ile sterownik „myśli”, że przesunął oś, gdy obrotnica zrobi pełny obrót. Po pracy z obrotnicą pamiętaj ją wyłączyć."
 msgstr ""
 
 #. EN: Bidirectional scanning correction. If the edges of a fill are jagged, enter the measured offset for several speeds.
-#: laserpilot/ui/dialogs.py:114
+#: laserpilot/ui/dialogs.py:129
 msgid "Korekta skanowania dwukierunkowego. Gdy krawędzie wypełnienia są postrzępione, wpisz zmierzone przesunięcie dla kilku prędkości."
 msgstr ""
 
 #. EN: Scanning correction
-#: laserpilot/ui/dialogs.py:119
+#: laserpilot/ui/dialogs.py:134
 msgid "Korekta skanu"
 msgstr ""
 
 #. EN: Mirror every other column
-#: laserpilot/ui/dialogs.py:251
+#: laserpilot/ui/dialogs.py:268
 msgid "Odbij co drugą kolumnę"
 msgstr ""
 
 #. EN: Group the result
-#: laserpilot/ui/dialogs.py:252
+#: laserpilot/ui/dialogs.py:269
 msgid "Zgrupuj wynik"
 msgstr ""
 
 #. EN: Total: approx. {w:.1f} × {h:.1f} mm
-#: laserpilot/ui/dialogs.py:260
+#: laserpilot/ui/dialogs.py:277
 #, python-brace-format
 msgid "Całość: ok. {w:.1f} × {h:.1f} mm"
 msgstr ""
 
 #. EN: Rotate copies
-#: laserpilot/ui/dialogs.py:277
+#: laserpilot/ui/dialogs.py:294
 msgid "Obracaj kopie"
 msgstr ""
 
 #. EN: Selection as one outline
-#: laserpilot/ui/dialogs.py:290
+#: laserpilot/ui/dialogs.py:307
 msgid "Zaznaczenie jako jeden obrys"
 msgstr ""
 
 #. EN: Delete the original
-#: laserpilot/ui/dialogs.py:292
+#: laserpilot/ui/dialogs.py:309
 msgid "Usuń oryginał"
 msgstr ""
 
 #. EN: Trace image
-#: laserpilot/ui/dialogs.py:332
+#: laserpilot/ui/dialogs.py:349
 msgid "Trasuj obraz"
 msgstr ""
 
 #. EN: Brightness from
-#: laserpilot/ui/dialogs.py:336
+#: laserpilot/ui/dialogs.py:353
 msgid "Od jasności"
 msgstr ""
 
 #. EN: Brightness to
-#: laserpilot/ui/dialogs.py:337
+#: laserpilot/ui/dialogs.py:354
 msgid "Do jasności"
 msgstr ""
 
 #. EN: Smoothing
-#: laserpilot/ui/dialogs.py:338
+#: laserpilot/ui/dialogs.py:355
 msgid "Wygładzanie"
 msgstr ""
 
 #. EN: Simplification
-#: laserpilot/ui/dialogs.py:339
+#: laserpilot/ui/dialogs.py:356
 msgid "Upraszczanie"
 msgstr ""
 
 #. EN: Skip smaller than
-#: laserpilot/ui/dialogs.py:340
+#: laserpilot/ui/dialogs.py:357
 msgid "Pomiń mniejsze niż"
 msgstr ""
 
 #. EN: Contours: {a}
-#: laserpilot/ui/dialogs.py:354
+#: laserpilot/ui/dialogs.py:371
 #, python-brace-format
 msgid "Konturów: {a}"
 msgstr ""
 
 #. EN: Enter numbers greater than zero, e.g. 10-100/5 or 10 20 30.
-#: laserpilot/ui/dialogs.py:370
+#: laserpilot/ui/dialogs.py:387
 msgid "Podaj liczby większe od zera, np. 10-100/5 albo 10 20 30."
 msgstr ""
 
 #. EN: Speeds [%]
-#: laserpilot/ui/dialogs.py:379
+#: laserpilot/ui/dialogs.py:396
 msgid "Prędkości [%]"
 msgstr ""
 
 #. EN: Speeds [mm/s]
-#: laserpilot/ui/dialogs.py:379
+#: laserpilot/ui/dialogs.py:396
 msgid "Prędkości [mm/s]"
 msgstr ""
 
 #. EN: Move on to the next one after starting a job
-#: laserpilot/ui/dialogs.py:429
+#: laserpilot/ui/dialogs.py:446
 msgid "Po uruchomieniu zadania przejdź do następnego"
 msgstr ""
 
 #. EN: CSV file
-#: laserpilot/ui/dialogs.py:435
+#: laserpilot/ui/dialogs.py:452
 msgid "Plik CSV"
 msgstr ""
 
 #. EN: Inner shapes first
-#: laserpilot/ui/dialogs.py:456
+#: laserpilot/ui/dialogs.py:473
 msgid "Najpierw kształty wewnętrzne"
 msgstr ""
 
 #. EN: Shorten travel moves
-#: laserpilot/ui/dialogs.py:457
+#: laserpilot/ui/dialogs.py:474
 msgid "Skracaj przejazdy"
 msgstr ""
 
 #. EN: Choose the best starting point
-#: laserpilot/ui/dialogs.py:457
+#: laserpilot/ui/dialogs.py:474
 msgid "Wybieraj najlepszy punkt startu"
 msgstr ""
 
 #. EN: Join touching lines
-#: laserpilot/ui/dialogs.py:458
+#: laserpilot/ui/dialogs.py:475
 msgid "Łącz stykające się linie"
 msgstr ""
 
 #. EN: Remove overlapping lines
-#: laserpilot/ui/dialogs.py:458
+#: laserpilot/ui/dialogs.py:475
 msgid "Usuwaj nakładające się linie"
 msgstr ""
 
 #. EN: Respect layer priority
-#: laserpilot/ui/dialogs.py:459
+#: laserpilot/ui/dialogs.py:476
 msgid "Uwzględniaj priorytet warstw"
 msgstr ""
 
 #. EN: Print and cut
-#: laserpilot/ui/dialogs.py:476
+#: laserpilot/ui/dialogs.py:493
 msgid "Drukuj i tnij"
 msgstr ""
 
 #. EN: 1. Click two marks in the project.
 #. 2. Move the head to the first mark on the print and save the position, then to the second.
 #. 3. Turn the fit on and start the job.
-#: laserpilot/ui/dialogs.py:479
+#: laserpilot/ui/dialogs.py:496
 msgid ""
 "1. Wskaż w projekcie dwa znaczniki.\n"
 "2. Najedź głowicą na pierwszy znacznik na wydruku i zapisz pozycję, potem na drugi.\n"
@@ -2210,881 +2615,941 @@ msgid ""
 msgstr ""
 
 #. EN: Fit the scale too
-#: laserpilot/ui/dialogs.py:489
+#: laserpilot/ui/dialogs.py:506
 msgid "Dopasuj też skalę"
 msgstr ""
 
 #. EN: Fit on
-#: laserpilot/ui/dialogs.py:491
+#: laserpilot/ui/dialogs.py:508
 msgid "Dopasowanie włączone"
 msgstr ""
 
 #. EN: Camera
-#: laserpilot/ui/dialogs.py:550
+#: laserpilot/ui/dialogs.py:567
 msgid "Kamera"
 msgstr ""
 
 #. EN: Turn the camera on. Calibrate it before first use: four marks at known positions must be visible on the table.
-#: laserpilot/ui/dialogs.py:562
+#: laserpilot/ui/dialogs.py:579
 msgid "Włącz kamerę. Przed pierwszym użyciem wykonaj kalibrację: na stole muszą być widoczne cztery znaczniki w znanych miejscach."
 msgstr ""
 
 #. EN: Click mark 1 in the picture, then 2, 3 and 4 (in the order of the list below).
-#: laserpilot/ui/dialogs.py:633
+#: laserpilot/ui/dialogs.py:650
 msgid "Kliknij na obrazie znacznik 1, potem 2, 3 i 4 (w kolejności z listy poniżej)."
 msgstr ""
 
 #. EN: Calibration saved. "Overlay on table" shows the camera picture under the project.
-#: laserpilot/ui/dialogs.py:665
+#: laserpilot/ui/dialogs.py:682
 msgid "Kalibracja zapisana. „Nałóż na stół” pokaże obraz kamery pod projektem."
 msgstr ""
 
 #. EN: Speed [mm/s]
-#: laserpilot/ui/dialogs.py:110
+#: laserpilot/ui/dialogs.py:125
 msgid "Prędkość [mm/s]"
 msgstr ""
 
 #. EN: Offset [mm]
-#: laserpilot/ui/dialogs.py:110
+#: laserpilot/ui/dialogs.py:125
 msgid "Przesunięcie [mm]"
 msgstr ""
 
 #. EN: Delete the profile "{a}"?
-#: laserpilot/ui/dialogs.py:229
+#: laserpilot/ui/dialogs.py:246
 #, python-brace-format
 msgid "Usunąć profil „{a}”?"
 msgstr ""
 
 #. EN: between edges
-#: laserpilot/ui/dialogs.py:247
+#: laserpilot/ui/dialogs.py:264
 msgid "między krawędziami"
 msgstr ""
 
 #. EN: between centres
-#: laserpilot/ui/dialogs.py:247
+#: laserpilot/ui/dialogs.py:264
 msgid "między środkami"
 msgstr ""
 
 #. EN: outwards
-#: laserpilot/ui/dialogs.py:288
+#: laserpilot/ui/dialogs.py:305
 msgid "na zewnątrz"
 msgstr ""
 
 #. EN: inwards
-#: laserpilot/ui/dialogs.py:288
+#: laserpilot/ui/dialogs.py:305
 msgid "do wewnątrz"
 msgstr ""
 
 #. EN: both ways
-#: laserpilot/ui/dialogs.py:288
+#: laserpilot/ui/dialogs.py:305
 msgid "w obie strony"
 msgstr ""
 
 #. EN: rounded
-#: laserpilot/ui/dialogs.py:289
+#: laserpilot/ui/dialogs.py:306
 msgid "zaokrąglone"
 msgstr ""
 
 #. EN: sharp
-#: laserpilot/ui/dialogs.py:289
+#: laserpilot/ui/dialogs.py:306
 msgid "ostre"
 msgstr ""
 
 #. EN: bevelled
-#: laserpilot/ui/dialogs.py:289
+#: laserpilot/ui/dialogs.py:306
 msgid "ścięte"
 msgstr ""
 
 #. EN: Create paths
-#: laserpilot/ui/dialogs.py:332
+#: laserpilot/ui/dialogs.py:349
 msgid "Utwórz ścieżki"
 msgstr ""
 
 #. EN: Delete the image after tracing
-#: laserpilot/ui/dialogs.py:341
+#: laserpilot/ui/dialogs.py:358
 msgid "Usuń obraz po trasowaniu"
 msgstr ""
 
 #. EN: fill
-#: laserpilot/ui/dialogs.py:381
+#: laserpilot/ui/dialogs.py:398
 msgid "wypełnienie"
 msgstr ""
 
 #. EN: line (cut)
-#: laserpilot/ui/dialogs.py:381
+#: laserpilot/ui/dialogs.py:398
 msgid "linia (cięcie)"
 msgstr ""
 
 #. EN: Load CSV...
-#: laserpilot/ui/dialogs.py:447
+#: laserpilot/ui/dialogs.py:464
 msgid "Wczytaj CSV..."
 msgstr ""
 
 #. EN: The head position is unknown - connect to the controller.
-#: laserpilot/ui/dialogs.py:517
+#: laserpilot/ui/dialogs.py:534
 msgid "Nieznana pozycja głowicy - połącz się ze sterownikiem."
 msgstr ""
 
 #. EN: Rotation {a:.3f}°, scale {b:.5f}
-#: laserpilot/ui/dialogs.py:538
+#: laserpilot/ui/dialogs.py:555
 #, python-brace-format
 msgid "Obrót {a:.3f}°, skala {b:.5f}"
 msgstr ""
 
 #. EN: Mark all four points.
-#: laserpilot/ui/dialogs.py:540
+#: laserpilot/ui/dialogs.py:557
 msgid "Zaznacz wszystkie cztery punkty."
 msgstr ""
 
 #. EN: Cannot open this camera.
-#: laserpilot/ui/dialogs.py:593
+#: laserpilot/ui/dialogs.py:610
 msgid "Nie można otworzyć tej kamery."
 msgstr ""
 
 #. EN: Turn the camera on first.
-#: laserpilot/ui/dialogs.py:629 laserpilot/ui/vision.py:369
+#: laserpilot/ui/dialogs.py:646 laserpilot/ui/vision.py:370
 msgid "Najpierw włącz kamerę."
 msgstr ""
 
 #. EN: A camera picture and a completed calibration are needed.
-#: laserpilot/ui/dialogs.py:671
+#: laserpilot/ui/dialogs.py:688
 msgid "Potrzebny jest obraz z kamery i wykonana kalibracja."
 msgstr ""
 
 #. EN: Laser's printer
-#: laserpilot/ui/dialogs.py:60 laserpilot/ui/main.py:1481
+#: laserpilot/ui/dialogs.py:64 laserpilot/ui/main.py:1506
 msgid "Drukarka lasera"
 msgstr ""
 
 #. EN: LPT port
-#: laserpilot/ui/dialogs.py:62
+#: laserpilot/ui/dialogs.py:66
 msgid "Port LPT"
 msgstr ""
 
 #. EN: COM port
-#: laserpilot/ui/dialogs.py:67
+#: laserpilot/ui/dialogs.py:71
 msgid "Port COM"
 msgstr ""
 
+#. EN: Baud rate
+#: laserpilot/ui/dialogs.py:73
+msgid "Prędkość łącza"
+msgstr ""
+
 #. EN: IP address
-#: laserpilot/ui/dialogs.py:69
+#: laserpilot/ui/dialogs.py:75
 msgid "Adres IP"
 msgstr ""
 
+#. EN: TCP port
+#: laserpilot/ui/dialogs.py:76
+msgid "Port TCP"
+msgstr ""
+
 #. EN: Controller model
-#: laserpilot/ui/dialogs.py:70
+#: laserpilot/ui/dialogs.py:77
 msgid "Model sterownika"
 msgstr ""
 
 #. EN: Encryption variant
-#: laserpilot/ui/dialogs.py:71
+#: laserpilot/ui/dialogs.py:78
 msgid "Wariant szyfrowania"
 msgstr ""
 
 #. EN: Work area width X
-#: laserpilot/ui/dialogs.py:74
+#: laserpilot/ui/dialogs.py:81
 msgid "Szerokość pola X"
 msgstr ""
 
 #. EN: Work area depth Y
-#: laserpilot/ui/dialogs.py:75
+#: laserpilot/ui/dialogs.py:82
 msgid "Głębokość pola Y"
 msgstr ""
 
 #. EN: Machine zero
-#: laserpilot/ui/dialogs.py:76
+#: laserpilot/ui/dialogs.py:83
 msgid "Zero maszyny"
 msgstr ""
 
 #. EN: Speed at 100 %
-#: laserpilot/ui/dialogs.py:78
+#: laserpilot/ui/dialogs.py:85
 msgid "Prędkość przy 100 %"
 msgstr ""
 
 #. EN: X zero offset
-#: laserpilot/ui/dialogs.py:80
+#: laserpilot/ui/dialogs.py:87
 msgid "Przesunięcie zera X"
 msgstr ""
 
+#. EN: S value at 100 %
+#: laserpilot/ui/dialogs.py:93
+msgid "Wartość S przy 100 %"
+msgstr ""
+
+#. EN: Air assist
+#: laserpilot/ui/dialogs.py:95 laserpilot/ui/layers.py:53
+msgid "Nadmuch"
+msgstr ""
+
+#. EN: Table zero: X
+#: laserpilot/ui/dialogs.py:96
+msgid "Zero stołu: X"
+msgstr ""
+
+#. EN: Table zero: Y
+#: laserpilot/ui/dialogs.py:99
+msgid "Zero stołu: Y"
+msgstr ""
+
 #. EN: Warn above power
-#: laserpilot/ui/dialogs.py:85
+#: laserpilot/ui/dialogs.py:100
 msgid "Ostrzegaj powyżej mocy"
 msgstr ""
 
 #. EN: Frame speed
-#: laserpilot/ui/dialogs.py:86
+#: laserpilot/ui/dialogs.py:101
 msgid "Prędkość ramki"
 msgstr ""
 
 #. EN: Second laser
-#: laserpilot/ui/dialogs.py:87 laserpilot/ui/layers.py:50
+#: laserpilot/ui/dialogs.py:102 laserpilot/ui/layers.py:56
 msgid "Drugi laser"
 msgstr ""
 
 #. EN: Z axis
-#: laserpilot/ui/dialogs.py:88
+#: laserpilot/ui/dialogs.py:103
 msgid "Oś Z"
 msgstr ""
 
 #. EN: Z axis speed
-#: laserpilot/ui/dialogs.py:90
+#: laserpilot/ui/dialogs.py:105
 msgid "Prędkość osi Z"
 msgstr ""
 
 #. EN: Laser pointer: X
-#: laserpilot/ui/dialogs.py:91
+#: laserpilot/ui/dialogs.py:106
 msgid "Wskaźnik laserowy: X"
 msgstr ""
 
 #. EN: Laser pointer: Y
-#: laserpilot/ui/dialogs.py:92
+#: laserpilot/ui/dialogs.py:107
 msgid "Wskaźnik laserowy: Y"
 msgstr ""
 
 #. EN: Travel speed
-#: laserpilot/ui/dialogs.py:94
+#: laserpilot/ui/dialogs.py:109
 msgid "Prędkość przejazdów"
 msgstr ""
 
 #. EN: Travel acceleration
-#: laserpilot/ui/dialogs.py:95
+#: laserpilot/ui/dialogs.py:110
 msgid "Przyspieszenie przejazdów"
 msgstr ""
 
 #. EN: Engraving acceleration
-#: laserpilot/ui/dialogs.py:97
+#: laserpilot/ui/dialogs.py:112
 msgid "Przyspieszenie grawerowania"
 msgstr ""
 
 #. EN: Connected in place of axis
-#: laserpilot/ui/dialogs.py:102
+#: laserpilot/ui/dialogs.py:117
 msgid "Podłączona zamiast osi"
 msgstr ""
 
 #. EN: Millimetres per revolution
-#: laserpilot/ui/dialogs.py:104
+#: laserpilot/ui/dialogs.py:119
 msgid "Milimetrów na obrót"
 msgstr ""
 
 #. EN: Object diameter
-#: laserpilot/ui/dialogs.py:105
+#: laserpilot/ui/dialogs.py:120
 msgid "Średnica przedmiotu"
 msgstr ""
 
 #. EN: Roller diameter
-#: laserpilot/ui/dialogs.py:106
+#: laserpilot/ui/dialogs.py:121
 msgid "Średnica rolki"
 msgstr ""
 
 #. EN: Cancel
-#: laserpilot/ui/dialogs.py:120 laserpilot/ui/layers.py:148 laserpilot/ui/main.py:491
+#: laserpilot/ui/dialogs.py:135 laserpilot/ui/layers.py:156 laserpilot/ui/main.py:494
 msgid "Anuluj"
 msgstr ""
 
 #. EN: Power cannot exceed 100 %.
-#: laserpilot/ui/dialogs.py:393
+#: laserpilot/ui/dialogs.py:410
 msgid "Moc nie może przekraczać 100 %."
 msgstr ""
 
 #. EN: Camera no.
-#: laserpilot/ui/dialogs.py:558
+#: laserpilot/ui/dialogs.py:575
 msgid "Kamera nr"
 msgstr ""
 
 #. EN: Turn on
-#: laserpilot/ui/dialogs.py:558
+#: laserpilot/ui/dialogs.py:575 laserpilot/ui/main.py:1556
 msgid "Włącz"
 msgstr ""
 
 #. EN: Calibrate
-#: laserpilot/ui/dialogs.py:559
+#: laserpilot/ui/dialogs.py:576
 msgid "Kalibruj"
 msgstr ""
 
 #. EN: Overlay on table
-#: laserpilot/ui/dialogs.py:560
+#: laserpilot/ui/dialogs.py:577
 msgid "Nałóż na stół"
 msgstr ""
 
 #. EN: Remove overlay
-#: laserpilot/ui/dialogs.py:561 laserpilot/ui/vision.py:271
+#: laserpilot/ui/dialogs.py:578 laserpilot/ui/vision.py:272
 msgid "Usuń nakładkę"
 msgstr ""
 
 #. EN: Insert marks into the project
-#: laserpilot/ui/dialogs.py:581
+#: laserpilot/ui/dialogs.py:598
 msgid "Wstaw znaczniki do projektu"
 msgstr ""
 
 #. EN: Machine coordinates of the four marks
-#: laserpilot/ui/dialogs.py:582
+#: laserpilot/ui/dialogs.py:599
 msgid "Współrzędne maszyny czterech znaczników"
 msgstr ""
 
 #. EN: The points must form a quadrilateral - repeat the calibration.
-#: laserpilot/ui/dialogs.py:661
+#: laserpilot/ui/dialogs.py:678
 msgid "Punkty muszą tworzyć czworokąt - powtórz kalibrację."
 msgstr ""
 
 #. EN: To Windows, a GCC laser is a printer. If it is not on the list, add a “Generic / Text Only” printer in Windows on the port it is connected to (USB001, LPT1...) and open this window again.
-#: laserpilot/ui/dialogs.py:63
+#: laserpilot/ui/dialogs.py:67
 msgid "Laser GCC jest dla Windows drukarką. Jeśli nie ma go na liście, dodaj w Windows drukarkę „Generic / Text Only” na porcie, do którego jest podłączony (USB001, LPT1...), i otwórz to okno ponownie."
 msgstr ""
 
 #. EN: Spirit: 60 inches/s = 1524 mm/s. Used to convert speeds and estimate job time.
-#: laserpilot/ui/dialogs.py:78
+#: laserpilot/ui/dialogs.py:85
 msgid "Spirit: 60 cali/s = 1524 mm/s. Służy do przeliczania prędkości i czasu pracy."
 msgstr ""
 
 #. EN: The table starts this far to the right of machine zero. The original Spirit GX driver adds 50 mm. If jobs with “Absolute coordinates” come out shifted sideways, correct this value.
-#: laserpilot/ui/dialogs.py:80
+#: laserpilot/ui/dialogs.py:87
 msgid "O tyle w prawo od zera maszyny zaczyna się stół. Oryginalny sterownik Spirita GX dodaje 50 mm. Jeśli zadania z „Współrzędne bezwzględne” wychodzą przesunięte w bok, popraw tę wartość."
 msgstr ""
 
 #. EN: raster (faster, not tested yet)
-#: laserpilot/ui/dialogs.py:84
+#: laserpilot/ui/dialogs.py:91
 msgid "rastrem (szybsze, jeszcze niesprawdzone)"
 msgstr ""
 
+#. EN: the machine has limit switches ($22)
+#: laserpilot/ui/dialogs.py:92
+msgid "maszyna ma krańcówki ($22)"
+msgstr ""
+
+#. EN: Setting $30. The program reads it by itself after connecting.
+#: laserpilot/ui/dialogs.py:93
+msgid "Ustawienie $30. Program odczytuje je sam po połączeniu."
+msgstr ""
+
+#. EN: Machine coordinate of the table corner selected above. Usually 0. If the machine counts in negative values after homing, the program will suggest the right value.
+#: laserpilot/ui/dialogs.py:96
+msgid "Współrzędna maszyny w rogu stołu wybranym wyżej. Zwykle 0. Gdy po bazowaniu maszyna liczy ujemnie, program zaproponuje właściwą wartość."
+msgstr ""
+
 #. EN: the machine has two tubes
-#: laserpilot/ui/dialogs.py:87
+#: laserpilot/ui/dialogs.py:102
 msgid "maszyna ma dwie rury"
 msgstr ""
 
 #. EN: lifting table / head
-#: laserpilot/ui/dialogs.py:88
+#: laserpilot/ui/dialogs.py:103
 msgid "podnoszony stół / głowica"
 msgstr ""
 
 #. EN: reverse Z direction
-#: laserpilot/ui/dialogs.py:89
+#: laserpilot/ui/dialogs.py:104
 msgid "odwróć kierunek Z"
 msgstr ""
 
 #. EN: on
-#: laserpilot/ui/dialogs.py:101 laserpilot/ui/layers.py:61
+#: laserpilot/ui/dialogs.py:116 laserpilot/ui/layers.py:47 laserpilot/ui/layers.py:67
 msgid "włączona"
 msgstr ""
 
 #. EN: {a} (not installed)
-#: laserpilot/ui/dialogs.py:176
+#: laserpilot/ui/dialogs.py:193
 #, python-brace-format
 msgid "{a} (niezainstalowana)"
 msgstr ""
 
 #. EN: <b>Mark {a}</b>  project:
-#: laserpilot/ui/dialogs.py:485
+#: laserpilot/ui/dialogs.py:502
 #, python-brace-format
 msgid "<b>Znacznik {a}</b>  projekt:"
 msgstr ""
 
 #. EN: Pick
-#: laserpilot/ui/dialogs.py:486
+#: laserpilot/ui/dialogs.py:503
 msgid "Wskaż"
 msgstr ""
 
 #. EN:   machine:
-#: laserpilot/ui/dialogs.py:486
+#: laserpilot/ui/dialogs.py:503
 msgid "  maszyna:"
 msgstr ""
 
-#. EN: back, left side
+#. EN: Usually 23 (Telnet). Some modules use 8080.
 #: laserpilot/ui/dialogs.py:76
+msgid "Zwykle 23 (Telnet). Niektóre moduły używają 8080."
+msgstr ""
+
+#. EN: back, left side
+#: laserpilot/ui/dialogs.py:83
 msgid "tył, lewa strona"
 msgstr ""
 
 #. EN: back, right side
-#: laserpilot/ui/dialogs.py:76
+#: laserpilot/ui/dialogs.py:83
 msgid "tył, prawa strona"
 msgstr ""
 
 #. EN: front, left side
-#: laserpilot/ui/dialogs.py:77
+#: laserpilot/ui/dialogs.py:84
 msgid "przód, lewa strona"
 msgstr ""
 
 #. EN: front, right side
-#: laserpilot/ui/dialogs.py:77
+#: laserpilot/ui/dialogs.py:84
 msgid "przód, prawa strona"
 msgstr ""
 
+#. EN: not controlled
+#: laserpilot/ui/dialogs.py:95
+msgid "brak sterowania"
+msgstr ""
+
 #. EN: chuck
-#: laserpilot/ui/dialogs.py:103
+#: laserpilot/ui/dialogs.py:118
 msgid "uchwyt (chuck)"
 msgstr ""
 
 #. EN: rollers
-#: laserpilot/ui/dialogs.py:103
+#: laserpilot/ui/dialogs.py:118
 msgid "rolki"
 msgstr ""
 
 #. EN: automatic
-#: laserpilot/ui/dialogs.py:71
+#: laserpilot/ui/dialogs.py:78
 msgid "automatycznie"
 msgstr ""
 
 #. EN: {a} (not connected)
-#: laserpilot/ui/dialogs.py:181
+#: laserpilot/ui/dialogs.py:198
 #, python-brace-format
 msgid "{a} (niepodłączony)"
 msgstr ""
 
 #. EN: choose...
-#: laserpilot/ui/dialogs.py:60
+#: laserpilot/ui/dialogs.py:64
 msgid "wybierz..."
 msgstr ""
 
 #. EN: detect automatically
-#: laserpilot/ui/dialogs.py:67
+#: laserpilot/ui/dialogs.py:71
 msgid "wykryj automatycznie"
 msgstr ""
 
 #. EN:   (FTDI - possibly Ruida)
-#: laserpilot/ui/dialogs.py:68
+#: laserpilot/ui/dialogs.py:72
 msgid "  (FTDI - możliwa Ruida)"
 msgstr ""
 
 #. EN: Basic
-#: laserpilot/ui/layers.py:34
+#: laserpilot/ui/layers.py:35
 msgid "Podstawowe"
 msgstr ""
 
 #. EN: Mode
-#: laserpilot/ui/layers.py:35 laserpilot/ui/layers.py:225 laserpilot/ui/layers.py:200
+#: laserpilot/ui/layers.py:36 laserpilot/ui/layers.py:233 laserpilot/ui/layers.py:208
 msgid "Tryb"
 msgstr ""
 
 #. EN: Max. power
-#: laserpilot/ui/layers.py:37
+#: laserpilot/ui/layers.py:38
 msgid "Moc maks."
 msgstr ""
 
 #. EN: Min. power
-#: laserpilot/ui/layers.py:38
+#: laserpilot/ui/layers.py:39
 msgid "Moc min."
 msgstr ""
 
 #. EN: Pulses per inch (PPI)
-#: laserpilot/ui/layers.py:41
+#: laserpilot/ui/layers.py:42
 msgid "Impulsy na cal (PPI)"
 msgstr ""
 
+#. EN: Constant power (M3)
+#: laserpilot/ui/layers.py:47
+msgid "Stała moc (M3)"
+msgstr ""
+
+#. EN: Usually off: the controller lowers the power by itself when the head slows down (M4). Turn it on if a thin cut does not go through at the corners or if you need a piercing delay.
+#: laserpilot/ui/layers.py:48
+msgid "Zwykle wyłączona: sterownik sam zmniejsza moc, gdy głowica zwalnia (M4). Włącz, gdy cienkie cięcie nie przechodzi na narożnikach albo potrzebujesz opóźnienia na przepalenie."
+msgstr ""
+
 #. EN: Number of passes
-#: laserpilot/ui/layers.py:46
+#: laserpilot/ui/layers.py:52
 msgid "Liczba przejść"
 msgstr ""
 
-#. EN: Air assist
-#: laserpilot/ui/layers.py:47
-msgid "Nadmuch"
-msgstr ""
-
 #. EN: Output
-#: laserpilot/ui/layers.py:48 laserpilot/ui/layers.py:200
+#: laserpilot/ui/layers.py:54 laserpilot/ui/layers.py:208
 msgid "Wyjście"
 msgstr ""
 
 #. EN: Kerf compensation
-#: laserpilot/ui/layers.py:58
+#: laserpilot/ui/layers.py:64
 msgid "Kompensacja szczeliny"
 msgstr ""
 
 #. EN: Perforation
-#: laserpilot/ui/layers.py:61
+#: laserpilot/ui/layers.py:67
 msgid "Perforacja"
 msgstr ""
 
 #. EN:   cut
-#: laserpilot/ui/layers.py:62
+#: laserpilot/ui/layers.py:68
 msgid "  cięcie"
 msgstr ""
 
 #. EN:   gap
-#: laserpilot/ui/layers.py:63
+#: laserpilot/ui/layers.py:69
 msgid "  przerwa"
 msgstr ""
 
 #. EN: Tabs per shape
-#: laserpilot/ui/layers.py:64
+#: laserpilot/ui/layers.py:70
 msgid "Mostki na kształt"
 msgstr ""
 
 #. EN:   or a tab every
-#: laserpilot/ui/layers.py:65
+#: laserpilot/ui/layers.py:71
 msgid "  albo mostek co"
 msgstr ""
 
 #. EN:   tab width
-#: laserpilot/ui/layers.py:67
+#: laserpilot/ui/layers.py:73
 msgid "  szerokość mostka"
 msgstr ""
 
 #. EN: Lead-in
-#: laserpilot/ui/layers.py:68
+#: laserpilot/ui/layers.py:74
 msgid "Wejście (lead-in)"
 msgstr ""
 
 #. EN: Lead-out
-#: laserpilot/ui/layers.py:69
+#: laserpilot/ui/layers.py:75
 msgid "Wyjście (lead-out)"
 msgstr ""
 
 #. EN: Overcut
-#: laserpilot/ui/layers.py:70
+#: laserpilot/ui/layers.py:76
 msgid "Zakładka na końcu"
 msgstr ""
 
 #. EN: Switch-on delay
-#: laserpilot/ui/layers.py:71
+#: laserpilot/ui/layers.py:77
 msgid "Opóźnienie włączenia"
 msgstr ""
 
 #. EN: Switch-off delay
-#: laserpilot/ui/layers.py:72
+#: laserpilot/ui/layers.py:78
 msgid "Opóźnienie wyłączenia"
 msgstr ""
 
 #. EN:  lines/inch
-#: laserpilot/ui/layers.py:77
+#: laserpilot/ui/layers.py:83
 msgid " linii/cal"
 msgstr ""
 
 #. EN: Bidirectional
-#: laserpilot/ui/layers.py:79
+#: laserpilot/ui/layers.py:85
 msgid "Dwukierunkowo"
 msgstr ""
 
 #. EN: Cross-hatch
-#: laserpilot/ui/layers.py:80
+#: laserpilot/ui/layers.py:86
 msgid "Kreskowanie krzyżowe"
 msgstr ""
 
 #. EN: Scan angle
-#: laserpilot/ui/layers.py:81
+#: laserpilot/ui/layers.py:87
 msgid "Kąt skanowania"
 msgstr ""
 
 #. EN: Angle change per pass
-#: laserpilot/ui/layers.py:82
+#: laserpilot/ui/layers.py:88
 msgid "Zmiana kąta co przejście"
 msgstr ""
 
 #. EN: Order
-#: laserpilot/ui/layers.py:83
+#: laserpilot/ui/layers.py:89
 msgid "Kolejność"
 msgstr ""
 
 #. EN: Raster method
-#: laserpilot/ui/layers.py:86
+#: laserpilot/ui/layers.py:92
 msgid "Metoda rastrowania"
 msgstr ""
 
 #. EN: Negative
-#: laserpilot/ui/layers.py:87 laserpilot/ui/props.py:116
+#: laserpilot/ui/layers.py:93 laserpilot/ui/props.py:116
 msgid "Negatyw"
 msgstr ""
 
 #. EN: Raster: lines/inch
-#: laserpilot/ui/layers.py:88
+#: laserpilot/ui/layers.py:94
 msgid "Raster: linii/cal"
 msgstr ""
 
 #. EN: Raster: angle
-#: laserpilot/ui/layers.py:89
+#: laserpilot/ui/layers.py:95
 msgid "Raster: kąt"
 msgstr ""
 
 #. EN: Cut settings - {a}
-#: laserpilot/ui/layers.py:130 laserpilot/ui/layers.py:160
+#: laserpilot/ui/layers.py:138 laserpilot/ui/layers.py:168
 #, python-brace-format
 msgid "Ustawienia cięcia - {a}"
 msgstr ""
 
 #. EN: Max. / min. power
-#: laserpilot/ui/layers.py:227 laserpilot/ui/layers.py:287
+#: laserpilot/ui/layers.py:235 laserpilot/ui/layers.py:296
 msgid "Moc maks. / min."
 msgstr ""
 
 #. EN: Interval / passes
-#: laserpilot/ui/layers.py:229
+#: laserpilot/ui/layers.py:237
 msgid "Odstęp / przejścia"
 msgstr ""
 
 #. EN: Add to library
-#: laserpilot/ui/layers.py:478
+#: laserpilot/ui/layers.py:487
 msgid "Dodaj do biblioteki"
 msgstr ""
 
 #. EN: Material
-#: laserpilot/ui/layers.py:479 laserpilot/ui/layers.py:421
+#: laserpilot/ui/layers.py:488 laserpilot/ui/layers.py:430
 msgid "Materiał"
 msgstr ""
 
 #. EN: Thickness (0 = none)
-#: laserpilot/ui/layers.py:480
+#: laserpilot/ui/layers.py:489
 msgid "Grubość (0 = brak)"
 msgstr ""
 
 #. EN: Description
-#: laserpilot/ui/layers.py:481
+#: laserpilot/ui/layers.py:490
 msgid "Opis"
 msgstr ""
 
 #. EN: Import library
-#: laserpilot/ui/layers.py:496
+#: laserpilot/ui/layers.py:505
 msgid "Importuj bibliotekę"
 msgstr ""
 
 #. EN: Libraries (*.json *.clb *.lbzip)
-#: laserpilot/ui/layers.py:497
+#: laserpilot/ui/layers.py:506
 msgid "Biblioteki (*.json *.clb *.lbzip)"
 msgstr ""
 
 #. EN: Settings added: {a}
-#: laserpilot/ui/layers.py:513
+#: laserpilot/ui/layers.py:522
 #, python-brace-format
 msgid "Dodano ustawień: {a}"
 msgstr ""
 
 #. EN: Export library
-#: laserpilot/ui/layers.py:516
+#: laserpilot/ui/layers.py:525
 msgid "Eksportuj bibliotekę"
 msgstr ""
 
 #. EN: Library (*.json)
-#: laserpilot/ui/layers.py:517
+#: laserpilot/ui/layers.py:526
 msgid "Biblioteka (*.json)"
 msgstr ""
 
 #. EN: Power when slowing down at corners. Below about 8-10 % a CO2 tube usually does not fire evenly.
-#: laserpilot/ui/layers.py:39
+#: laserpilot/ui/layers.py:40
 msgid "Moc przy zwalnianiu na narożnikach. Poniżej ok. 8-10 % rura CO2 zwykle nie zapala się równo."
 msgstr ""
 
 #. EN: on
-#: laserpilot/ui/layers.py:47 laserpilot/ui/layers.py:51 laserpilot/ui/layers.py:52
+#: laserpilot/ui/layers.py:53 laserpilot/ui/layers.py:57 laserpilot/ui/layers.py:58
 msgid "włączony"
 msgstr ""
 
 #. EN: run this sub-layer
-#: laserpilot/ui/layers.py:48
+#: laserpilot/ui/layers.py:54
 msgid "wykonuj tę podwarstwę"
 msgstr ""
 
 #. EN: Laser 1
-#: laserpilot/ui/layers.py:51
+#: laserpilot/ui/layers.py:57
 msgid "Laser 1"
 msgstr ""
 
 #. EN: Laser 2
-#: laserpilot/ui/layers.py:52
+#: laserpilot/ui/layers.py:58
 msgid "Laser 2"
 msgstr ""
 
 #. EN: Max. power 2
-#: laserpilot/ui/layers.py:53
+#: laserpilot/ui/layers.py:59
 msgid "Moc maks. 2"
 msgstr ""
 
 #. EN: Min. power 2
-#: laserpilot/ui/layers.py:54
+#: laserpilot/ui/layers.py:60
 msgid "Moc min. 2"
 msgstr ""
 
 #. EN: Moves the line outwards (+) or inwards (-). Holes are corrected the opposite way.
-#: laserpilot/ui/layers.py:59
+#: laserpilot/ui/layers.py:65
 msgid "Przesuwa linię na zewnątrz (+) lub do środka (-). Otwory są korygowane w przeciwną stronę."
 msgstr ""
 
 #. EN: Distance between tabs along the outline. 0 = fixed number of tabs per shape.
-#: laserpilot/ui/layers.py:65
+#: laserpilot/ui/layers.py:71
 msgid "Odstęp mostków wzdłuż obwodu. 0 = stała liczba mostków na kształt."
 msgstr ""
 
 #. EN: yes
-#: laserpilot/ui/layers.py:79 laserpilot/ui/layers.py:80 laserpilot/ui/layers.py:87
+#: laserpilot/ui/layers.py:85 laserpilot/ui/layers.py:86 laserpilot/ui/layers.py:93
 msgid "tak"
 msgstr ""
 
 #. EN: Higher priority is run earlier
-#: laserpilot/ui/layers.py:136
+#: laserpilot/ui/layers.py:144
 msgid "Wyższy priorytet wykonywany jest wcześniej"
 msgstr ""
 
 #. EN: saved as default
-#: laserpilot/ui/layers.py:160
+#: laserpilot/ui/layers.py:168
 msgid "zapisano jako domyślne"
 msgstr ""
 
 #. EN: Layer
-#: laserpilot/ui/layers.py:200
+#: laserpilot/ui/layers.py:208
 msgid "Warstwa"
 msgstr ""
 
 #. EN: Speed / Power
-#: laserpilot/ui/layers.py:200
+#: laserpilot/ui/layers.py:208
 msgid "Pręd. / Moc"
 msgstr ""
 
 #. EN: View
-#: laserpilot/ui/layers.py:200
+#: laserpilot/ui/layers.py:208
 msgid "Widok"
 msgstr ""
 
 #. EN: Earlier
-#: laserpilot/ui/layers.py:210 laserpilot/ui/layers.py:141
+#: laserpilot/ui/layers.py:218 laserpilot/ui/layers.py:149
 msgid "Wcześniej"
 msgstr ""
 
 #. EN: Later
-#: laserpilot/ui/layers.py:211 laserpilot/ui/layers.py:142
+#: laserpilot/ui/layers.py:219 laserpilot/ui/layers.py:150
 msgid "Później"
 msgstr ""
 
 #. EN: Edit...
-#: laserpilot/ui/layers.py:212
+#: laserpilot/ui/layers.py:220
 msgid "Edytuj..."
 msgstr ""
 
 #. EN: Copy
-#: laserpilot/ui/layers.py:212 laserpilot/ui/main.py:130
+#: laserpilot/ui/layers.py:220 laserpilot/ui/main.py:132
 msgid "Kopiuj"
 msgstr ""
 
 #. EN: Paste
-#: laserpilot/ui/layers.py:213 laserpilot/ui/main.py:131
+#: laserpilot/ui/layers.py:221 laserpilot/ui/main.py:133
 msgid "Wklej"
 msgstr ""
 
 #. EN: Select
-#: laserpilot/ui/layers.py:214
+#: laserpilot/ui/layers.py:222
 msgid "Zaznacz"
 msgstr ""
 
 #. EN: Settings
-#: laserpilot/ui/layers.py:421 laserpilot/ui/lbimport.py:52
+#: laserpilot/ui/layers.py:430 laserpilot/ui/lbimport.py:52
 msgid "Ustawienia"
 msgstr ""
 
 #. EN: no thickness
-#: laserpilot/ui/layers.py:448
+#: laserpilot/ui/layers.py:457
 msgid "bez grubości"
 msgstr ""
 
 #. EN: First choose a layer in the Cuts / Layers panel.
-#: laserpilot/ui/layers.py:466 laserpilot/ui/layers.py:476
+#: laserpilot/ui/layers.py:475 laserpilot/ui/layers.py:485
 msgid "Najpierw wybierz warstwę w panelu Cięcia / Warstwy."
 msgstr ""
 
 #. EN: Cut
-#: laserpilot/ui/layers.py:481
+#: laserpilot/ui/layers.py:490
 msgid "Cięcie"
 msgstr ""
 
 #. EN: Library
-#: laserpilot/ui/layers.py:490
+#: laserpilot/ui/layers.py:499
 msgid "Biblioteka"
 msgstr ""
 
 #. EN: Delete the selected setting from the library?
-#: laserpilot/ui/layers.py:490
+#: laserpilot/ui/layers.py:499
 msgid "Usunąć zaznaczone ustawienie z biblioteki?"
 msgstr ""
 
 #. EN: Laser pulses per inch of line. More gives a smoother edge, fewer gives less heat. The GCC driver uses 400 by default.
-#: laserpilot/ui/layers.py:41
+#: laserpilot/ui/layers.py:42
 msgid "Liczba impulsów lasera na cal linii. Więcej to gładsza krawędź, mniej to mniej ciepła. Sterownik GCC domyślnie używa 400."
 msgstr ""
 
 #. EN: all shapes together
-#: laserpilot/ui/layers.py:84
+#: laserpilot/ui/layers.py:90
 msgid "wszystkie kształty razem"
 msgstr ""
 
 #. EN: each shape separately
-#: laserpilot/ui/layers.py:84
+#: laserpilot/ui/layers.py:90
 msgid "każdy kształt osobno"
 msgstr ""
 
 #. EN: Priority
-#: laserpilot/ui/layers.py:137
+#: laserpilot/ui/layers.py:145
 msgid "Priorytet"
 msgstr ""
 
 #. EN: Add sub-layer
-#: laserpilot/ui/layers.py:140
+#: laserpilot/ui/layers.py:148
 msgid "Dodaj podwarstwę"
 msgstr ""
 
 #. EN: Select the shapes on this layer
-#: laserpilot/ui/layers.py:214
+#: laserpilot/ui/layers.py:222
 msgid "Zaznacz kształty tej warstwy"
 msgstr ""
 
 #. EN: Layer {i:02d}
-#: laserpilot/ui/layers.py:393
+#: laserpilot/ui/layers.py:402
 #, python-brace-format
 msgid "Warstwa {i:02d}"
 msgstr ""
 
 #. EN: Tool layer - never cut
-#: laserpilot/ui/layers.py:394
+#: laserpilot/ui/layers.py:403
 msgid "Warstwa pomocnicza - nigdy nie jest wycinana"
 msgstr ""
 
 #. EN: Apply
-#: laserpilot/ui/layers.py:424
+#: laserpilot/ui/layers.py:433
 msgid "Zastosuj"
 msgstr ""
 
 #. EN: Add from layer...
-#: laserpilot/ui/layers.py:425
+#: laserpilot/ui/layers.py:434
 msgid "Dodaj z warstwy..."
 msgstr ""
 
 #. EN: Import...
-#: laserpilot/ui/layers.py:426 laserpilot/ui/main.py:115
+#: laserpilot/ui/layers.py:435 laserpilot/ui/main.py:117
 msgid "Importuj..."
 msgstr ""
 
 #. EN: Export...
-#: laserpilot/ui/layers.py:427
+#: laserpilot/ui/layers.py:436
 msgid "Eksportuj..."
 msgstr ""
 
 #. EN: Could not load the library: {e}
-#: laserpilot/ui/layers.py:509
+#: laserpilot/ui/layers.py:518
 #, python-brace-format
 msgid "Nie udało się wczytać biblioteki: {e}"
 msgstr ""
 
 #. EN: Set as default
-#: laserpilot/ui/layers.py:145
+#: laserpilot/ui/layers.py:153
 msgid "Ustaw jako domyślne"
 msgstr ""
 
 #. EN: Load factory settings
-#: laserpilot/ui/layers.py:147
+#: laserpilot/ui/layers.py:155
 msgid "Wczytaj fabryczne"
 msgstr ""
 
 #. EN: tool
-#: laserpilot/ui/layers.py:265
+#: laserpilot/ui/layers.py:273
 msgid "pomocnicza"
 msgstr ""
 
 #. EN: Apply the settings to the selected layer
-#: laserpilot/ui/layers.py:424
+#: laserpilot/ui/layers.py:433
 msgid "Wpisz ustawienia do wybranej warstwy"
 msgstr ""
 
 #. EN: Also LightBurn libraries and bundles (.clb, .lbzip)
-#: laserpilot/ui/layers.py:426
+#: laserpilot/ui/layers.py:435
 msgid "Także biblioteki i pakiety LightBurna (.clb, .lbzip)"
 msgstr ""
 
 #. EN: New projects will get these settings on this layer
-#: laserpilot/ui/layers.py:146
+#: laserpilot/ui/layers.py:154
 msgid "Nowe projekty dostaną te ustawienia na tej warstwie"
 msgstr ""
 
@@ -3212,7 +3677,7 @@ msgid "Dodaj pliki..."
 msgstr ""
 
 #. EN: Select all
-#: laserpilot/ui/lbimport.py:67 laserpilot/ui/main.py:135
+#: laserpilot/ui/lbimport.py:67 laserpilot/ui/main.py:137
 msgid "Zaznacz wszystko"
 msgstr ""
 
@@ -3295,7 +3760,7 @@ msgid "Maszyny"
 msgstr ""
 
 #. EN: Program settings
-#: laserpilot/ui/lbimport.py:223 laserpilot/ui/main.py:1040
+#: laserpilot/ui/lbimport.py:223 laserpilot/ui/main.py:1043
 msgid "Ustawienia programu"
 msgstr ""
 
@@ -3311,12 +3776,12 @@ msgid "Połącz się i wybierz Laser → Parametry sterownika → Wczytaj kopię
 msgstr ""
 
 #. EN: On-screen grid
-#: laserpilot/ui/lbimport.py:220 laserpilot/ui/main.py:1041
+#: laserpilot/ui/lbimport.py:220 laserpilot/ui/main.py:1044
 msgid "Siatka na ekranie"
 msgstr ""
 
 #. EN: Snap step
-#: laserpilot/ui/lbimport.py:220 laserpilot/ui/main.py:1042
+#: laserpilot/ui/lbimport.py:220 laserpilot/ui/main.py:1045
 msgid "Krok przyciągania"
 msgstr ""
 
@@ -3331,882 +3796,920 @@ msgid "Czcionka"
 msgstr ""
 
 #. EN: The head did not reach the requested position.
-#: laserpilot/ui/machine.py:58
+#: laserpilot/ui/machine.py:61
 msgid "Głowica nie dojechała do zadanej pozycji."
 msgstr ""
 
 #. EN: Paused
-#: laserpilot/ui/machine.py:232
+#: laserpilot/ui/machine.py:269
 msgid "Wstrzymano"
 msgstr ""
 
 #. EN: Resumed
-#: laserpilot/ui/machine.py:235
+#: laserpilot/ui/machine.py:272
 msgid "Wznowiono"
 msgstr ""
 
 #. EN: Homing XY
-#: laserpilot/ui/machine.py:238
+#: laserpilot/ui/machine.py:285
 msgid "Bazowanie XY"
 msgstr ""
 
+#. EN: Unlocked
+#: laserpilot/ui/machine.py:288
+msgid "Odblokowano"
+msgstr ""
+
 #. EN: Framing finished
-#: laserpilot/ui/machine.py:268
+#: laserpilot/ui/machine.py:312
 msgid "Ramka zakończona"
 msgstr ""
 
 #. EN: The head did not finish moving in the expected time.
-#: laserpilot/ui/machine.py:294
+#: laserpilot/ui/machine.py:346
 msgid "Głowica nie zakończyła ruchu w oczekiwanym czasie."
 msgstr ""
 
 #. EN: File {name} saved in the controller
-#: laserpilot/ui/machine.py:314
+#: laserpilot/ui/machine.py:380
 #, python-brace-format
 msgid "Plik {name} zapisany w sterowniku"
 msgstr ""
 
 #. EN: File no. {n} started
-#: laserpilot/ui/machine.py:321
+#: laserpilot/ui/machine.py:387
 #, python-brace-format
 msgid "Uruchomiono plik nr {n}"
 msgstr ""
 
 #. EN: File {name} deleted
-#: laserpilot/ui/machine.py:332
+#: laserpilot/ui/machine.py:398
 #, python-brace-format
 msgid "Usunięto plik {name}"
 msgstr ""
 
 #. EN: User origin set
-#: laserpilot/ui/machine.py:340
+#: laserpilot/ui/machine.py:406
 msgid "Ustawiono punkt zerowy użytkownika"
 msgstr ""
 
 #. EN: Parameters read
-#: laserpilot/ui/machine.py:352
+#: laserpilot/ui/machine.py:423
 msgid "Odczytano parametry"
 msgstr ""
 
 #. EN: Parameters written
-#: laserpilot/ui/machine.py:365
+#: laserpilot/ui/machine.py:442
 msgid "Zapisano parametry"
 msgstr ""
 
 #. EN: The move goes beyond the machine's work area.
-#: laserpilot/ui/machine.py:44
+#: laserpilot/ui/machine.py:47
 msgid "Ruch poza pole robocze maszyny."
 msgstr ""
 
 #. EN: This machine does not take such commands from the computer. Use its panel.
-#: laserpilot/ui/machine.py:131
+#: laserpilot/ui/machine.py:141
 msgid "Ta maszyna nie przyjmuje takich poleceń z komputera. Użyj jej panelu."
 msgstr ""
 
 #. EN: Stopped
-#: laserpilot/ui/machine.py:229
+#: laserpilot/ui/machine.py:245
 msgid "Zatrzymano"
 msgstr ""
 
+#. EN: The controller is running another job. Stop it first.
+#: laserpilot/ui/machine.py:329
+msgid "Sterownik wykonuje inne zadanie. Najpierw je zatrzymaj."
+msgstr ""
+
+#. EN: The machine is locked ({a}). Home it or unlock it first.
+#: laserpilot/ui/machine.py:331
+#, python-brace-format
+msgid "Maszyna jest zablokowana ({a}). Najpierw ją zbazuj albo odblokuj."
+msgstr ""
+
 #. EN: Job sent. Start it with the Start/Stop key on the machine's panel.
-#: laserpilot/ui/machine.py:309
+#: laserpilot/ui/machine.py:371
 msgid "Zadanie wysłane. Uruchom je klawiszem Start/Stop na panelu maszyny."
 msgstr ""
 
-#. EN: Job sent and started
-#: laserpilot/ui/machine.py:310
-msgid "Zadanie wysłane i uruchomione"
-msgstr ""
-
 #. EN: Disconnected.
-#: laserpilot/ui/machine.py:196
+#: laserpilot/ui/machine.py:216
 msgid "Rozłączono."
 msgstr ""
 
 #. EN: Sending stopped. Stop a running machine with the Start/Stop key on its panel and remove the incomplete job there with the Delete key.
-#: laserpilot/ui/machine.py:218
+#: laserpilot/ui/machine.py:240
 msgid "Wysyłanie przerwane. Pracującą maszynę zatrzymaj klawiszem Start/Stop na jej panelu i usuń tam niepełne zadanie klawiszem Delete."
 msgstr ""
 
-#. EN: The controller is running another job. Stop it first.
-#: laserpilot/ui/machine.py:278 laserpilot/ui/machine.py:307
-msgid "Sterownik wykonuje inne zadanie. Najpierw je zatrzymaj."
+#. EN: Job finished
+#: laserpilot/ui/machine.py:372
+msgid "Zadanie zakończone"
+msgstr ""
+
+#. EN: Job sent and started
+#: laserpilot/ui/machine.py:372
+msgid "Zadanie wysłane i uruchomione"
 msgstr ""
 
 #. EN: The list of files in the controller has changed. Refresh it.
-#: laserpilot/ui/machine.py:328
+#: laserpilot/ui/machine.py:394
 msgid "Lista plików w sterowniku się zmieniła. Odśwież ją."
 msgstr ""
 
 #. EN: Reading parameters
-#: laserpilot/ui/machine.py:350
+#: laserpilot/ui/machine.py:421
 msgid "Odczyt parametrów"
 msgstr ""
 
 #. EN: Transmission interrupted.
-#: laserpilot/ui/machine.py:119
+#: laserpilot/ui/machine.py:129
 msgid "Transmisja przerwana."
 msgstr ""
 
 #. EN: Internal error ({a}): {e}
-#: laserpilot/ui/machine.py:123
+#: laserpilot/ui/machine.py:133
 #, python-brace-format
 msgid "Błąd wewnętrzny ({a}): {e}"
 msgstr ""
 
+#. EN: The head has moved. Wait until it stops and start the job again.
+#: laserpilot/ui/machine.py:361
+msgid "Głowica zmieniła położenie. Poczekaj, aż stanie, i uruchom zadanie jeszcze raz."
+msgstr ""
+
 #. EN: Sending
-#: laserpilot/ui/machine.py:308 laserpilot/ui/machine.py:303 laserpilot/ui/machine.py:315
+#: laserpilot/ui/machine.py:369 laserpilot/ui/machine.py:356 laserpilot/ui/machine.py:381
 msgid "Wysyłanie"
 msgstr ""
 
 #. EN: The controller did not accept the parameters: 
-#: laserpilot/ui/machine.py:364
+#: laserpilot/ui/machine.py:441
 msgid "Sterownik nie przyjął parametrów: "
 msgstr ""
 
 #. EN: (USB: no confirmation)
-#: laserpilot/ui/machine.py:375
+#: laserpilot/ui/machine.py:461
 msgid "(USB: bez potwierdzenia)"
 msgstr ""
 
 #. EN: Cannot start the simulator: {e}
-#: laserpilot/ui/machine.py:165
+#: laserpilot/ui/machine.py:183
 #, python-brace-format
 msgid "Nie można uruchomić symulatora: {e}"
 msgstr ""
 
-#. EN: The controller could not be identified on USB. Choose the COM port in the device settings.
-#: laserpilot/ui/machine.py:176
-msgid "Nie wykryto jednoznacznie sterownika na USB. Wybierz port COM w ustawieniach urządzenia."
-msgstr ""
-
 #. EN: LaserPilot project (*.lpr)
-#: laserpilot/ui/main.py:40
+#: laserpilot/ui/main.py:42
 msgid "Projekt LaserPilot (*.lpr)"
 msgstr ""
 
 #. EN: &File
-#: laserpilot/ui/main.py:111
+#: laserpilot/ui/main.py:113
 msgid "&Plik"
 msgstr ""
 
 #. EN: Recent projects
-#: laserpilot/ui/main.py:114
+#: laserpilot/ui/main.py:116
 msgid "Ostatnie projekty"
 msgstr ""
 
 #. EN: &Edit
-#: laserpilot/ui/main.py:125
+#: laserpilot/ui/main.py:127
 msgid "&Edycja"
 msgstr ""
 
 #. EN: &Tools
-#: laserpilot/ui/main.py:150
+#: laserpilot/ui/main.py:152
 msgid "&Narzędzia"
 msgstr ""
 
 #. EN: &Arrange
-#: laserpilot/ui/main.py:181
+#: laserpilot/ui/main.py:183
 msgid "&Rozmieść"
 msgstr ""
 
 #. EN: &Laser
-#: laserpilot/ui/main.py:210
+#: laserpilot/ui/main.py:212
 msgid "&Laser"
 msgstr ""
 
 #. EN: &View
-#: laserpilot/ui/main.py:229
+#: laserpilot/ui/main.py:231
 msgid "&Widok"
 msgstr ""
 
 #. EN: Panels
-#: laserpilot/ui/main.py:239
+#: laserpilot/ui/main.py:241
 msgid "Panele"
 msgstr ""
 
 #. EN: &Help
-#: laserpilot/ui/main.py:240
+#: laserpilot/ui/main.py:242
 msgid "Pomo&c"
 msgstr ""
 
 #. EN: File
-#: laserpilot/ui/main.py:252
+#: laserpilot/ui/main.py:254
 msgid "Plik"
 msgstr ""
 
 #. EN: Arrange
-#: laserpilot/ui/main.py:254
+#: laserpilot/ui/main.py:256
 msgid "Rozmieszczanie"
 msgstr ""
 
 #. EN: Tool options
-#: laserpilot/ui/main.py:260
+#: laserpilot/ui/main.py:262
 msgid "Opcje narzędzia"
 msgstr ""
 
 #. EN: Tools
-#: laserpilot/ui/main.py:263
+#: laserpilot/ui/main.py:265
 msgid "Narzędzia"
 msgstr ""
 
 #. EN: Cuts / Layers
-#: laserpilot/ui/main.py:292
+#: laserpilot/ui/main.py:294
 msgid "Cięcia / Warstwy"
 msgstr ""
 
 #. EN: Move
-#: laserpilot/ui/main.py:294
+#: laserpilot/ui/main.py:296
 msgid "Ruch"
 msgstr ""
 
 #. EN: Properties
-#: laserpilot/ui/main.py:295
+#: laserpilot/ui/main.py:297
 msgid "Właściwości"
 msgstr ""
 
 #. EN: Console
-#: laserpilot/ui/main.py:296
+#: laserpilot/ui/main.py:298
 msgid "Konsola"
 msgstr ""
 
 #. EN: Material library
-#: laserpilot/ui/main.py:297
+#: laserpilot/ui/main.py:299
 msgid "Biblioteka materiałów"
 msgstr ""
 
 #. EN: Colours
-#: laserpilot/ui/main.py:299
+#: laserpilot/ui/main.py:301
 msgid "Kolory"
 msgstr ""
 
 #. EN: Save the changes to the project?
-#: laserpilot/ui/main.py:488
+#: laserpilot/ui/main.py:491
 msgid "Zapisać zmiany w projekcie?"
 msgstr ""
 
 #. EN: Don't save
-#: laserpilot/ui/main.py:490
+#: laserpilot/ui/main.py:493
 msgid "Nie zapisuj"
 msgstr ""
 
 #. EN: Save project
-#: laserpilot/ui/main.py:543
+#: laserpilot/ui/main.py:546
 msgid "Zapisz projekt"
 msgstr ""
 
 #. EN: Saved {fn}
-#: laserpilot/ui/main.py:556 laserpilot/ui/main.py:1403
+#: laserpilot/ui/main.py:559 laserpilot/ui/main.py:1426
 #, python-brace-format
 msgid "Zapisano {fn}"
 msgstr ""
 
 #. EN: Import
-#: laserpilot/ui/main.py:560
+#: laserpilot/ui/main.py:563
 msgid "Importuj"
 msgstr ""
 
 #. EN: Export
-#: laserpilot/ui/main.py:631
+#: laserpilot/ui/main.py:634
 msgid "Eksportuj"
 msgstr ""
 
 #. EN: Project notes
-#: laserpilot/ui/main.py:642
+#: laserpilot/ui/main.py:645
 msgid "Notatki do projektu"
 msgstr ""
 
 #. EN: Recovery
-#: laserpilot/ui/main.py:665
+#: laserpilot/ui/main.py:668
 msgid "Odzyskiwanie"
 msgstr ""
 
 #. EN: The program was not closed properly last time. Recover the unsaved project?
-#: laserpilot/ui/main.py:665
+#: laserpilot/ui/main.py:668
 msgid "Program nie został poprzednio poprawnie zamknięty. Odzyskać niezapisany projekt?"
 msgstr ""
 
 #. EN: Recover
-#: laserpilot/ui/main.py:666
+#: laserpilot/ui/main.py:669
 msgid "Odzyskaj"
 msgstr ""
 
 #. EN: Skip
-#: laserpilot/ui/main.py:666
+#: laserpilot/ui/main.py:669
 msgid "Pomiń"
 msgstr ""
 
 #. EN: Open shapes: {a}
-#: laserpilot/ui/main.py:771
+#: laserpilot/ui/main.py:774
 #, python-brace-format
 msgid "Otwartych kształtów: {a}"
 msgstr ""
 
 #. EN: Joined: {n} → {a}, open: {b}
-#: laserpilot/ui/main.py:784
+#: laserpilot/ui/main.py:787
 #, python-brace-format
 msgid "Połączono: {n} → {a}, otwartych: {b}"
 msgstr ""
 
 #. EN: Close paths
-#: laserpilot/ui/main.py:787
+#: laserpilot/ui/main.py:790
 msgid "Domknij ścieżki"
 msgstr ""
 
 #. EN: Close when the ends are nearer than [mm]:
-#: laserpilot/ui/main.py:787
+#: laserpilot/ui/main.py:790
 msgid "Domknij, gdy końce są bliżej niż [mm]:"
 msgstr ""
 
 #. EN: Duplicates removed: {a}
-#: laserpilot/ui/main.py:800
+#: laserpilot/ui/main.py:803
 #, python-brace-format
 msgid "Usunięto duplikatów: {a}"
 msgstr ""
 
 #. EN: Convert to bitmap
-#: laserpilot/ui/main.py:803
+#: laserpilot/ui/main.py:806
 msgid "Zamień na bitmapę"
 msgstr ""
 
 #. EN: Resolution
-#: laserpilot/ui/main.py:804
+#: laserpilot/ui/main.py:807
 msgid "Rozdzielczość"
 msgstr ""
 
 #. EN: Draw
-#: laserpilot/ui/main.py:805
+#: laserpilot/ui/main.py:808
 msgid "Rysuj"
 msgstr ""
 
 #. EN: Original
-#: laserpilot/ui/main.py:806
+#: laserpilot/ui/main.py:809
 msgid "Oryginał"
 msgstr ""
 
 #. EN: Round corners
-#: laserpilot/ui/main.py:839
+#: laserpilot/ui/main.py:842
 msgid "Zaokrąglij narożniki"
 msgstr ""
 
 #. EN: Radius [mm]:
-#: laserpilot/ui/main.py:839
+#: laserpilot/ui/main.py:842
 msgid "Promień [mm]:"
 msgstr ""
 
 #. EN: Pack tightly
-#: laserpilot/ui/main.py:992
+#: laserpilot/ui/main.py:995
 msgid "Ułóż ciasno"
 msgstr ""
 
 #. EN: Spacing between items [mm]:
-#: laserpilot/ui/main.py:992
+#: laserpilot/ui/main.py:995
 msgid "Odstęp między elementami [mm]:"
 msgstr ""
 
 #. EN: Copies along a path
-#: laserpilot/ui/main.py:1020
+#: laserpilot/ui/main.py:1023
 msgid "Kopie wzdłuż ścieżki"
 msgstr ""
 
 #. EN: The path is the shape selected last.
 #. Number of copies:
-#: laserpilot/ui/main.py:1021
+#: laserpilot/ui/main.py:1024
 msgid ""
 "Ścieżką jest ostatnio zaznaczony kształt.\n"
 "Liczba kopii:"
 msgstr ""
 
 #. EN: Theme
-#: laserpilot/ui/main.py:1043
+#: laserpilot/ui/main.py:1046
 msgid "Motyw"
 msgstr ""
 
 #. EN: Language
-#: laserpilot/ui/main.py:1046
+#: laserpilot/ui/main.py:1049
 msgid "Język (Language)"
 msgstr ""
 
 #. EN: Translation files
-#: laserpilot/ui/main.py:1063
+#: laserpilot/ui/main.py:1066
 msgid "Pliki tłumaczeń"
 msgstr ""
 
 #. EN: The program can be translated into any language. This creates a file with the list of texts, which you fill in with Notepad or the free Poedit program. After you restart the program, the language will appear in the settings.
-#: laserpilot/ui/main.py:1063
+#: laserpilot/ui/main.py:1066
 msgid "Program można przetłumaczyć na dowolny język. Powstanie plik z listą tekstów, który uzupełnisz w Notatniku albo w darmowym programie Poedit. Po ponownym uruchomieniu programu język pojawi się w ustawieniach."
 msgstr ""
 
 #. EN: Language code
-#: laserpilot/ui/main.py:1067
+#: laserpilot/ui/main.py:1070
 msgid "Kod języka"
 msgstr ""
 
 #. EN: Language name
-#: laserpilot/ui/main.py:1068
+#: laserpilot/ui/main.py:1071
 msgid "Nazwa języka"
 msgstr ""
 
 #. EN: Calculating paths...
-#: laserpilot/ui/main.py:1188
+#: laserpilot/ui/main.py:1195
 msgid "Obliczam ścieżki..."
 msgstr ""
 
 #. EN: Send to controller
-#: laserpilot/ui/main.py:1370
+#: laserpilot/ui/main.py:1392
 msgid "Wyślij do sterownika"
 msgstr ""
 
 #. EN: File name (up to 8 characters A-Z, 0-9):
-#: laserpilot/ui/main.py:1370
+#: laserpilot/ui/main.py:1392
 msgid "Nazwa pliku (do 8 znaków A-Z, 0-9):"
 msgstr ""
 
+#. EN: Connected: {a}, {b}
+#: laserpilot/ui/main.py:1543
+#, python-brace-format
+msgid "Połączono: {a}, {b}"
+msgstr ""
+
+#. EN: Machine coordinates
+#: laserpilot/ui/main.py:1563
+msgid "Współrzędne maszyny"
+msgstr ""
+
+#. EN: After homing this machine counts from the opposite corner, so the table zero is at X {a:g}, Y {b:g}. Use these values in the profile? Without them, jobs with “Absolute coordinates” will leave the table.
+#: laserpilot/ui/main.py:1563
+#, python-brace-format
+msgid "Po bazowaniu ta maszyna liczy współrzędne od przeciwległego rogu, więc zero stołu ma u niej X {a:g}, Y {b:g}. Przyjąć te wartości do profilu? Bez tego zadania z „Współrzędne bezwzględne” wyjdą poza stół."
+msgstr ""
+
+#. EN: Use them
+#: laserpilot/ui/main.py:1566
+msgid "Przyjmij"
+msgstr ""
+
 #. EN: Table size
-#: laserpilot/ui/main.py:1515
+#: laserpilot/ui/main.py:1572
 msgid "Rozmiar stołu"
 msgstr ""
 
 #. EN: The controller reports a work area of {a:g} × {b:g} mm, but the profile says {c:g} × {d:g} mm. Use the controller's values?
-#: laserpilot/ui/main.py:1515
+#: laserpilot/ui/main.py:1572
 #, python-brace-format
 msgid "Sterownik podaje pole robocze {a:g} × {b:g} mm, a w profilu jest {c:g} × {d:g} mm. Przyjąć wartości sterownika?"
 msgstr ""
 
 #. EN: Keyboard shortcuts
-#: laserpilot/ui/main.py:1574 laserpilot/ui/main.py:241
+#: laserpilot/ui/main.py:1634 laserpilot/ui/main.py:243
 msgid "Skróty klawiszowe"
 msgstr ""
 
 #. EN: <table><tr><td>STOP from any window</td><td>&nbsp;&nbsp;<b>Ctrl+Pause</b></td></tr>{rows}</table>
-#: laserpilot/ui/main.py:1575
+#: laserpilot/ui/main.py:1635
 #, python-brace-format
 msgid "<table><tr><td>STOP z każdego okna</td><td>&nbsp;&nbsp;<b>Ctrl+Pauza</b></td></tr>{rows}</table>"
 msgstr ""
 
 #. EN: New
-#: laserpilot/ui/main.py:112
+#: laserpilot/ui/main.py:114
 msgid "Nowy"
 msgstr ""
 
 #. EN: Open...
-#: laserpilot/ui/main.py:113
+#: laserpilot/ui/main.py:115
 msgid "Otwórz..."
 msgstr ""
 
 #. EN: Import settings from LightBurn...
-#: laserpilot/ui/main.py:116
+#: laserpilot/ui/main.py:118
 msgid "Importuj ustawienia z LightBurna..."
 msgstr ""
 
 #. EN: Save as...
-#: laserpilot/ui/main.py:119
+#: laserpilot/ui/main.py:121
 msgid "Zapisz jako..."
 msgstr ""
 
 #. EN: Export SVG / DXF...
-#: laserpilot/ui/main.py:120
+#: laserpilot/ui/main.py:122
 msgid "Eksportuj SVG / DXF..."
 msgstr ""
 
 #. EN: Project notes...
-#: laserpilot/ui/main.py:122
+#: laserpilot/ui/main.py:124
 msgid "Notatki do projektu..."
 msgstr ""
 
 #. EN: Quit
-#: laserpilot/ui/main.py:123
+#: laserpilot/ui/main.py:125
 msgid "Zakończ"
 msgstr ""
 
 #. EN: Undo
-#: laserpilot/ui/main.py:126
+#: laserpilot/ui/main.py:128
 msgid "Cofnij"
 msgstr ""
 
 #. EN: Redo
-#: laserpilot/ui/main.py:127
+#: laserpilot/ui/main.py:129
 msgid "Ponów"
 msgstr ""
 
 #. EN: Cut
-#: laserpilot/ui/main.py:129
+#: laserpilot/ui/main.py:131
 msgid "Wytnij"
 msgstr ""
 
 #. EN: Duplicate
-#: laserpilot/ui/main.py:132
+#: laserpilot/ui/main.py:134
 msgid "Duplikuj"
 msgstr ""
 
 #. EN: Invert selection
-#: laserpilot/ui/main.py:137
+#: laserpilot/ui/main.py:139
 msgid "Odwróć zaznaczenie"
 msgstr ""
 
 #. EN: Select open shapes
-#: laserpilot/ui/main.py:139
+#: laserpilot/ui/main.py:141
 msgid "Zaznacz otwarte kształty"
 msgstr ""
 
 #. EN: Convert to path
-#: laserpilot/ui/main.py:141
+#: laserpilot/ui/main.py:143
 msgid "Zamień na ścieżkę"
 msgstr ""
 
 #. EN: Convert to bitmap...
-#: laserpilot/ui/main.py:142
+#: laserpilot/ui/main.py:144
 msgid "Zamień na bitmapę..."
 msgstr ""
 
 #. EN: Break apart
-#: laserpilot/ui/main.py:143
+#: laserpilot/ui/main.py:145
 msgid "Rozdziel ścieżki"
 msgstr ""
 
 #. EN: Join touching ends
-#: laserpilot/ui/main.py:144
+#: laserpilot/ui/main.py:146
 msgid "Połącz stykające się końce"
 msgstr ""
 
 #. EN: Close paths...
-#: laserpilot/ui/main.py:145
+#: laserpilot/ui/main.py:147
 msgid "Domknij ścieżki..."
 msgstr ""
 
 #. EN: Delete duplicates
-#: laserpilot/ui/main.py:146
+#: laserpilot/ui/main.py:148
 msgid "Usuń duplikaty"
 msgstr ""
 
 #. EN: Program settings...
-#: laserpilot/ui/main.py:148
+#: laserpilot/ui/main.py:150
 msgid "Ustawienia programu..."
 msgstr ""
 
 #. EN: Select
-#: laserpilot/ui/main.py:153
+#: laserpilot/ui/main.py:155
 msgid "Zaznaczanie"
 msgstr ""
 
 #. EN: Edit nodes
-#: laserpilot/ui/main.py:153
+#: laserpilot/ui/main.py:155
 msgid "Edycja węzłów"
 msgstr ""
 
 #. EN: Lines
-#: laserpilot/ui/main.py:154
+#: laserpilot/ui/main.py:156
 msgid "Linie"
 msgstr ""
 
 #. EN: Rectangle
-#: laserpilot/ui/main.py:154 laserpilot/ui/props.py:90
+#: laserpilot/ui/main.py:156 laserpilot/ui/props.py:90
 msgid "Prostokąt"
 msgstr ""
 
 #. EN: Ellipse
-#: laserpilot/ui/main.py:155 laserpilot/ui/props.py:90
+#: laserpilot/ui/main.py:157 laserpilot/ui/props.py:90
 msgid "Elipsa"
 msgstr ""
 
 #. EN: Polygon / star
-#: laserpilot/ui/main.py:155 laserpilot/ui/props.py:90
+#: laserpilot/ui/main.py:157 laserpilot/ui/props.py:90
 msgid "Wielokąt / gwiazda"
 msgstr ""
 
 #. EN: Text
-#: laserpilot/ui/main.py:156 laserpilot/ui/props.py:17 laserpilot/ui/props.py:91
+#: laserpilot/ui/main.py:158 laserpilot/ui/props.py:17 laserpilot/ui/props.py:91
 msgid "Tekst"
 msgstr ""
 
 #. EN: Measure
-#: laserpilot/ui/main.py:156
+#: laserpilot/ui/main.py:158
 msgid "Miarka"
 msgstr ""
 
 #. EN: Move laser to a point
-#: laserpilot/ui/main.py:157
+#: laserpilot/ui/main.py:159
 msgid "Podjedź laserem do punktu"
 msgstr ""
 
 #. EN: Offset...
-#: laserpilot/ui/main.py:165
+#: laserpilot/ui/main.py:167
 msgid "Offset..."
 msgstr ""
 
 #. EN: Round corners...
-#: laserpilot/ui/main.py:166
+#: laserpilot/ui/main.py:168
 msgid "Zaokrąglij narożniki..."
 msgstr ""
 
 #. EN: Union
-#: laserpilot/ui/main.py:167
+#: laserpilot/ui/main.py:169
 msgid "Suma kształtów"
 msgstr ""
 
 #. EN: Subtract
-#: laserpilot/ui/main.py:167
+#: laserpilot/ui/main.py:169
 msgid "Różnica kształtów"
 msgstr ""
 
 #. EN: Intersection
-#: laserpilot/ui/main.py:168
+#: laserpilot/ui/main.py:170
 msgid "Część wspólna"
 msgstr ""
 
 #. EN: Exclusion
-#: laserpilot/ui/main.py:168
+#: laserpilot/ui/main.py:170
 msgid "Suma bez części wspólnej"
 msgstr ""
 
 #. EN: Weld all
-#: laserpilot/ui/main.py:170
+#: laserpilot/ui/main.py:172
 msgid "Zespawaj wszystko"
 msgstr ""
 
 #. EN: Adjust image...
-#: laserpilot/ui/main.py:172
+#: laserpilot/ui/main.py:174
 msgid "Dopasuj obraz..."
 msgstr ""
 
 #. EN: Trace image...
-#: laserpilot/ui/main.py:173 laserpilot/ui/props.py:117
+#: laserpilot/ui/main.py:175 laserpilot/ui/props.py:117
 msgid "Trasuj obraz..."
 msgstr ""
 
 #. EN: Crop image to shape
-#: laserpilot/ui/main.py:174
+#: laserpilot/ui/main.py:176
 msgid "Przytnij obraz kształtem"
 msgstr ""
 
 #. EN: QR code...
-#: laserpilot/ui/main.py:176
+#: laserpilot/ui/main.py:178
 msgid "Kod QR..."
 msgstr ""
 
 #. EN: Variable fields and numbering...
-#: laserpilot/ui/main.py:177
+#: laserpilot/ui/main.py:179
 msgid "Pola zmienne i numeracja..."
 msgstr ""
 
 #. EN: Material test...
-#: laserpilot/ui/main.py:178
+#: laserpilot/ui/main.py:180
 msgid "Test materiału..."
 msgstr ""
 
 #. EN: Interval test...
-#: laserpilot/ui/main.py:179
+#: laserpilot/ui/main.py:181
 msgid "Test odstępu linii..."
 msgstr ""
 
 #. EN: Group
-#: laserpilot/ui/main.py:182
+#: laserpilot/ui/main.py:184
 msgid "Grupuj"
 msgstr ""
 
 #. EN: Ungroup
-#: laserpilot/ui/main.py:183
+#: laserpilot/ui/main.py:185
 msgid "Rozgrupuj"
 msgstr ""
 
 #. EN: Lock / unlock
-#: laserpilot/ui/main.py:184
+#: laserpilot/ui/main.py:186
 msgid "Zablokuj / odblokuj"
 msgstr ""
 
 #. EN: Align left
-#: laserpilot/ui/main.py:186
+#: laserpilot/ui/main.py:188
 msgid "Wyrównaj do lewej"
 msgstr ""
 
 #. EN: Align right
-#: laserpilot/ui/main.py:186
+#: laserpilot/ui/main.py:188
 msgid "Wyrównaj do prawej"
 msgstr ""
 
 #. EN: Align top
-#: laserpilot/ui/main.py:187
+#: laserpilot/ui/main.py:189
 msgid "Wyrównaj do góry"
 msgstr ""
 
 #. EN: Align bottom
-#: laserpilot/ui/main.py:187
+#: laserpilot/ui/main.py:189
 msgid "Wyrównaj do dołu"
 msgstr ""
 
 #. EN: Align centres horizontally
-#: laserpilot/ui/main.py:188
+#: laserpilot/ui/main.py:190
 msgid "Wyrównaj środki w poziomie"
 msgstr ""
 
 #. EN: Align centres vertically
-#: laserpilot/ui/main.py:189
+#: laserpilot/ui/main.py:191
 msgid "Wyrównaj środki w pionie"
 msgstr ""
 
 #. EN: Distribute horizontally
-#: laserpilot/ui/main.py:191
+#: laserpilot/ui/main.py:193
 msgid "Rozłóż równo w poziomie"
 msgstr ""
 
 #. EN: Distribute vertically
-#: laserpilot/ui/main.py:192
+#: laserpilot/ui/main.py:194
 msgid "Rozłóż równo w pionie"
 msgstr ""
 
 #. EN: Flip horizontally
-#: laserpilot/ui/main.py:194
+#: laserpilot/ui/main.py:196
 msgid "Odbij w poziomie"
 msgstr ""
 
 #. EN: Flip vertically
-#: laserpilot/ui/main.py:195
+#: laserpilot/ui/main.py:197
 msgid "Odbij w pionie"
 msgstr ""
 
 #. EN: Rotate 90° left
-#: laserpilot/ui/main.py:196
+#: laserpilot/ui/main.py:198
 msgid "Obróć o 90° w lewo"
 msgstr ""
 
 #. EN: Rotate 90° right
-#: laserpilot/ui/main.py:197
+#: laserpilot/ui/main.py:199
 msgid "Obróć o 90° w prawo"
 msgstr ""
 
 #. EN: To table centre
-#: laserpilot/ui/main.py:199
+#: laserpilot/ui/main.py:201
 msgid "Na środek stołu"
 msgstr ""
 
 #. EN: Move to laser position
-#: laserpilot/ui/main.py:200
+#: laserpilot/ui/main.py:202
 msgid "Przesuń do pozycji lasera"
 msgstr ""
 
 #. EN: Pack tightly on the table...
-#: laserpilot/ui/main.py:201
+#: laserpilot/ui/main.py:203
 msgid "Ułóż ciasno na stole..."
 msgstr ""
 
 #. EN: Grid array...
-#: laserpilot/ui/main.py:203
+#: laserpilot/ui/main.py:205
 msgid "Szyk prostokątny..."
 msgstr ""
 
 #. EN: Circular array...
-#: laserpilot/ui/main.py:204
+#: laserpilot/ui/main.py:206
 msgid "Szyk kołowy..."
 msgstr ""
 
 #. EN: Copies along a path...
-#: laserpilot/ui/main.py:205
+#: laserpilot/ui/main.py:207
 msgid "Kopie wzdłuż ścieżki..."
 msgstr ""
 
 #. EN: Bring to front / cut last
-#: laserpilot/ui/main.py:207
+#: laserpilot/ui/main.py:209
 msgid "Na wierzch / wykonaj na końcu"
 msgstr ""
 
 #. EN: Send to back / cut first
-#: laserpilot/ui/main.py:208
+#: laserpilot/ui/main.py:210
 msgid "Na spód / wykonaj najpierw"
 msgstr ""
 
 #. EN: Connect / disconnect
-#: laserpilot/ui/main.py:211
+#: laserpilot/ui/main.py:213
 msgid "Połącz / rozłącz"
 msgstr ""
 
 #. EN: Preview...
-#: laserpilot/ui/main.py:212
+#: laserpilot/ui/main.py:214
 msgid "Podgląd..."
 msgstr ""
 
 #. EN: Pause / resume
-#: laserpilot/ui/main.py:214
+#: laserpilot/ui/main.py:216
 msgid "Pauza / wznów"
 msgstr ""
 
 #. EN: Send file to controller...
-#: laserpilot/ui/main.py:217
+#: laserpilot/ui/main.py:219
 msgid "Wyślij plik do sterownika..."
 msgstr ""
 
 #. EN: Save RD file...
-#: laserpilot/ui/main.py:218 laserpilot/ui/main.py:1471
+#: laserpilot/ui/main.py:220 laserpilot/ui/main.py:1495
 msgid "Zapisz plik RD..."
 msgstr ""
 
 #. EN: Print marks (camera on the head)...
-#: laserpilot/ui/main.py:220
+#: laserpilot/ui/main.py:222
 msgid "Znaczniki druku (kamera na głowicy)..."
 msgstr ""
 
 #. EN: Print and cut without a camera...
-#: laserpilot/ui/main.py:221
+#: laserpilot/ui/main.py:223
 msgid "Drukuj i tnij bez kamery..."
 msgstr ""
 
 #. EN: Camera above the table...
-#: laserpilot/ui/main.py:222
+#: laserpilot/ui/main.py:224
 msgid "Kamera nad stołem..."
 msgstr ""
 
 #. EN: Cut optimization...
-#: laserpilot/ui/main.py:223
+#: laserpilot/ui/main.py:225
 msgid "Optymalizacja cięcia..."
 msgstr ""
 
 #. EN: Files in the controller...
-#: laserpilot/ui/main.py:226
+#: laserpilot/ui/main.py:228
 msgid "Pliki w sterowniku..."
 msgstr ""
 
 #. EN: Controller parameters...
-#: laserpilot/ui/main.py:227
+#: laserpilot/ui/main.py:229
 msgid "Parametry sterownika..."
 msgstr ""
 
 #. EN: Show the whole table
-#: laserpilot/ui/main.py:230
+#: laserpilot/ui/main.py:232
 msgid "Pokaż cały stół"
 msgstr ""
 
 #. EN: Show selection
-#: laserpilot/ui/main.py:231
+#: laserpilot/ui/main.py:233
 msgid "Pokaż zaznaczenie"
 msgstr ""
 
 #. EN: Solid fills
-#: laserpilot/ui/main.py:232
+#: laserpilot/ui/main.py:234
 msgid "Pełne wypełnienia"
 msgstr ""
 
 #. EN: Snap to grid
-#: laserpilot/ui/main.py:233
+#: laserpilot/ui/main.py:235
 msgid "Przyciągaj do siatki"
 msgstr ""
 
 #. EN: Snap to objects
-#: laserpilot/ui/main.py:235
+#: laserpilot/ui/main.py:237
 msgid "Przyciągaj do obiektów"
 msgstr ""
 
 #. EN: Licence (freeware)...
-#: laserpilot/ui/main.py:242
+#: laserpilot/ui/main.py:244
 msgid "Licencja (freeware)..."
 msgstr ""
 
 #. EN: About...
-#: laserpilot/ui/main.py:243
+#: laserpilot/ui/main.py:245
 msgid "O programie..."
 msgstr ""
 
 #. EN: The project was loaded, but these LightBurn settings were not transferred:
 #. {a}
-#: laserpilot/ui/main.py:481
+#: laserpilot/ui/main.py:484
 #, python-brace-format
 msgid ""
 "Projekt wczytano, ale tych ustawień LightBurna program nie przeniósł:\n"
@@ -4214,170 +4717,177 @@ msgid ""
 msgstr ""
 
 #. EN: Open project
-#: laserpilot/ui/main.py:504
+#: laserpilot/ui/main.py:507
 msgid "Otwórz projekt"
 msgstr ""
 
 #. EN: Exported {fn}
-#: laserpilot/ui/main.py:637
+#: laserpilot/ui/main.py:640
 #, python-brace-format
 msgid "Wyeksportowano {fn}"
 msgstr ""
 
 #. EN: The offset gave no result - the shape is too small or open.
-#: laserpilot/ui/main.py:832
+#: laserpilot/ui/main.py:835
 msgid "Offset nie dał wyniku - kształt jest za mały albo otwarty."
 msgstr ""
 
 #. EN: The result is empty. The shapes must be closed and overlap each other.
-#: laserpilot/ui/main.py:847
+#: laserpilot/ui/main.py:850
 msgid "Wynik jest pusty. Kształty muszą być zamknięte i nachodzić na siebie."
 msgstr ""
 
 #. EN: Select one image and one closed shape.
-#: laserpilot/ui/main.py:875
+#: laserpilot/ui/main.py:878
 msgid "Zaznacz jeden obraz i jeden zamknięty kształt."
 msgstr ""
 
 #. EN: The selection contains locked shapes.
-#: laserpilot/ui/main.py:953
+#: laserpilot/ui/main.py:956
 msgid "Zaznaczenie zawiera zablokowane kształty."
 msgstr ""
 
 #. EN: Translation files...
-#: laserpilot/ui/main.py:1048
+#: laserpilot/ui/main.py:1051
 msgid "Pliki tłumaczeń..."
 msgstr ""
 
 #. EN: Translation file: {p}
-#: laserpilot/ui/main.py:1077
+#: laserpilot/ui/main.py:1080
 #, python-brace-format
 msgid "Plik tłumaczenia: {p}"
 msgstr ""
 
 #. EN: The marks do not match the project exactly (error {e:.2f} mm).
-#: laserpilot/ui/main.py:1142
+#: laserpilot/ui/main.py:1145
 #, python-brace-format
 msgid "Znaczniki nie pasują dokładnie do projektu (błąd {e:.2f} mm)."
 msgstr ""
 
 #. EN: The "Print and cut" fit is on.
-#: laserpilot/ui/main.py:1149
+#: laserpilot/ui/main.py:1152
 msgid "Włączone dopasowanie „Drukuj i tnij”."
 msgstr ""
 
 #. EN: "Cut selected only" is ticked, but nothing is selected.
-#: laserpilot/ui/main.py:1186
+#: laserpilot/ui/main.py:1193
 msgid "Zaznaczono „Wykonaj tylko zaznaczone”, ale nic nie jest zaznaczone."
 msgstr ""
 
 #. EN: Preparing the job...
-#: laserpilot/ui/main.py:1270
+#: laserpilot/ui/main.py:1291
 msgid "Przygotowuję zadanie..."
 msgstr ""
 
 #. EN: Connect to the controller first.
-#: laserpilot/ui/main.py:1277 laserpilot/ui/vision.py:721
+#: laserpilot/ui/main.py:1298 laserpilot/ui/vision.py:722
 msgid "Najpierw połącz się ze sterownikiem."
 msgstr ""
 
-#. EN: The controller is busy.
-#: laserpilot/ui/main.py:1280
-msgid "Sterownik jest zajęty."
-msgstr ""
-
 #. EN: There is nothing to frame.
-#: laserpilot/ui/main.py:1316
+#: laserpilot/ui/main.py:1337
 msgid "Nie ma czego obrysować."
 msgstr ""
 
-#. EN: Save GCC job file
-#: laserpilot/ui/main.py:1393
-msgid "Zapisz plik zadania GCC"
-msgstr ""
-
 #. EN: Save RD file
-#: laserpilot/ui/main.py:1393
+#: laserpilot/ui/main.py:1416
 msgid "Zapisz plik RD"
 msgstr ""
 
 #. EN: Disconnect to change the device settings.
-#: laserpilot/ui/main.py:1437
+#: laserpilot/ui/main.py:1460
 msgid "Rozłącz się, aby zmienić ustawienia urządzenia."
 msgstr ""
 
 #. EN: Save GCC job file (PRN)...
-#: laserpilot/ui/main.py:1470
+#: laserpilot/ui/main.py:1493
 msgid "Zapisz plik zadania GCC (PRN)..."
 msgstr ""
 
 #. EN: Send to machine
-#: laserpilot/ui/main.py:1472
+#: laserpilot/ui/main.py:1496
 msgid "Wyślij do maszyny"
 msgstr ""
 
 #. EN: Jobs will be sent to printer “{a}”. Are you sure it is the GCC laser and not an ordinary printer?
-#: laserpilot/ui/main.py:1481
+#: laserpilot/ui/main.py:1506
 #, python-brace-format
 msgid "Zadania będą wysyłane do drukarki „{a}”. Czy to na pewno laser GCC, a nie zwykła drukarka?"
 msgstr ""
 
 #. EN: Yes, it is the laser
-#: laserpilot/ui/main.py:1483
+#: laserpilot/ui/main.py:1508
 msgid "Tak, to laser"
 msgstr ""
 
 #. EN: Selected: {a}, {b}. The machine does not report its state.
-#: laserpilot/ui/main.py:1503
+#: laserpilot/ui/main.py:1528
 #, python-brace-format
 msgid "Wybrano: {a}, {b}. Maszyna nie odsyła swojego stanu."
 msgstr ""
 
 #. EN: Ready to send - {a}
-#: laserpilot/ui/main.py:1505
+#: laserpilot/ui/main.py:1530
 #, python-brace-format
 msgid "Gotowy do wysyłania - {a}"
 msgstr ""
 
 #. EN: Connected: {a}, {b}, variant 0x{c:02X}
-#: laserpilot/ui/main.py:1507
+#: laserpilot/ui/main.py:1535
 #, python-brace-format
 msgid "Połączono: {a}, {b}, wariant 0x{c:02X}"
 msgstr ""
 
+#. EN: Taken from the controller: {a}
+#: laserpilot/ui/main.py:1545
+#, python-brace-format
+msgid "Przejęto ze sterownika: {a}"
+msgstr ""
+
+#. EN: Laser mode
+#: laserpilot/ui/main.py:1554
+msgid "Tryb lasera"
+msgstr ""
+
+#. EN: Laser mode is turned off in the controller ($32=0). Without it the power does not follow the speed and corners get burnt. Turn it on? Only this one setting will be changed in the controller.
+#: laserpilot/ui/main.py:1554
+msgid "Sterownik ma wyłączony tryb lasera ($32=0). Bez niego moc nie dopasowuje się do prędkości, a narożniki się przypalają. Włączyć go? Zmienię w sterowniku tylko to jedno ustawienie."
+msgstr ""
+
 #. EN: Resume
-#: laserpilot/ui/main.py:1536
+#: laserpilot/ui/main.py:1593
 msgid "Wznów"
 msgstr ""
 
-#. EN: Paused
-#: laserpilot/ui/main.py:1538
-msgid "Wstrzymany"
+#. EN: Locked: {a}. Home it or unlock it in the Move panel.
+#: laserpilot/ui/main.py:1595
+#, python-brace-format
+msgid "Zablokowana: {a}. Zbazuj ją albo odblokuj w panelu Ruch."
 msgstr ""
 
 #. EN: ERROR: 
-#: laserpilot/ui/main.py:1549
+#: laserpilot/ui/main.py:1609
 msgid "BŁĄD: "
 msgstr ""
 
 #. EN: STOP (Ctrl+Pause)
-#: laserpilot/ui/main.py:215
+#: laserpilot/ui/main.py:217
 msgid "STOP (Ctrl+Pauza)"
 msgstr ""
 
 #. EN:  Corner radius 
-#: laserpilot/ui/main.py:398
+#: laserpilot/ui/main.py:401
 msgid " Promień narożników "
 msgstr ""
 
 #. EN: Projects (*.lpr *.lbrn *.lbrn2);;
-#: laserpilot/ui/main.py:505
+#: laserpilot/ui/main.py:508
 msgid "Projekty (*.lpr *.lbrn *.lbrn2);;"
 msgstr ""
 
 #. EN: Could not open the file:
 #. {e}
-#: laserpilot/ui/main.py:521
+#: laserpilot/ui/main.py:524
 #, python-brace-format
 msgid ""
 "Nie udało się otworzyć pliku:\n"
@@ -4385,200 +4895,230 @@ msgid ""
 msgstr ""
 
 #. EN: Could not save: {e}
-#: laserpilot/ui/main.py:552 laserpilot/ui/main.py:1405
+#: laserpilot/ui/main.py:555 laserpilot/ui/main.py:1428
 #, python-brace-format
 msgid "Nie udało się zapisać: {e}"
 msgstr ""
 
 #. EN: The file {a} contains no shapes.
-#: laserpilot/ui/main.py:583
+#: laserpilot/ui/main.py:586
 #, python-brace-format
 msgid "Plik {a} nie zawiera żadnych kształtów."
 msgstr ""
 
 #. EN: Export failed: {e}
-#: laserpilot/ui/main.py:639
+#: laserpilot/ui/main.py:642
 #, python-brace-format
 msgid "Eksport nie powiódł się: {e}"
 msgstr ""
 
 #. EN: Data is being sent to the controller. Interrupt it and close the program?
-#: laserpilot/ui/main.py:678
+#: laserpilot/ui/main.py:681
 msgid "Trwa wysyłanie do sterownika. Przerwać i zamknąć program?"
 msgstr ""
 
 #. EN: filled
-#: laserpilot/ui/main.py:805
+#: laserpilot/ui/main.py:808
 msgid "wypełnione"
 msgstr ""
 
 #. EN: outlines only
-#: laserpilot/ui/main.py:805
+#: laserpilot/ui/main.py:808
 msgid "same kontury"
 msgstr ""
 
 #. EN: delete
-#: laserpilot/ui/main.py:806
+#: laserpilot/ui/main.py:809
 msgid "usuń"
 msgstr ""
 
 #. EN: keep
-#: laserpilot/ui/main.py:806
+#: laserpilot/ui/main.py:809
 msgid "zachowaj"
 msgstr ""
 
 #. EN: The operation failed: {e}
-#: laserpilot/ui/main.py:822
+#: laserpilot/ui/main.py:825
 #, python-brace-format
 msgid "Operacja nie powiodła się: {e}"
 msgstr ""
 
 #. EN: The test does not fit on the table. Make the fields smaller or fewer.
-#: laserpilot/ui/main.py:917
+#: laserpilot/ui/main.py:920
 msgid "Test nie mieści się na stole. Zmniejsz pola albo ich liczbę."
 msgstr ""
 
 #. EN: Items that did not fit: {n}
-#: laserpilot/ui/main.py:999
+#: laserpilot/ui/main.py:1002
 #, python-brace-format
 msgid "Nie zmieściło się elementów: {n}"
 msgstr ""
 
 #. EN: Too many copies (at most 20,000).
-#: laserpilot/ui/main.py:1005
+#: laserpilot/ui/main.py:1008
 msgid "Za dużo kopii (najwyżej 20 000)."
 msgstr ""
 
 #. EN: same as system
-#: laserpilot/ui/main.py:1043 laserpilot/ui/main.py:1046
+#: laserpilot/ui/main.py:1046 laserpilot/ui/main.py:1049
 msgid "jak w systemie"
 msgstr ""
 
 #. EN: light
-#: laserpilot/ui/main.py:1043
+#: laserpilot/ui/main.py:1046
 msgid "jasny"
 msgstr ""
 
 #. EN: dark
-#: laserpilot/ui/main.py:1043
+#: laserpilot/ui/main.py:1046
 msgid "ciemny"
 msgstr ""
 
 #. EN: The language will change after you restart the program.
-#: laserpilot/ui/main.py:1051
+#: laserpilot/ui/main.py:1054
 msgid "Język zmieni się po ponownym uruchomieniu programu."
 msgstr ""
 
 #. EN: The icons will change colour after you restart the program.
-#: laserpilot/ui/main.py:1053
+#: laserpilot/ui/main.py:1056
 msgid "Ikony zmienią kolor po ponownym uruchomieniu programu."
 msgstr ""
 
 #. EN: This reading of the marks has already been used for one job. If there is a new sheet on the table, read the marks again.
-#: laserpilot/ui/main.py:1144
+#: laserpilot/ui/main.py:1147
 msgid "Ten odczyt znaczników posłużył już do jednego zadania. Jeśli leży nowy arkusz, odczytaj znaczniki ponownie."
 msgstr ""
 
 #. EN: Fitting to the print works only with "Absolute coordinates".
-#: laserpilot/ui/main.py:1193 laserpilot/ui/main.py:1326
+#: laserpilot/ui/main.py:1200 laserpilot/ui/main.py:1347
 msgid "Dopasowanie do wydruku działa tylko z „Współrzędne bezwzględne”."
 msgstr ""
 
 #. EN: There is nothing to cut. Check that Output is turned on for the layers.
-#: laserpilot/ui/main.py:1198
+#: laserpilot/ui/main.py:1205
 msgid "Brak elementów do wycięcia. Sprawdź, czy warstwy mają włączone Wyjście."
 msgstr ""
 
+#. EN: Set the user origin first: move the head there and press “Set origin”.
+#: laserpilot/ui/main.py:1221
+msgid "Najpierw ustaw punkt użytkownika: najedź głowicą i naciśnij „Ustaw Origin”."
+msgstr ""
+
 #. EN: Power {hot:g} % exceeds the {a:g} % limit set for this machine (running at full power shortens tube life).
-#: laserpilot/ui/main.py:1258
+#: laserpilot/ui/main.py:1275
 #, python-brace-format
 msgid "Moc {hot:g} % przekracza limit {a:g} % ustawiony dla tej maszyny (praca na pełnej mocy skraca życie rury)."
 msgstr ""
 
 #. EN: {a}: the engraving ends too close to the edge of the table and the head may run out of room to accelerate. Move the project or lower the speed.
-#: laserpilot/ui/main.py:1261
+#: laserpilot/ui/main.py:1278
 #, python-brace-format
 msgid "{a}: grawerowanie kończy się za blisko krawędzi stołu i głowicy może zabraknąć miejsca na rozpęd. Odsuń projekt albo zmniejsz prędkość."
 msgstr ""
 
+#. EN: Laser mode is turned off in the controller ($32=0): the power will not follow the speed and corners may get burnt.
+#: laserpilot/ui/main.py:1282
+msgid "Tryb lasera jest wyłączony w sterowniku ($32=0): moc nie dopasuje się do prędkości, a narożniki mogą się przypalać."
+msgstr ""
+
 #. EN: The rotary is on (axis {a}).
-#: laserpilot/ui/main.py:1265
+#: laserpilot/ui/main.py:1285
 #, python-brace-format
 msgid "Obrotnica jest włączona (oś {a})."
 msgstr ""
 
 #. EN: The frame extends beyond the machine's work area.
-#: laserpilot/ui/main.py:1339
+#: laserpilot/ui/main.py:1360
 msgid "Ramka wychodzi poza pole robocze maszyny."
 msgstr ""
 
-#. EN: Connecting...
+#. EN: Save G-code file...
 #: laserpilot/ui/main.py:1494
+msgid "Zapisz plik G-code..."
+msgstr ""
+
+#. EN: Connecting...
+#: laserpilot/ui/main.py:1519
 msgid "Łączę..."
 msgstr ""
 
 #. EN: , version {a}
-#: laserpilot/ui/main.py:1508
+#: laserpilot/ui/main.py:1536
 #, python-brace-format
 msgid ", wersja {a}"
 msgstr ""
 
-#. EN: Running - laser active
-#: laserpilot/ui/main.py:1540
-msgid "Pracuje - laser aktywny"
+#. EN: Paused
+#: laserpilot/ui/main.py:1598
+msgid "Wstrzymany"
 msgstr ""
 
 #. EN:  Sides 
-#: laserpilot/ui/main.py:404
+#: laserpilot/ui/main.py:407
 msgid " Boki "
 msgstr ""
 
 #. EN:  Star (0 = none) 
-#: laserpilot/ui/main.py:406
+#: laserpilot/ui/main.py:409
 msgid " Gwiazda (0 = brak) "
 msgstr ""
 
 #. EN: Autosave failed: {e}
-#: laserpilot/ui/main.py:659
+#: laserpilot/ui/main.py:662
 #, python-brace-format
 msgid "Autozapis nie powiódł się: {e}"
 msgstr ""
 
 #. EN: Could not recover the project: {e}
-#: laserpilot/ui/main.py:673
+#: laserpilot/ui/main.py:676
 #, python-brace-format
 msgid "Nie udało się odzyskać projektu: {e}"
 msgstr ""
 
 #. EN: The marks in the project have changed since they were read. Read them again.
-#: laserpilot/ui/main.py:1138
+#: laserpilot/ui/main.py:1141
 msgid "Znaczniki w projekcie zmieniły się od odczytu. Odczytaj je ponownie."
 msgstr ""
 
 #. EN: Check before starting
-#: laserpilot/ui/main.py:1266
+#: laserpilot/ui/main.py:1286
 msgid "Sprawdź przed startem"
 msgstr ""
 
 #. EN: Continue
-#: laserpilot/ui/main.py:1266
+#: laserpilot/ui/main.py:1286
 msgid "Kontynuuj"
 msgstr ""
 
+#. EN: Save GCC job file
+#: laserpilot/ui/main.py:1414
+msgid "Zapisz plik zadania GCC"
+msgstr ""
+
+#. EN: Save G-code file
+#: laserpilot/ui/main.py:1415
+msgid "Zapisz plik G-code"
+msgstr ""
+
+#. EN: Running - laser active
+#: laserpilot/ui/main.py:1600
+msgid "Pracuje - laser aktywny"
+msgstr ""
+
+#. EN:  Move the head or change the job origin.
+#: laserpilot/ui/main.py:1269
+msgid " Przesuń głowicę albo zmień punkt początku zadania."
+msgstr ""
+
 #. EN: Head movement
-#: laserpilot/ui/main.py:1542
+#: laserpilot/ui/main.py:1602
 msgid "Ruch głowicy"
 msgstr ""
 
 #. EN: Ready - {a}
-#: laserpilot/ui/main.py:1544
+#: laserpilot/ui/main.py:1604
 #, python-brace-format
 msgid "Gotowy - {a}"
-msgstr ""
-
-#. EN:  Move the head or change the job origin.
-#: laserpilot/ui/main.py:1252
-msgid " Przesuń głowicę albo zmień punkt początku zadania."
 msgstr ""
 
 #. EN: Play
@@ -4841,746 +5381,746 @@ msgid "Ścieżek: {a}, odcinków: {n}, otwartych: {op}"
 msgstr ""
 
 #. EN: Mount the camera on the head, lens facing down, and turn it on.
-#: laserpilot/ui/vision.py:114
+#: laserpilot/ui/vision.py:115
 msgid "Zamocuj kamerę na głowicy, obiektywem w dół, i ją włącz."
 msgstr ""
 
 #. EN: Print marks and head camera
-#: laserpilot/ui/vision.py:80
+#: laserpilot/ui/vision.py:81
 msgid "Znaczniki druku i kamera na głowicy"
 msgstr ""
 
 #. EN: Camera {n}
-#: laserpilot/ui/vision.py:97
+#: laserpilot/ui/vision.py:98
 #, python-brace-format
 msgid "Kamera {n}"
 msgstr ""
 
 #. EN: Simulated camera
-#: laserpilot/ui/vision.py:99
+#: laserpilot/ui/vision.py:100
 msgid "Kamera symulowana"
 msgstr ""
 
 #. EN: Turn camera on
-#: laserpilot/ui/vision.py:101 laserpilot/ui/vision.py:330 laserpilot/ui/vision.py:325
+#: laserpilot/ui/vision.py:102 laserpilot/ui/vision.py:331 laserpilot/ui/vision.py:326
 msgid "Włącz kamerę"
 msgstr ""
 
 #. EN: Focus and exposure...
-#: laserpilot/ui/vision.py:102
+#: laserpilot/ui/vision.py:103
 msgid "Ostrość i ekspozycja..."
 msgstr ""
 
 #. EN: Lay a virtual print
-#: laserpilot/ui/vision.py:104
+#: laserpilot/ui/vision.py:105
 msgid "Połóż wirtualny wydruk"
 msgstr ""
 
 #. EN: Abort
-#: laserpilot/ui/vision.py:129
+#: laserpilot/ui/vision.py:130
 msgid "Przerwij"
 msgstr ""
 
 #. EN: light on dark
-#: laserpilot/ui/vision.py:157
+#: laserpilot/ui/vision.py:158
 msgid "jasne na ciemnym"
 msgstr ""
 
 #. EN: Mark
-#: laserpilot/ui/vision.py:159
+#: laserpilot/ui/vision.py:160
 msgid "Znacznik"
 msgstr ""
 
 #. EN: Read marks
-#: laserpilot/ui/vision.py:182
+#: laserpilot/ui/vision.py:183
 msgid "Odczytaj znaczniki"
 msgstr ""
 
 #. EN: Next sheet
-#: laserpilot/ui/vision.py:184
+#: laserpilot/ui/vision.py:185
 msgid "Następny arkusz"
 msgstr ""
 
 #. EN: Pick the selected one manually
-#: laserpilot/ui/vision.py:187
+#: laserpilot/ui/vision.py:188
 msgid "Wskaż zaznaczony ręcznie"
 msgstr ""
 
 #. EN: start cutting right after reading
-#: laserpilot/ui/vision.py:190
+#: laserpilot/ui/vision.py:191
 msgid "po odczycie od razu uruchom cięcie"
 msgstr ""
 
 #. EN: Fit the cut to the print
-#: laserpilot/ui/vision.py:198
+#: laserpilot/ui/vision.py:199
 msgid "Dopasuj cięcie do wydruku"
 msgstr ""
 
 #. EN: Marks
-#: laserpilot/ui/vision.py:204
+#: laserpilot/ui/vision.py:205
 msgid "Znaczniki"
 msgstr ""
 
 #. EN: Lay down a printed mark, place the camera above it at working height and start the calibration. The head will make a few short moves with the laser off.
-#: laserpilot/ui/vision.py:216
+#: laserpilot/ui/vision.py:217
 msgid "Połóż wydrukowany znacznik, ustaw nad nim kamerę na wysokości roboczej i uruchom kalibrację. Głowica przejedzie kilka małych odcinków z wyłączonym laserem."
 msgstr ""
 
 #. EN: Calibrate camera
-#: laserpilot/ui/vision.py:218
+#: laserpilot/ui/vision.py:219
 msgid "Kalibruj kamerę"
 msgstr ""
 
 #. EN: Enter it if you know it, or measure it: burn a ring on a scrap of paper, move the camera over it and press "Measure offset".
-#: laserpilot/ui/vision.py:223
+#: laserpilot/ui/vision.py:224
 msgid "Wpisz go, jeśli go znasz, albo zmierz: wypal kółko na skrawku papieru, najedź na nie kamerą i naciśnij „Zmierz offset”."
 msgstr ""
 
 #. EN: positive: the camera is to the right of the spot
-#: laserpilot/ui/vision.py:225
+#: laserpilot/ui/vision.py:226
 msgid "dodatni: kamera jest na prawo od plamki"
 msgstr ""
 
 #. EN: positive: the camera is closer to the operator than the spot
-#: laserpilot/ui/vision.py:226
+#: laserpilot/ui/vision.py:227
 msgid "dodatni: kamera jest bliżej operatora niż plamka"
 msgstr ""
 
 #. EN: Burn a ring...
-#: laserpilot/ui/vision.py:229
+#: laserpilot/ui/vision.py:230
 msgid "Wypal kółko..."
 msgstr ""
 
 #. EN: Measure offset
-#: laserpilot/ui/vision.py:231
+#: laserpilot/ui/vision.py:232
 msgid "Zmierz offset"
 msgstr ""
 
 #. EN: Pick manually
-#: laserpilot/ui/vision.py:232
+#: laserpilot/ui/vision.py:233
 msgid "Wskaż ręcznie"
 msgstr ""
 
 #. EN: If the cut line misses the print after a trial, enter how far to move it.
-#: laserpilot/ui/vision.py:239
+#: laserpilot/ui/vision.py:240
 msgid "Jeśli po próbie linia cięcia omija druk, wpisz, o ile ją przesunąć."
 msgstr ""
 
 #. EN: positive moves the cut to the right
-#: laserpilot/ui/vision.py:240
+#: laserpilot/ui/vision.py:241
 msgid "dodatni przesuwa cięcie w prawo"
 msgstr ""
 
 #. EN: positive moves the cut towards the operator
-#: laserpilot/ui/vision.py:241
+#: laserpilot/ui/vision.py:242
 msgid "dodatni przesuwa cięcie w stronę operatora"
 msgstr ""
 
 #. EN: Waiting after a move until the head and the picture settle.
-#: laserpilot/ui/vision.py:244
+#: laserpilot/ui/vision.py:245
 msgid "Czekanie po ruchu, aż głowica i obraz się uspokoją."
 msgstr ""
 
 #. EN: How much the mark size may differ.
-#: laserpilot/ui/vision.py:246
+#: laserpilot/ui/vision.py:247
 msgid "O ile znacznik może się różnić wielkością."
 msgstr ""
 
 #. EN: How far from the expected place to search.
-#: laserpilot/ui/vision.py:247
+#: laserpilot/ui/vision.py:248
 msgid "Jak daleko od spodziewanego miejsca szukać."
 msgstr ""
 
 #. EN: Camera and offset
-#: laserpilot/ui/vision.py:255
+#: laserpilot/ui/vision.py:256
 msgid "Kamera i offset"
 msgstr ""
 
 #. EN: The camera travels over the area and joins the shots into one picture at table scale. It appears under the project, so you can place shapes on leftover material or outline a print without marks.
-#: laserpilot/ui/vision.py:260
+#: laserpilot/ui/vision.py:261
 msgid "Kamera objedzie obszar i złoży z ujęć jeden obraz w skali stołu. Pokaże się on pod projektem, więc można układać kształty na resztkach materiału albo obrysować wydruk bez znaczników."
 msgstr ""
 
 #. EN: Scan the project area
-#: laserpilot/ui/vision.py:266
+#: laserpilot/ui/vision.py:267
 msgid "Skanuj obszar projektu"
 msgstr ""
 
 #. EN: Insert scan as image
-#: laserpilot/ui/vision.py:269
+#: laserpilot/ui/vision.py:270
 msgid "Wstaw skan jako obraz"
 msgstr ""
 
 #. EN: Outline contours...
-#: laserpilot/ui/vision.py:270
+#: laserpilot/ui/vision.py:271
 msgid "Obrysuj kontury..."
 msgstr ""
 
 #. EN: Scan and contours
-#: laserpilot/ui/vision.py:274
+#: laserpilot/ui/vision.py:275
 msgid "Skan i kontury"
 msgstr ""
 
 #. EN: The offset has changed. Read the marks again.
-#: laserpilot/ui/vision.py:291
+#: laserpilot/ui/vision.py:292
 msgid "Offset się zmienił. Odczytaj znaczniki ponownie."
 msgstr ""
 
 #. EN: Marks found: {n}.
-#: laserpilot/ui/vision.py:457
+#: laserpilot/ui/vision.py:458
 #, python-brace-format
 msgid "Znalezione znaczniki: {n}."
 msgstr ""
 
 #. EN: Insert marks
-#: laserpilot/ui/vision.py:486
+#: laserpilot/ui/vision.py:487
 msgid "Wstaw znaczniki"
 msgstr ""
 
 #. EN: The marks are placed around the selection or the whole project. The fourth one is slightly displaced, to detect a sheet laid the wrong way round.
-#: laserpilot/ui/vision.py:486
+#: laserpilot/ui/vision.py:487
 msgid "Znaczniki staną wokół zaznaczenia albo całego projektu. Czwarty jest lekko przesunięty, żeby wykryć arkusz położony odwrotnie."
 msgstr ""
 
 #. EN: Number
-#: laserpilot/ui/vision.py:488
+#: laserpilot/ui/vision.py:489
 msgid "Liczba"
 msgstr ""
 
 #. EN: Distance from the project
-#: laserpilot/ui/vision.py:489
+#: laserpilot/ui/vision.py:490
 msgid "Odstęp od projektu"
 msgstr ""
 
 #. EN: PDF for printing
-#: laserpilot/ui/vision.py:505
+#: laserpilot/ui/vision.py:506
 msgid "PDF do druku"
 msgstr ""
 
 #. EN: Print at 100% scale, without fitting to the page.
-#: laserpilot/ui/vision.py:505
+#: laserpilot/ui/vision.py:506
 msgid "Drukuj w skali 100%, bez dopasowania do strony."
 msgstr ""
 
 #. EN: Page
-#: laserpilot/ui/vision.py:506
+#: laserpilot/ui/vision.py:507
 msgid "Strona"
 msgstr ""
 
 #. EN: Cut lines
-#: laserpilot/ui/vision.py:507
+#: laserpilot/ui/vision.py:508
 msgid "Linie cięcia"
 msgstr ""
 
 #. EN: Save PDF
-#: laserpilot/ui/vision.py:511
+#: laserpilot/ui/vision.py:512
 msgid "Zapisz PDF"
 msgstr ""
 
 #. EN: The print lies rotated by 1.6° and shifted by 13 mm. Read its marks.
-#: laserpilot/ui/vision.py:534
+#: laserpilot/ui/vision.py:535
 msgid "Wydruk leży obrócony o 1,6° i przesunięty o 13 mm. Odczytaj jego znaczniki."
 msgstr ""
 
 #. EN: Marks read. The cut will be fitted to the print.
-#: laserpilot/ui/vision.py:588
+#: laserpilot/ui/vision.py:589
 msgid "Znaczniki odczytane. Cięcie dopasuje się do wydruku."
 msgstr ""
 
 #. EN: The camera has been calibrated again. Read the marks once more.
-#: laserpilot/ui/vision.py:714
+#: laserpilot/ui/vision.py:715
 msgid "Kamera skalibrowana ponownie. Odczytaj znaczniki jeszcze raz."
 msgstr ""
 
 #. EN: Camera calibrated, error {e:.3f} mm.
-#: laserpilot/ui/vision.py:715
+#: laserpilot/ui/vision.py:716
 #, python-brace-format
 msgid "Kamera skalibrowana, błąd {e:.3f} mm."
 msgstr ""
 
 #. EN: Spot position stored. Move the camera over the burnt mark.
-#: laserpilot/ui/vision.py:724
+#: laserpilot/ui/vision.py:725
 msgid "Zapamiętano miejsce plamki. Najedź kamerą na wypalony znak."
 msgstr ""
 
 #. EN: After burning, move the camera over the ring and press "Measure offset".
-#: laserpilot/ui/vision.py:750
+#: laserpilot/ui/vision.py:751
 msgid "Po wypaleniu najedź kamerą na kółko i naciśnij „Zmierz offset”."
 msgstr ""
 
 #. EN: Offset measured: X {x:.2f}, Y {y:.2f} mm.
-#: laserpilot/ui/vision.py:775
+#: laserpilot/ui/vision.py:776
 #, python-brace-format
 msgid "Offset zmierzony: X {x:.2f}, Y {y:.2f} mm."
 msgstr ""
 
 #. EN: Scan ready. It is shown under the project.
-#: laserpilot/ui/vision.py:811
+#: laserpilot/ui/vision.py:812
 msgid "Skan gotowy. Widać go pod projektem."
 msgstr ""
 
 #. EN: Outline contours
-#: laserpilot/ui/vision.py:839
+#: laserpilot/ui/vision.py:840
 msgid "Obrysuj kontury"
 msgstr ""
 
 #. EN: Brightness threshold
-#: laserpilot/ui/vision.py:840
+#: laserpilot/ui/vision.py:841
 msgid "Próg jasności"
 msgstr ""
 
 #. EN: Outward offset
-#: laserpilot/ui/vision.py:841
+#: laserpilot/ui/vision.py:842
 msgid "Odsunięcie na zewnątrz"
 msgstr ""
 
 #. EN: Skip smaller than
-#: laserpilot/ui/vision.py:842
+#: laserpilot/ui/vision.py:843
 msgid "Pomijaj mniejsze niż"
 msgstr ""
 
 #. EN: Holes
-#: laserpilot/ui/vision.py:843
+#: laserpilot/ui/vision.py:844
 msgid "Otwory"
 msgstr ""
 
 #. EN: Contours added: {n}.
-#: laserpilot/ui/vision.py:864
+#: laserpilot/ui/vision.py:865
 #, python-brace-format
 msgid "Dodano kontury: {n}."
 msgstr ""
 
 #. EN: Opens the camera driver window. Turn autofocus off and focus on the material.
-#: laserpilot/ui/vision.py:103
+#: laserpilot/ui/vision.py:104
 msgid "Otwiera okno sterownika kamery. Wyłącz autofokus i ustaw ostrość na materiał."
 msgstr ""
 
 #. EN: Lays a crooked print of the current project on the simulator's table.
-#: laserpilot/ui/vision.py:105
+#: laserpilot/ui/vision.py:106
 msgid "Kładzie krzywo wydruk bieżącego projektu na stole symulatora."
 msgstr ""
 
 #. EN: Double-click the picture to move the camera there. The arrows are in the Move panel.
-#: laserpilot/ui/vision.py:118
+#: laserpilot/ui/vision.py:119
 msgid "Dwuklik w obraz: najedź kamerą w to miejsce. Strzałki są w panelu Ruch."
 msgstr ""
 
 #. EN: solid circle
-#: laserpilot/ui/vision.py:154
+#: laserpilot/ui/vision.py:155
 msgid "pełne koło"
 msgstr ""
 
 #. EN: ring
-#: laserpilot/ui/vision.py:154
+#: laserpilot/ui/vision.py:155
 msgid "pierścień"
 msgstr ""
 
 #. EN: cross
-#: laserpilot/ui/vision.py:154
+#: laserpilot/ui/vision.py:155
 msgid "krzyż"
 msgstr ""
 
 #. EN: square
-#: laserpilot/ui/vision.py:155
+#: laserpilot/ui/vision.py:156
 msgid "kwadrat"
 msgstr ""
 
 #. EN: No.
-#: laserpilot/ui/vision.py:171
+#: laserpilot/ui/vision.py:172
 msgid "Nr"
 msgstr ""
 
 #. EN: In project X / Y
-#: laserpilot/ui/vision.py:171
+#: laserpilot/ui/vision.py:172
 msgid "W projekcie X / Y"
 msgstr ""
 
 #. EN: On table X / Y
-#: laserpilot/ui/vision.py:171
+#: laserpilot/ui/vision.py:172
 msgid "Na stole X / Y"
 msgstr ""
 
 #. EN: Error
-#: laserpilot/ui/vision.py:171
+#: laserpilot/ui/vision.py:172
 msgid "Błąd"
 msgstr ""
 
 #. EN: First place the camera so that it sees the chosen mark.
-#: laserpilot/ui/vision.py:183
+#: laserpilot/ui/vision.py:184
 msgid "Najpierw ustaw kamerę tak, aby widziała wybrany znacznik."
 msgstr ""
 
 #. EN: Starts where the mark was last time.
-#: laserpilot/ui/vision.py:185
+#: laserpilot/ui/vision.py:186
 msgid "Zaczyna w miejscu, w którym znacznik leżał poprzednio."
 msgstr ""
 
 #. EN: If a mark is damaged: select it in the table, place the camera above it and click its centre in the picture.
-#: laserpilot/ui/vision.py:188
+#: laserpilot/ui/vision.py:189
 msgid "Gdy znacznik jest uszkodzony: wybierz go w tabeli, ustaw nad nim kamerę i kliknij jego środek na obrazie."
 msgstr ""
 
 #. EN: automatic
-#: laserpilot/ui/vision.py:193
+#: laserpilot/ui/vision.py:194
 msgid "automatyczne"
 msgstr ""
 
 #. EN: shift only
-#: laserpilot/ui/vision.py:193
+#: laserpilot/ui/vision.py:194
 msgid "tylko przesunięcie"
 msgstr ""
 
 #. EN: rotation
-#: laserpilot/ui/vision.py:194
+#: laserpilot/ui/vision.py:195
 msgid "obrót"
 msgstr ""
 
 #. EN: rotation and scale
-#: laserpilot/ui/vision.py:194
+#: laserpilot/ui/vision.py:195
 msgid "obrót i skala"
 msgstr ""
 
 #. EN: rotation, X and Y scale, skew (from 3)
-#: laserpilot/ui/vision.py:195
+#: laserpilot/ui/vision.py:196
 msgid "obrót, skala X i Y, skos (od 3)"
 msgstr ""
 
 #. EN: with perspective (from 4)
-#: laserpilot/ui/vision.py:196
+#: laserpilot/ui/vision.py:197
 msgid "z perspektywą (od 4)"
 msgstr ""
 
 #. EN: Click the centre of the burnt mark in the camera picture.
-#: laserpilot/ui/vision.py:233
+#: laserpilot/ui/vision.py:234
 msgid "Kliknij środek wypalonego znaku na obrazie z kamery."
 msgstr ""
 
 #. EN: A rectangle around the selection, or around the whole project if nothing is selected.
-#: laserpilot/ui/vision.py:267
+#: laserpilot/ui/vision.py:268
 msgid "Prostokąt wokół zaznaczenia, a bez zaznaczenia wokół całego projektu."
 msgstr ""
 
 #. EN: Turn camera off
-#: laserpilot/ui/vision.py:325
+#: laserpilot/ui/vision.py:326
 msgid "Wyłącz kamerę"
 msgstr ""
 
 #. EN: mark: {d:.2f} mm, from centre X {x:.2f}  Y {y:.2f} mm
-#: laserpilot/ui/vision.py:352
+#: laserpilot/ui/vision.py:353
 #, python-brace-format
 msgid "znacznik: {d:.2f} mm, od środka X {x:.2f}  Y {y:.2f} mm"
 msgstr ""
 
 #. EN: First calibrate the camera on the "Camera and offset" tab.
-#: laserpilot/ui/vision.py:372
+#: laserpilot/ui/vision.py:373
 msgid "Najpierw skalibruj kamerę w zakładce „Kamera i offset”."
 msgstr ""
 
 #. EN: Turn the rotary off: marks can be read on a flat table only.
-#: laserpilot/ui/vision.py:375
+#: laserpilot/ui/vision.py:376
 msgid "Wyłącz obrotnicę: odczyt znaczników działa na płaskim stole."
 msgstr ""
 
 #. EN: Select the shapes in the project that are marks.
-#: laserpilot/ui/vision.py:462
+#: laserpilot/ui/vision.py:463
 msgid "Zaznacz w projekcie kształty, które są znacznikami."
 msgstr ""
 
 #. EN: The marks were moved to tool layer T1, so they will not be cut.
-#: laserpilot/ui/vision.py:477
+#: laserpilot/ui/vision.py:478
 msgid "Znaczniki przeniesiono na warstwę pomocniczą T1, więc nie będą cięte."
 msgstr ""
 
 #. EN: First draw or load a project.
-#: laserpilot/ui/vision.py:484
+#: laserpilot/ui/vision.py:485
 msgid "Najpierw narysuj lub wczytaj projekt."
 msgstr ""
 
 #. EN: draw a thin line
-#: laserpilot/ui/vision.py:507
+#: laserpilot/ui/vision.py:508
 msgid "narysuj cienką linią"
 msgstr ""
 
 #. EN: First insert marks into the project.
-#: laserpilot/ui/vision.py:525
+#: laserpilot/ui/vision.py:526
 msgid "Najpierw wstaw znaczniki do projektu."
 msgstr ""
 
 #. EN: First measure or enter the camera offset on the "Camera and offset" tab.
-#: laserpilot/ui/vision.py:551
+#: laserpilot/ui/vision.py:552
 msgid "Najpierw zmierz albo wpisz offset kamery w zakładce „Kamera i offset”."
 msgstr ""
 
 #. EN: The marks do not match the project exactly: the largest error is {e:.2f} mm. Check that the sheet lies flat and was printed at 100% scale.
-#: laserpilot/ui/vision.py:585
+#: laserpilot/ui/vision.py:586
 #, python-brace-format
 msgid "Znaczniki nie pasują dokładnie do projektu: największy błąd to {e:.2f} mm. Sprawdź, czy arkusz leży płasko i czy wydruk ma skalę 100%."
 msgstr ""
 
 #. EN: First read all the marks.
-#: laserpilot/ui/vision.py:626
+#: laserpilot/ui/vision.py:627
 msgid "Najpierw odczytaj wszystkie znaczniki."
 msgstr ""
 
 #. EN: Rotation {a:.2f}°, scale X {x:.4f}, Y {y:.4f}, largest error {e:.2f} mm
-#: laserpilot/ui/vision.py:654
+#: laserpilot/ui/vision.py:655
 #, python-brace-format
 msgid "Obrót {a:.2f}°, skala X {x:.4f}, Y {y:.4f}, największy błąd {e:.2f} mm"
 msgstr ""
 
 #. EN: scale {s:.4f} mm/pixel, field of view {w:.0f} × {h:.0f} mm
-#: laserpilot/ui/vision.py:662
+#: laserpilot/ui/vision.py:663
 #, python-brace-format
 msgid "skala {s:.4f} mm/piksel, pole widzenia {w:.0f} × {h:.0f} mm"
 msgstr ""
 
 #. EN: not calibrated
-#: laserpilot/ui/vision.py:665
+#: laserpilot/ui/vision.py:666
 msgid "nieskalibrowana"
 msgstr ""
 
 #. EN: Click the centre of the mark in the camera picture.
-#: laserpilot/ui/vision.py:679
+#: laserpilot/ui/vision.py:680
 msgid "Kliknij środek znaku na obrazie z kamery."
 msgstr ""
 
 #. EN: A controller connection and a calibrated camera are needed.
-#: laserpilot/ui/vision.py:688
+#: laserpilot/ui/vision.py:689
 msgid "Potrzebne są połączenie ze sterownikiem i skalibrowana kamera."
 msgstr ""
 
 #. EN: Move the head away from the edge of the table.
-#: laserpilot/ui/vision.py:731
+#: laserpilot/ui/vision.py:732
 msgid "Odsuń głowicę od krawędzi stołu."
 msgstr ""
 
 #. EN: Burn a ring?
-#: laserpilot/ui/vision.py:733
+#: laserpilot/ui/vision.py:734
 msgid "Wypalić kółko?"
 msgstr ""
 
 #. EN: The laser will burn a ring {s:g} mm in diameter at the head position, at {m:g} % power and {v:g} mm/s. Put a scrap of paper or plywood there, close the lid and turn the extractor on.
-#: laserpilot/ui/vision.py:734
+#: laserpilot/ui/vision.py:735
 #, python-brace-format
 msgid "Laser wypali kółko o średnicy {s:g} mm w miejscu głowicy, z mocą {m:g} % i prędkością {v:g} mm/s. Połóż tam skrawek papieru lub sklejki, zamknij pokrywę i włącz wyciąg."
 msgstr ""
 
 #. EN: Burn
-#: laserpilot/ui/vision.py:736
+#: laserpilot/ui/vision.py:737
 msgid "Wypal"
 msgstr ""
 
 #. EN: First burn a ring or press "The spot is here".
-#: laserpilot/ui/vision.py:754 laserpilot/ui/vision.py:699
+#: laserpilot/ui/vision.py:755 laserpilot/ui/vision.py:700
 msgid "Najpierw wypal kółko albo naciśnij „Plamka jest tutaj”."
 msgstr ""
 
 #. EN: Draw or select the rectangle to be scanned.
-#: laserpilot/ui/vision.py:783
+#: laserpilot/ui/vision.py:784
 msgid "Narysuj lub zaznacz prostokąt, który ma być zeskanowany."
 msgstr ""
 
 #. EN: The area is too small or lies outside the table.
-#: laserpilot/ui/vision.py:790
+#: laserpilot/ui/vision.py:791
 msgid "Obszar jest za mały albo leży poza stołem."
 msgstr ""
 
 #. EN: The fit to the marks was turned off: contours from the scan are already in the right place.
-#: laserpilot/ui/vision.py:825
+#: laserpilot/ui/vision.py:826
 msgid "Wyłączono dopasowanie do znaczników: kontury ze skanu leżą już na właściwym miejscu."
 msgstr ""
 
 #. EN: outline inner ones too
-#: laserpilot/ui/vision.py:843
+#: laserpilot/ui/vision.py:844
 msgid "obrysuj też wewnętrzne"
 msgstr ""
 
 #. EN: No contours found. Change the brightness threshold.
-#: laserpilot/ui/vision.py:861
+#: laserpilot/ui/vision.py:862
 msgid "Nie znaleziono konturów. Zmień próg jasności."
 msgstr ""
 
 #. EN: Find
-#: laserpilot/ui/vision.py:163
+#: laserpilot/ui/vision.py:164
 msgid "Znajdź"
 msgstr ""
 
 #. EN: From selection
-#: laserpilot/ui/vision.py:165
+#: laserpilot/ui/vision.py:166
 msgid "Z zaznaczenia"
 msgstr ""
 
 #. EN: Insert new...
-#: laserpilot/ui/vision.py:167
+#: laserpilot/ui/vision.py:168
 msgid "Wstaw nowe..."
 msgstr ""
 
 #. EN: PDF for printing...
-#: laserpilot/ui/vision.py:168
+#: laserpilot/ui/vision.py:169
 msgid "PDF do druku..."
 msgstr ""
 
 #. EN: The camera sees mark no.
-#: laserpilot/ui/vision.py:186
+#: laserpilot/ui/vision.py:187
 msgid "Kamera widzi znacznik nr"
 msgstr ""
 
 #. EN: Camera scale
-#: laserpilot/ui/vision.py:215
+#: laserpilot/ui/vision.py:216
 msgid "Skala kamery"
 msgstr ""
 
 #. EN: Camera offset from the laser spot
-#: laserpilot/ui/vision.py:222
+#: laserpilot/ui/vision.py:223
 msgid "Offset kamery względem plamki lasera"
 msgstr ""
 
 #. EN: X (right +)
-#: laserpilot/ui/vision.py:227 laserpilot/ui/vision.py:242
+#: laserpilot/ui/vision.py:228 laserpilot/ui/vision.py:243
 msgid "X (w prawo +)"
 msgstr ""
 
 #. EN:   Y (towards you +)
-#: laserpilot/ui/vision.py:227 laserpilot/ui/vision.py:242
+#: laserpilot/ui/vision.py:228 laserpilot/ui/vision.py:243
 msgid "  Y (do siebie +)"
 msgstr ""
 
 #. EN: The spot is here
-#: laserpilot/ui/vision.py:235
+#: laserpilot/ui/vision.py:236
 msgid "Plamka jest tutaj"
 msgstr ""
 
 #. EN: Cut line correction
-#: laserpilot/ui/vision.py:238
+#: laserpilot/ui/vision.py:239
 msgid "Korekta linii cięcia"
 msgstr ""
 
 #. EN: Search
-#: laserpilot/ui/vision.py:243
+#: laserpilot/ui/vision.py:244
 msgid "Szukanie"
 msgstr ""
 
 #. EN: Settling
-#: laserpilot/ui/vision.py:248
+#: laserpilot/ui/vision.py:249
 msgid "Uspokojenie"
 msgstr ""
 
 #. EN: Tolerance
-#: laserpilot/ui/vision.py:249
+#: laserpilot/ui/vision.py:250
 msgid "Tolerancja"
 msgstr ""
 
 #. EN: Range
-#: laserpilot/ui/vision.py:249
+#: laserpilot/ui/vision.py:250
 msgid "Zasięg"
 msgstr ""
 
 #. EN: Margin
-#: laserpilot/ui/vision.py:268
+#: laserpilot/ui/vision.py:269
 msgid "Margines"
 msgstr ""
 
 #. EN: I see a mark
-#: laserpilot/ui/vision.py:355
+#: laserpilot/ui/vision.py:356
 msgid "widzę znacznik"
 msgstr ""
 
 #. EN: no mark in the picture
-#: laserpilot/ui/vision.py:355
+#: laserpilot/ui/vision.py:356
 msgid "brak znacznika w kadrze"
 msgstr ""
 
 #. EN: Aborted.
-#: laserpilot/ui/vision.py:394
+#: laserpilot/ui/vision.py:395
 msgid "Przerwano."
 msgstr ""
 
 #. EN: Internal error ({k}): {e}
-#: laserpilot/ui/vision.py:396
+#: laserpilot/ui/vision.py:397
 #, python-brace-format
 msgid "Błąd wewnętrzny ({k}): {e}"
 msgstr ""
 
 #. EN: There are no such marks in the project. Check the type and size or insert new ones.
-#: laserpilot/ui/vision.py:448
+#: laserpilot/ui/vision.py:449
 msgid "W projekcie nie ma takich znaczników. Sprawdź rodzaj i wielkość albo wstaw nowe."
 msgstr ""
 
 #. EN: as in the project
-#: laserpilot/ui/vision.py:506
+#: laserpilot/ui/vision.py:507
 msgid "według projektu"
 msgstr ""
 
 #. EN: Saved {f}
-#: laserpilot/ui/vision.py:516
+#: laserpilot/ui/vision.py:517
 #, python-brace-format
 msgid "Zapisano {f}"
 msgstr ""
 
 #. EN: No marks have been read.
-#: laserpilot/ui/vision.py:657
+#: laserpilot/ui/vision.py:658
 msgid "Brak odczytanych znaczników."
 msgstr ""
 
 #. EN: Choose a mark in the table.
-#: laserpilot/ui/vision.py:693
+#: laserpilot/ui/vision.py:694
 msgid "Wybierz znacznik w tabeli."
 msgstr ""
 
 #. EN: Scan
-#: laserpilot/ui/vision.py:794
+#: laserpilot/ui/vision.py:795
 msgid "Skan"
 msgstr ""
 
 #. EN: The scan needs {n} shots. Continue?
-#: laserpilot/ui/vision.py:794
+#: laserpilot/ui/vision.py:795
 #, python-brace-format
 msgid "Skan wymaga {n} ujęć. Kontynuować?"
 msgstr ""
 
 #. EN: Scanning: shot {i} of {n}
-#: laserpilot/ui/vision.py:800
+#: laserpilot/ui/vision.py:801
 #, python-brace-format
 msgid "Skanuję: ujęcie {i} z {n}"
 msgstr ""
 
 #. EN: Marks in the project
-#: laserpilot/ui/vision.py:162
+#: laserpilot/ui/vision.py:163
 msgid "Znaczniki w projekcie"
 msgstr ""
 
 #. EN: Looks in the project for shapes of the given type and size.
-#: laserpilot/ui/vision.py:164
+#: laserpilot/ui/vision.py:165
 msgid "Szuka w projekcie kształtów o podanym rodzaju i wielkości."
 msgstr ""
 
 #. EN: The centres of the selected shapes become marks.
-#: laserpilot/ui/vision.py:166
+#: laserpilot/ui/vision.py:167
 msgid "Środki zaznaczonych kształtów staną się znacznikami."
 msgstr ""
 
 #. EN: Saves the project together with the marks at 1:1 scale.
-#: laserpilot/ui/vision.py:169
+#: laserpilot/ui/vision.py:170
 msgid "Zapisuje projekt razem ze znacznikami w skali 1:1."
 msgstr ""
 
 #. EN: Reading from the print (laser off)
-#: laserpilot/ui/vision.py:180
+#: laserpilot/ui/vision.py:181
 msgid "Odczyt z wydruku (laser wyłączony)"
 msgstr ""
 
 #. EN: Fit
-#: laserpilot/ui/vision.py:192
+#: laserpilot/ui/vision.py:193
 msgid "Dopasowanie"
 msgstr ""
 
 #. EN: Stores the head position if the mark was burnt with a pulse from the machine's panel.
-#: laserpilot/ui/vision.py:236
+#: laserpilot/ui/vision.py:237
 msgid "Zapamiętuje pozycję głowicy, jeśli znak wypalono impulsem z panelu maszyny."
 msgstr ""
 
 #. EN: The camera does not see mark no. {n}. Move it above the mark and try again.
-#: laserpilot/ui/vision.py:567
+#: laserpilot/ui/vision.py:568
 #, python-brace-format
 msgid "Kamera nie widzi znacznika nr {n}. Najedź nad niego i spróbuj ponownie."
 msgstr ""

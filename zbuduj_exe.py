@@ -1,6 +1,7 @@
 """Buduje LaserPilot.exe dla Windows: .venv\\Scripts\\python zbuduj_exe.py
 
 Wynik: dist\\LaserPilot\\LaserPilot.exe oraz dist\\LaserPilot-<wersja>-windows.zip.
+Jeśli LaserPilot z tego folderu jest właśnie uruchomiony, wynik trafia do dist\\LaserPilot-<wersja>\\LaserPilot.
 Zapisuje tylko w folderze dist. Pliki robocze powstają w folderze tymczasowym i są kasowane, bo leży wśród nich
 drugi, niedziałający LaserPilot.exe. Wymaga: pip install -r requirements-dev.txt
 
@@ -87,17 +88,30 @@ def licences(to: Path) -> None:
         raise SystemExit(f"Brak tekstów licencji: {missing}")
 
 
+def target() -> Path:
+    """Otwartego programu nie da się podmienić, więc nowa wersja ląduje wtedy obok niego."""
+    exe = DIST / "LaserPilot" / "LaserPilot.exe"
+    try:
+        if exe.exists():
+            exe.open("r+b").close()
+        return DIST
+    except PermissionError:
+        print("LaserPilot jest uruchomiony, więc zostawiam go i buduję obok.")
+        return DIST / f"LaserPilot-{__version__}"
+
+
 def main() -> int:
+    out = target()
     data = [("jezyki", "jezyki"), ("laserpilot/zasoby", "laserpilot/zasoby"), *((d, ".") for d in DOCS)]
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--name", "LaserPilot",
-           "--icon", str(make_icon()), "--version-file", str(version_file()), "--distpath", str(DIST),
+           "--icon", str(make_icon()), "--version-file", str(version_file()), "--distpath", str(out),
            "--workpath", str(BUILD / "praca"), "--specpath", str(BUILD), "--log-level", "WARN"]
     for a, b in data:
         cmd += ["--add-data", f"{ROOT / a}{os.pathsep}{b}"]
     for m in SKIP:
         cmd += ["--exclude-module", m]
     subprocess.run([*cmd, str(ROOT / "start_exe.py")], check=True, cwd=ROOT)
-    new = DIST / "LaserPilot"
+    new = out / "LaserPilot"
     licences(new / "licencje")
     for d in DOCS:
         shutil.copyfile(ROOT / d, new / d)

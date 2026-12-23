@@ -1,13 +1,13 @@
 <p align="center"><img src="laserpilot/zasoby/ikona.svg" width="128" alt="Ikona LaserPilot"></p>
 <h1 align="center">LaserPilot</h1>
 
-Bezpłatny program dla Windows do projektowania, cięcia i grawerowania na laserach CO2 ze sterownikami **Ruida** i **GCC LaserPro Spirit**. Czyta znaczniki druku zwykłą kamerą i przejmuje ustawienia z LightBurna. Po polsku i angielsku.
+Bezpłatny program dla Windows do projektowania, cięcia i grawerowania na laserach ze sterownikami **Ruida**, **GRBL** i **GCC LaserPro Spirit**. Powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest przyjazna w obsłudze i mówi po polsku. Czyta znaczniki druku zwykłą kamerą i przejmuje ustawienia z LightBurna. Po polsku i angielsku.
 
-Wersja 0.4.2, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
+Wersja 0.5.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
 
-> **Program został stworzony przy użyciu sztucznej inteligencji (AI).** Sprawdzono go na symulatorach sterowników, ale jeszcze nie na prawdziwej maszynie. Zacznij od [pierwszego połączenia](#pierwsze-połączenie-z-maszyną-na-sterowniku-ruida) i próby na odpadzie.
+> **Program został stworzony przy użyciu sztucznej inteligencji (AI).** Sprawdzono go na symulatorach sterowników, ale jeszcze nie na prawdziwej maszynie. Zacznij od pierwszego połączenia ([Ruida](#pierwsze-połączenie-z-maszyną-na-sterowniku-ruida), [GRBL](#obsługa-laserów-na-grbl), [GCC](#obsługa-lasera-gcc-laserpro-spirit)) i próby na odpadzie.
 
-**In English:** LaserPilot is a free Windows program for CO2 lasers with Ruida and GCC LaserPro Spirit controllers: design tools, cutting and engraving, camera registration marks and LightBurn settings import. The interface is available in English (*Edycja → Ustawienia programu*). It was created with the help of AI and has been tested on controller simulators only, so start with scrap material and low power.
+**In English:** LaserPilot is a free Windows program for lasers with Ruida, GRBL and GCC LaserPro Spirit controllers: design tools, cutting and engraving, camera registration marks and LightBurn settings import. The interface is available in English (*Edycja → Ustawienia programu*). It was created with the help of AI and has been tested on controller simulators only, so start with scrap material and low power.
 
 ![Okno programu](zrzuty/okno.png)
 
@@ -15,7 +15,7 @@ Wersja 0.4.2, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [f
 
 ## Uruchomienie
 
-1. Pobierz `LaserPilot-0.4.2-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
+1. Pobierz `LaserPilot-0.5.0-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
 2. Uruchom `LaserPilot.exe`. Niczego nie trzeba instalować. Plik exe musi zostać w swoim folderze, a na pulpicie umieść skrót do niego.
 
 Plik nie ma podpisu cyfrowego, więc Windows może przy pierwszym uruchomieniu pokazać ostrzeżenie SmartScreen.
@@ -36,7 +36,7 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 
 ### Pliki
 - **Import:** SVG, DXF, PDF, AI, projekty LightBurna (`.lbrn`, `.lbrn2`), pliki Ruidy (`.rd`) oraz obrazy PNG, JPG, BMP, GIF, TIFF i WebP.
-- **Eksport:** SVG, DXF, plik `.rd` na pendrive, plik `.prn` dla GCC.
+- **Eksport:** SVG, DXF, plik `.rd` na pendrive, G-code dla GRBL, plik `.prn` dla GCC.
 - **Ustawienia z LightBurna:** materiały, warstwy, maszyny, parametry sterownika ([opis](#przeniesienie-ustawień-z-lightburna)).
 
 ### Cięcie i grawerowanie
@@ -57,6 +57,13 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 - Start od współrzędnych bezwzględnych, bieżącej pozycji albo początku użytkownika.
 - Pliki w pamięci sterownika, odczyt i zapis parametrów z kopią zapasową, obrotnica (uchwyt i rolki).
 
+### Lasery na sterownikach GRBL
+- GRBL 1.1 i zgodne (grblHAL, FluidNC), przez USB albo sieć Wi-Fi.
+- Start, pauza, STOP, postęp i pozycja głowicy, ramka, ruch ręczny, bazowanie i odblokowanie po alarmie.
+- Moc dopasowana do prędkości (M4) albo stała (M3), osobno dla każdej warstwy. Skala szarości ze zmienną mocą.
+- Odczyt i zapis ustawień sterownika (`$$`) z kopią zapasową, polecenia tekstowe w konsoli, zapis pliku G-code.
+- Kamera na głowicy, znaczniki druku, obrotnica i „Drukuj i tnij” działają tak samo jak przy Ruidzie.
+
 ### Kamera
 - Odczyt wydrukowanych kół, pierścieni, krzyży i kwadratów kamerą USB na głowicy i dopasowanie do nich linii cięcia, także gdy arkusz leży krzywo albo wydruk jest zniekształcony.
 - Automatyczna kalibracja, pomiar lub ręczne wpisanie offsetu plamki, ręczna korekta linii cięcia.
@@ -71,7 +78,7 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 - Moc, prędkość w procentach, PPI i nadmuch osobno dla każdej warstwy.
 
 ### Wygoda
-- Jasny i ciemny motyw, skróty klawiszowe (`F1`), symulatory obu sterowników.
+- Jasny i ciemny motyw, skróty klawiszowe (`F1`), symulatory wszystkich trzech sterowników.
 - Interfejs po polsku i angielsku. Każdy może dodać swój język bez programowania.
 
 ## Przeniesienie ustawień z LightBurna
@@ -89,7 +96,7 @@ Z innego komputera przenieś plik i kliknij **Dodaj pliki** (albo przeciągnij g
 | `.lbset` | parametry sterownika Ruida; wczytasz je w **Laser → Parametry sterownika → Wczytaj kopię** |
 
 - Pozycja z uwagą „zastąpi Twoje ustawienie” ma w bibliotece tę samą nazwę, ale inne wartości. Poprzednia biblioteka zostaje w pliku `materialy-przed-importem.json`.
-- Biblioteka jest wspólna dla wszystkich maszyn, a ustawienia z Ruidy nie pasują do GCC. Wpisz dopisek, np. „Ruida”, i trafi on do nazw materiałów.
+- Biblioteka jest wspólna dla wszystkich maszyn, a ustawienia z Ruidy nie pasują do GCC ani do lasera diodowego. Wpisz dopisek, np. „Ruida”, i trafi on do nazw materiałów.
 - Kolumna **Uwagi** mówi, czego nie da się przenieść, np. osi Z, trybu punktowego albo ręcznie ustawionych mostków.
 - Nie są przenoszone: kalibracja kamery, makra, skróty klawiszowe i biblioteki grafik.
 - Po imporcie zrób próbę na odpadzie. Odczytu pakietów `.lbzip`, plików `.lbdev` i tabeli korekty skanu nie sprawdzono na prawdziwych plikach, bo ich format nie jest opisany.
@@ -109,6 +116,30 @@ Program sprawdzono tylko z symulatorem sterownika. Zanim wytniesz cokolwiek:
 Przed zmianą parametrów sterownika zrób ich kopię: **Laser → Parametry sterownika → Zapisz kopię**.
 
 **STOP**: czerwony przycisk albo `Ctrl+Pauza` w dowolnym oknie programu. Nie zastępuje wyłącznika awaryjnego na maszynie.
+
+## Obsługa laserów na GRBL
+
+Obsługę GRBL sprawdzono tylko z symulatorem, który powstał razem z programem na podstawie oficjalnego opisu GRBL 1.1. Zadanie płynie z komputera przez cały czas pracy, więc nie zamykaj programu, nie odłączaj kabla i nie usypiaj komputera.
+
+**Podłączenie:**
+
+1. Zamknij inne programy, które używają lasera (LightBurn, LaserGRBL).
+2. **Laser → Urządzenia → Dodaj → GRBL**. Wybierz port COM albo adres IP płytki. Prędkość łącza to zwykle 115200, a port sieciowy 23.
+3. Wpisz rozmiar pola i sprawdź położenie zera. W większości laserów GRBL jest ono z przodu po lewej.
+4. Kliknij **Połącz**. Głowica się nie ruszy. Program odczyta zakres mocy (`$30`), prędkości i przyspieszenia, a gdy tryb lasera (`$32`) jest wyłączony, zapyta, czy go włączyć.
+
+**Pierwsza próba:**
+
+1. Załóż okulary dobrane do lasera i połóż odpad. Trzymaj rękę przy wyłączniku zasilania.
+2. Maszyna z krańcówkami: panel **Ruch**, przycisk bazowania. Jeśli program zapyta o współrzędne maszyny, przyjmij je. Maszyna bez krańcówek: przed włączeniem ustaw głowicę ręką w przednim lewym rogu (połączenie z programem też zeruje pozycję) albo pracuj z **Zacznij od: Bieżąca pozycja**.
+3. Sprawdź strzałkami kierunki ruchu.
+4. Narysuj mały prostokąt, kliknij **Ramka**, a potem **Start** z małą mocą.
+
+**Gdy coś się zatrzyma:** po alarmie maszyna jest zablokowana. Zbazuj ją ponownie albo, jeśli nie ma krańcówek, kliknij **Odblokuj** w panelu Ruch. Po STOP pozycja zostaje zachowana.
+
+**Grawerowanie zdjęć:** szybkie obrazy mogą wymagać więcej danych, niż przeniesie kabel. Program ostrzega o tym przed startem. Pomaga mniejsza prędkość albo większy odstęp linii.
+
+**Czego nie ma dla GRBL:** plików w pamięci sterownika i kart SD, drugiego lasera, autofokusu oraz sterowników starszych niż GRBL 1.1.
 
 ## Obsługa lasera GCC LaserPro Spirit
 
@@ -138,7 +169,7 @@ Dla Windows laser GCC jest drukarką. Program wysyła zadanie do pamięci maszyn
 
 ## Cięcie wydruków ze znacznikami
 
-Kamera na głowicy odczytuje wydrukowane znaczniki, np. czarne koła 6 mm, a program dopasowuje do nich linię cięcia. Wystarczy zwykła kamera USB i dowolny obsługiwany sterownik Ruida.
+Kamera na głowicy odczytuje wydrukowane znaczniki, np. czarne koła 6 mm, a program dopasowuje do nich linię cięcia. Wystarczy zwykła kamera USB i sterownik Ruida albo GRBL. Maszyny GRBL bez bazowania nie wyłączaj ani nie rozłączaj między odczytem znaczników a cięciem.
 
 **Raz, po zamocowaniu kamery** (uchwyt do druku 3D: [uchwyt-kamery](uchwyt-kamery/README.md)):
 
@@ -165,14 +196,18 @@ Szablon to [jezyki/laserpilot.pot](jezyki/laserpilot.pot), a kompletny przykład
 
 ## Sterowniki i połączenia
 
-| Połączenie | Uwagi |
-|---|---|
-| USB | układ FTDI widoczny jako port COM |
-| Ethernet (UDP) | wszystkie modele z gniazdem sieciowym; komputer i sterownik w tej samej sieci |
-| TCP | RDC8445S i moduły Wi-Fi |
-| Plik `.rd` | zapis na pendrive |
+| Sterownik | Połączenie | Uwagi |
+|---|---|---|
+| Ruida | USB | układ FTDI widoczny jako port COM |
+| Ruida | Ethernet (UDP) | wszystkie modele z gniazdem sieciowym; komputer i sterownik w tej samej sieci |
+| Ruida | TCP | RDC8445S i moduły Wi-Fi |
+| Ruida | plik `.rd` | zapis na pendrive |
+| GRBL 1.1 i zgodne | USB | port COM płytki, zwykle 115200 b/s |
+| GRBL 1.1 i zgodne | TCP | płytki z Wi-Fi, zwykle port 23 |
+| GRBL 1.1 i zgodne | plik `.gcode` | do uruchomienia z karty albo innego programu |
+| GCC LaserPro Spirit | drukarka Windows, LPT, plik `.prn` | pracę uruchamia się na panelu maszyny |
 
-Obsługiwane są trzy znane warianty kodowania (644x / 844x / 6332, 634XG i 0x38). Po sieci wariant wykrywa się sam, przy USB decyduje wybrany model.
+Dla Ruidy obsługiwane są trzy znane warianty kodowania (644x / 844x / 6332, 634XG i 0x38). Po sieci wariant wykrywa się sam, przy USB decyduje wybrany model.
 
 ## Czego brakuje względem LightBurna
 
@@ -181,13 +216,13 @@ Obsługiwane są trzy znane warianty kodowania (644x / 844x / 6332, 634XG i 0x38
 - automatycznego upakowania kształtów o dowolnym obrysie (jest układanie prostokątami),
 - soczewki szerokokątnej w kalibracji kamery nad stołem (jest korekcja perspektywy z 4 punktów),
 - przeciągania punktu startu na konturze i ręcznego rozmieszczania mostków,
-- sterowników innych niż Ruida i GCC LaserPro Spirit.
+- sterowników innych niż Ruida, GRBL i GCC LaserPro Spirit.
 
 Względem sterownika wizyjnego RDV6445G brakuje rozpoznawania dowolnego wzoru zamiast znacznika oraz arkuszy, na których każdy element ma własne znaczniki.
 
 ## Kolejne wersje
 
-Następna wersja, 0.5.0, doda sterownik M2 Nano (lasery K40), a 0.6.0 sterowniki GRBL. Cały plan: [PLANY.md](PLANY.md).
+Następna wersja, 0.6.0, doda sterownik M2 Nano (lasery K40). Cały plan: [PLANY.md](PLANY.md).
 
 ## Licencja
 
@@ -204,6 +239,7 @@ py -3 -m venv .venv
 ```
 
 - `laserpilot/ruida` protokół, transport, pliki `.rd`, symulator
+- `laserpilot/grbl` G-code, połączenie, ustawienia i symulator GRBL
 - `laserpilot/gcc` zadania GCC Spirit, wysyłanie, dekoder i symulator
 - `laserpilot/drivers.py` wybór generatora według rodzaju sterownika
 - `laserpilot/core` geometria, model projektu, generator ścieżek
@@ -218,4 +254,4 @@ Testy: `.venv\Scripts\python -m pytest`. Testy oznaczone `sim` zajmują porty 50
 
 Ustawienia, biblioteka materiałów i dziennik błędów leżą w `%USERPROFILE%\.laserpilot`.
 
-Opis protokołu Ruida pochodzi z projektów MeerK40t i ruida-pa (licencja MIT), źródła opisu GCC są w [LICENCJE-BIBLIOTEK.txt](LICENCJE-BIBLIOTEK.txt). Program nie jest związany z LightBurn Software, Ruida Technology ani GCC.
+Źródła opisów protokołów Ruida, GRBL i GCC: [LICENCJE-BIBLIOTEK.txt](LICENCJE-BIBLIOTEK.txt).

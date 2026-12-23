@@ -21,7 +21,8 @@ from ..core.simcam import SimCamera
 from ..formats.printsheet import PAGES, export_print_pdf
 from ..i18n import tr
 from ..core.job import Aborted, LinkError
-from ..ruida.rdfile import JobError, JobOptions, build_job
+from ..core.job import JobError, JobOptions
+from ..drivers import build_job
 from .cam import SIM, Camera, CameraView, to_image
 from .widgets import Combo, Form, Int, Num, ask, button, on_change, row, warn
 

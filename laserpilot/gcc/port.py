@@ -217,6 +217,10 @@ def open_port(dev: Device):
 class GccLink:
     """Ta sama rola co RuidaLink, ale tylko w jedną stronę."""
     oneway = True
+    streams = False
+
+    def halt(self) -> None:
+        """Maszyny GCC program nie zatrzyma."""
 
     def __init__(self, port, log=None):
         self.port, self.log = port, log or (lambda s: None)
