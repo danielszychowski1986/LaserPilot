@@ -1,6 +1,8 @@
 <p align="center"><img src="laserpilot/zasoby/ikona.svg" width="128" alt="Ikona LaserPilot"></p>
 <h1 align="center">LaserPilot</h1>
 
+<p align="center"><a href="../../releases"><img src="zrzuty/laserpilot-reklama.jpg" width="760" alt="LaserPilot: darmowa, przyjazna alternatywa do obsługi lasera. Ruida, GRBL i inne. Windows, po polsku."></a></p>
+
 Bezpłatny program dla Windows do projektowania, cięcia i grawerowania na laserach ze sterownikami **Ruida**, **GRBL** i **GCC LaserPro Spirit**. Powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest przyjazna w obsłudze i mówi po polsku. Czyta znaczniki druku zwykłą kamerą i przejmuje ustawienia z LightBurna. Po polsku i angielsku.
 
 Wersja 0.6.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
