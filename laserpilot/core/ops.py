@@ -7,7 +7,7 @@ import numpy as np
 
 from ..i18n import tr
 from . import geometry as g
-from .model import Cut, Document, Layer, Shape
+from .model import MARKS, Cut, Document, Layer, Shape
 
 LABEL_LAYER = 29
 
@@ -37,10 +37,22 @@ def to_paths(sh: Shape) -> list[Shape]:
             c = s.clone()
             c.m = m
         else:
-            c = Shape.path_shape(g.transform_path(s.path(), m), s.layer)
+            c = Shape.path_shape(g.transform_path(s.path(), m), s.layer).take_marks(s, m)
         c.power, c.order = s.power, s.order
         out.append(c)
     return out
+
+
+def _share_marks(src: list[Shape], parts: list[Shape]) -> None:
+    """Mostki i punkty startu trafiają do tej części, na której leżą."""
+    flat = None
+    for k in MARKS:
+        for q in (q for s in src for q in s.p.get(k, ())):
+            flat = flat or [[a for a, _ in g.flatten(n.path(), n.m, 0.05)] for n in parts]
+            d = [min((g.nearest_on(a, *q)[0] for a in f if len(a) > 1), default=math.inf) for f in flat]
+            n = parts[int(np.argmin(d))]
+            if min(d) < 0.2:
+                n.set_marks(k, (*n.p.get(k, ()), q))
 
 
 def break_apart(sh: Shape) -> list[Shape]:
@@ -53,6 +65,7 @@ def break_apart(sh: Shape) -> list[Shape]:
             n = Shape.path_shape((sub,), s.layer)
             n.power, n.order = s.power, s.order
             out.append(n)
+        _share_marks([s], out[-len(s.p["path"]):])
     return out
 
 
@@ -74,7 +87,9 @@ def join(shapes, tol=0.05) -> list[Shape]:
         if opened:
             for q in g.chain([g.flatten_sub(sub, tol=0.01) for sub in opened], tol):
                 subs.extend(g.path_from_points(q, g.is_closed(q, tol)))
-        out.extend(Shape.path_shape((sub,), la) for sub in subs)
+        new = [Shape.path_shape((sub,), la) for sub in subs]
+        _share_marks(ss, new)
+        out.extend(new)
     return keep + out
 
 
@@ -157,7 +172,7 @@ def fillet(sh: Shape, r: float) -> list[Shape]:
                 else:
                     ns.append(segs[j])
             subs.append((closed, tuple(start), tuple(tuple(map(float, q)) for q in ns)))
-        out.append(Shape.path_shape(tuple(subs), s.layer))
+        out.append(Shape.path_shape(tuple(subs), s.layer).take_marks(s))
     return out
 
 
@@ -192,7 +207,7 @@ def close_paths(sh: Shape, tol: float) -> Shape:
     out = []
     for s in to_paths(sh):
         if s.kind != "image":
-            s.p = {"path": tuple(
+            s.p = {**s.p, "path": tuple(
                 (True, st, segs) if not c and len(segs) > 1 and math.dist(st, segs[-1][-2:]) <= tol
                 else (c, st, segs) for c, st, segs in s.p["path"])}
         out.append(s)

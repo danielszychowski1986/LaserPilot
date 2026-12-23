@@ -35,6 +35,7 @@ class SimMachine:
         self._thread: threading.Thread | None = None
         self.jobs_done = 0
         self.trace: list[tuple[int, int, int, int]] = []     # odcinki wypalone wiązką [µm]
+        self.beams: list[tuple[int, int]] = []               # dla każdego z nich: wysokość Z i włączone lasery
 
     # ------------------------------------------------ wejście
     def packet(self, raw: bytes, checksum: bool) -> list[bytes]:
@@ -200,6 +201,18 @@ class SimMachine:
                 return True
             time.sleep(min(0.01, dur))
 
+    def _lift(self, dz: int, speed: float) -> bool:
+        z0, t, dur = self.pos["z"], 0.0, abs(dz) / 1000 / speed / self.speedup
+        while t < dur:
+            if self._stop.is_set():
+                return False
+            time.sleep(min(0.01, dur - t))
+            if not self.paused:
+                t += min(0.01, dur - t)
+                self.pos["z"] = round(z0 + dz * min(1.0, t / dur))
+        self.pos["z"] = z0 + dz
+        return True
+
     def run(self, data: bytes) -> None:
         self.halt()
         self._stop.clear()
@@ -213,6 +226,7 @@ class SimMachine:
         speed = 100.0
         debt = 0.0
         ok = True
+        mask, vz = 1, 10.0
         for c in p.split_commands(data):
             k = c[:2]
             if k == p.REF_CURRENT:
@@ -221,10 +235,20 @@ class SimMachine:
                 ox, oy = self.origin
             elif k == b"\xC9\x02":
                 speed = p.dec35(c[2:7]) / 1000
+            elif k == b"\xC9\x03":
+                vz = max(0.1, p.dec35(c[2:7]) / 1000)
+            elif k == b"\xCA\x03":
+                mask = c[2]
+            elif k == b"\x80\x03" and len(c) == 7:
+                ok = self._travel(ox + x, oy + y, 500.0) and self._lift(p.dec35(c[2:7]), vz)
+                debt = 0.0
+                if not ok:
+                    break
             elif c[0] in _MOTION:
                 nx, ny, cut = apply_motion(c, x, y)
                 if cut and len(self.trace) < 100_000:
                     self.trace.append((ox + x, oy + y, ox + nx, oy + ny))
+                    self.beams.append((self.pos["z"], mask))
                 v = speed if cut else 500.0
                 debt += math.hypot(nx - x, ny - y) / 1000 / v / self.speedup
                 x, y = nx, ny

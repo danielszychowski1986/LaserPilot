@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import math
 
+import numpy as np
 from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QBrush, QColor, QCursor, QFont, QImage, QPainter, QPainterPath, QPen,
                            QPixmap, QPolygonF, QTransform)
@@ -11,11 +12,12 @@ from PySide6.QtWidgets import QMenu, QWidget
 
 from ..i18n import tr
 from ..core import geometry as g
-from ..core.model import Document, Shape, layer_color
+from ..core.model import MARKS, Document, Shape, layer_color
 from ..core.ops import output_shapes
 from . import theme
 
 HANDLE = 9          # rozmiar uchwytu w pikselach
+MAX_STARTS = 400    # przy większej liczbie konturów znaczniki startu tylko by przeszkadzały
 
 
 def to_qpath(path) -> QPainterPath:
@@ -71,6 +73,7 @@ class Canvas(QWidget):
         self.marks: list = []            # znaczniki druku do ponumerowania [(x, y)]
         self.draw_opts = {"radius": 0.0, "sides": 6, "star": 0.0}
         self._cache: dict[int, tuple] = {}
+        self._flat: dict[int, tuple] = {}
         self._pix: dict[int, QPixmap] = {}
         self._drag = None
         self._poly: list = []
@@ -123,6 +126,7 @@ class Canvas(QWidget):
 
     def doc_changed(self) -> None:
         self._cache.clear()
+        self._flat.clear()
         self._snap_pts = None
         self.update()
         self.changed.emit()
@@ -146,6 +150,8 @@ class Canvas(QWidget):
             "select": tr("Kliknij, aby zaznaczyć. Shift dodaje. Ctrl przy skalowaniu = od środka."),
             "node": tr("Przeciągaj węzły. Dwuklik na odcinku dodaje węzeł, Delete usuwa. "
                     "Przeciągnięcie odcinka wygina go. L = linia prosta, B = rozetnij, S = wygładź."),
+            "tabs": tr("Kliknij linię, aby dodać mostek. Mostek i zielony początek cięcia możesz przeciągnąć. "
+                       "Klik w mostek usuwa go, dwuklik w początek przywraca wybór programu."),
             "line": tr("Klikaj kolejne punkty. Dwuklik lub Enter kończy, klik w początek zamyka."),
             "rect": tr("Przeciągnij. Shift = kwadrat, Ctrl = od środka."),
             "ellipse": tr("Przeciągnij. Shift = okrąg, Ctrl = od środka."),
@@ -359,6 +365,7 @@ class Canvas(QWidget):
                         p.drawRect(QRectF(q.x() - HANDLE / 2, q.y() - HANDLE / 2, HANDLE, HANDLE))
         if self.tool == "node":
             self._draw_nodes(p, T)
+        self._draw_marks(p, T)
         dr = self._drag
         if dr and dr["mode"] == "band":
             a, b = T.map(QPointF(*dr["start"])), T.map(QPointF(*self._cur))
@@ -478,7 +485,7 @@ class Canvas(QWidget):
         fn(path)
         path = tuple((c, tuple(st), tuple(tuple(q) for q in sg)) for c, st, sg in path if sg)
         s.kind = "path"
-        s.p = {"path": path}
+        s.p = {"path": path, **{k: s.p[k] for k in MARKS if k in s.p}}
         s._cache = None
         if not path:
             self.doc.shapes.remove(s)
@@ -522,6 +529,157 @@ class Canvas(QWidget):
                     segs.append(tuple(st))
                 segs[j] = _bend_segment(a, segs[j], segs[j][-2:], (dx, dy))
         self._edit_path(fn, False)
+
+    # ------------------------------------------------------------ mostki i początek cięcia
+    def _line_leaves(self, shapes=None):
+        """(kształt główny, element, macierz) dla widocznych linii."""
+        for top in self.doc.shapes if shapes is None else shapes:
+            for s, m in top.leaves():
+                la = self.doc.layers.get(s.layer)
+                if s.kind != "image" and not top.locked and (la is None or la.show):
+                    yield top, s, m
+
+    def contours(self, s, m) -> list[np.ndarray]:
+        """Kontury elementu w dokumencie (zapamiętane, dopóki się nie zmienią)."""
+        c = self._flat.get(id(s))
+        geo = {k: v for k, v in s.p.items() if k not in MARKS}
+        if c is None or c[0] is not s or c[1] != m or c[2] != geo:
+            c = (s, m, geo, [a for a, _ in g.flatten(s.path(), m, 0.05) if len(a) > 1])
+            self._flat[id(s)] = c
+        return c[3]
+
+    def mark_items(self):
+        """Mostki i początki do pokazania: (rodzaj, top, s, m, nr, kontur, punkt, kierunek, ręczny)."""
+        for top, s, m in self._line_leaves():
+            for i, q in enumerate(s.p.get("tabs", ())):
+                yield "tab", top, s, m, i, *self._on_contour(s, m, q), True
+        if self.tool != "tabs":
+            return
+        n = 0
+        for top, s, m in self._line_leaves(self.sel):
+            own = {}
+            for i, q in enumerate(s.p.get("start", ())):
+                k, pt, u = self._on_contour(s, m, q)
+                own[k] = i, pt, u
+            for k, a in enumerate(self.contours(s, m)):
+                if (n := n + 1) > MAX_STARTS:
+                    return
+                i, pt, u = own.get(k) or (-1, tuple(a[0]), _unit(a[1] - a[0]))
+                yield "start", top, s, m, i, k, pt, u, k in own
+
+    def _on_contour(self, s, m, local):
+        x, y = g.apply(m, *local)
+        cs = self.contours(s, m)
+        if not cs:
+            return 0, (x, y), (1.0, 0.0)
+        k, (_, _, i, pt) = min(((k, g.nearest_on(a, x, y)) for k, a in enumerate(cs)), key=lambda t: t[1][0])
+        return k, pt, _unit(cs[k][i + 1] - cs[k][i])
+
+    def _draw_marks(self, p, T):
+        for kind, _, s, _, _, _, pt, (ux, uy), manual in self.mark_items():
+            q = T.map(QPointF(*pt))
+            if not self.rect().adjusted(-20, -20, 20, 20).contains(q.toPoint()):
+                continue
+            if kind == "tab":
+                la = self.doc.layers.get(s.layer)
+                r = max(4.0, (la.cuts[0].tab_size if la else 0.5) * self.zoom / 2)
+                a, b = q - QPointF(ux * r, uy * r), q + QPointF(ux * r, uy * r)
+                for col, w in (("white", 7), ("#ff7a00", 4)):
+                    p.setPen(QPen(QColor(col), w, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap))
+                    p.drawLine(a, b)
+                continue
+            p.setPen(QPen(QColor("#12813a"), 1.4))
+            p.setBrush(QColor("#2fbf5b") if manual else QColor("white"))
+            p.drawPolygon(QPolygonF([q + QPointF(ux * a - uy * b, uy * a + ux * b)
+                                     for a, b in ((10, 0), (-5, 6), (-5, -6))]))
+
+    def _hit_mark(self, pos):
+        best, bd = None, 10.0
+        for it in self.mark_items():
+            q = self.T().map(QPointF(*it[6]))
+            d = math.hypot(q.x() - pos.x(), q.y() - pos.y()) - (1 if it[0] == "tab" else 0)
+            if d < bd:
+                best, bd = it, d
+        return best
+
+    def _press_mark(self, pos):
+        it = self._hit_mark(pos)
+        if it:
+            kind, top, s, m, i, k = it[:6]
+            self._drag = {"mode": "mark", "kind": kind, "s": s, "m": m, "i": i, "k": k, "start": self.to_doc(pos),
+                          "moved": False, "new": False}
+            return
+        x, y = self.to_doc(pos)
+        best = None
+        for top, s, m in self._line_leaves():
+            r = self._qpath(s, m).controlPointRect().adjusted(-8 / self.zoom, -8 / self.zoom, 8 / self.zoom, 8 / self.zoom)
+            for a in self.contours(s, m) if r.contains(QPointF(x, y)) else ():
+                d = g.nearest_on(a, x, y)[0] - (1e-6 if top in self.sel else 0)
+                if d * self.zoom < 8 and (best is None or d < best[0]):
+                    best = d, top, s, m
+        if best is None:
+            s = self.hit(pos)
+            self.set_selection([s] if s else [])
+            return
+        _, top, s, m = best
+        self.doc.checkpoint()
+        self._drag = {"mode": "mark", "kind": "tab", "s": s, "m": m, "i": len(s.p.get("tabs", ())), "k": None,
+                      "start": (x, y), "moved": True, "new": True}
+        self._move_mark(self._drag, x, y)
+        if top not in self.sel:
+            self.set_selection([top])
+        la = self.doc.layers.get(s.layer)
+        if la and not any(c.mode == "line" for c in la.cuts):
+            self.hint.emit(tr("Mostki działają tylko na warstwach w trybie Linia."))
+
+    def _move_mark(self, dr, x, y):
+        s, m = dr["s"], dr["m"]
+        cs = self.contours(s, m)
+        if dr["kind"] == "start":                        # początek zostaje na swoim konturze
+            cs = cs[dr["k"]:dr["k"] + 1]
+        if not cs:
+            return
+        pt = min((g.nearest_on(a, x, y) for a in cs), key=lambda t: t[0])[3]
+        key = "tabs" if dr["kind"] == "tab" else "start"
+        pts = list(s.p.get(key, ()))
+        if dr["i"] < 0 or dr["i"] >= len(pts):
+            dr["i"] = len(pts)
+            pts.append(None)
+        pts[dr["i"]] = g.apply(g.inv(m), *pt)
+        s.set_marks(key, pts)
+
+    def _remove_mark(self, s, key, i):
+        self.doc.checkpoint()
+        s.set_marks(key, [q for j, q in enumerate(s.p.get(key, ())) if j != i])
+        self.doc_changed()
+
+    def spread_tabs(self, n: int) -> int:
+        """Rozkłada n mostków równo na każdym zamkniętym konturze zaznaczenia. Zwraca liczbę mostków."""
+        it = [(s, m) for _, s, m in self._line_leaves(self.sel)]
+        if not it:
+            return 0
+        self.doc.checkpoint()
+        total = 0
+        for s, m in it:
+            back, pts = g.inv(m), []
+            for a in self.contours(s, m):
+                if g.is_closed(a):
+                    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(a, axis=0).T))])
+                    at = (np.arange(n) + 0.5) * d[-1] / n
+                    pts += [g.apply(back, float(x), float(y))
+                            for x, y in zip(np.interp(at, d, a[:, 0]), np.interp(at, d, a[:, 1]))]
+            s.set_marks("tabs", pts)
+            total += len(pts)
+        self.doc_changed()
+        return total
+
+    def clear_marks(self, key: str) -> None:
+        it = [s for _, s, _ in self._line_leaves(self.sel) if s.p.get(key)]
+        if it:
+            self.doc.checkpoint()
+            for s in it:
+                s.set_marks(key, ())
+            self.doc_changed()
 
     # ------------------------------------------------------------ przyciąganie
     def _snap(self, x, y, exclude=()):
@@ -626,6 +784,9 @@ class Canvas(QWidget):
                 s = self.hit(pos)
                 self.set_selection([s] if s else [])
             self.update()
+        elif self.tool == "tabs":
+            self._press_mark(pos)
+            self.update()
         elif self.tool in ("rect", "ellipse", "polygon"):
             self._drag = {"mode": "draw", "start": (sx, sy), "shape": None}
         elif self.tool == "measure":
@@ -655,7 +816,7 @@ class Canvas(QWidget):
             self.update()
             return
         self._snap_mark = None
-        snapping = self.tool not in ("select", "laser") or (dr and dr["mode"] in ("scale",))
+        snapping = self.tool not in ("select", "laser", "tabs") or (dr and dr["mode"] in ("scale",))
         if snapping and not alt:
             ex = {id(s) for s in self.sel} if dr else ()
             x, y = self._snap(x, y, ex)
@@ -669,7 +830,7 @@ class Canvas(QWidget):
         self.cursor_moved.emit(mx, my)
         if dr:
             m = dr["mode"]
-            if m in ("move", "scale", "rot", "node") and not dr["moved"]:
+            if m in ("move", "scale", "rot", "node", "mark") and not dr["moved"]:
                 a = self.T().map(QPointF(*dr["start"]))
                 if math.hypot(a.x() - pos.x(), a.y() - pos.y()) < 3:
                     return
@@ -707,6 +868,8 @@ class Canvas(QWidget):
                 self.hint.emit(tr("Obrót: {a:.1f}°", a=-a))
             elif m == "node":
                 self._node_drag(dr)
+            elif m == "mark":
+                self._move_mark(dr, x, y)
             elif m == "draw":
                 self._draw_shape(dr, x, y, shift, ctrl)
         self.update()
@@ -772,6 +935,10 @@ class Canvas(QWidget):
         if m in ("move", "scale", "rot", "node") and dr["moved"]:
             self.doc_changed()
             self.selection_changed.emit()
+        elif m == "mark" and dr["moved"]:
+            self.doc_changed()
+        elif m == "mark" and dr["kind"] == "tab":        # zwykły klik w mostek usuwa go
+            self._remove_mark(dr["s"], "tabs", dr["i"])
         elif m == "band":
             a, b = dr["start"], self.to_doc(e.position())
             r = QRectF(QPointF(*a), QPointF(*b)).normalized()
@@ -810,6 +977,10 @@ class Canvas(QWidget):
             h = self._hit_node(e.position())
             if h and h[0] == "seg":
                 self._edit_path(lambda path: _split(path[h[1]], h[2], h[3]))
+        elif self.tool == "tabs":
+            it = self._hit_mark(e.position())
+            if it and it[0] == "start" and it[8]:
+                self._remove_mark(it[2], "start", it[4])
         elif self.tool == "select":
             s = self.hit(e.position())
             if s and s.kind == "text":
@@ -925,6 +1096,11 @@ class Canvas(QWidget):
 
 
 # ------------------------------------------------------------ pomocnicze
+def _unit(d) -> tuple[float, float]:
+    n = math.hypot(d[0], d[1])
+    return (d[0] / n, d[1] / n) if n > 0 else (1.0, 0.0)
+
+
 def _unite(a: QRectF, b: QRectF) -> QRectF:
     # QRectF.united() pomija prostokąty o zerowej szerokości (proste linie)
     x0, y0 = min(a.left(), b.left()), min(a.top(), b.top())

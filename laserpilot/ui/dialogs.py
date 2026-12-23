@@ -2,16 +2,18 @@
 from __future__ import annotations
 
 import copy
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
+from PySide6.QtCore import QMarginsF, QPointF, QRectF, Qt, QTimer
+from PySide6.QtGui import QColor, QImage, QPageLayout, QPageSize, QPainter, QPdfWriter, QPen, QPixmap
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
                                QHeaderView, QLabel, QLineEdit, QListWidget, QMenu,
                                QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
 from ..i18n import tr
 from ..core import geometry as g
+from ..core import lens as lens_
 from ..core import raster
 from ..core.devices import KINDS, new_device
 from ..gcc.port import list_printers
@@ -29,8 +31,8 @@ class DeviceDialog(QDialog):
              "gcc": {"printer": tr("Drukarka Windows (USB, LPT lub sieć)"), "lpt": tr("Bezpośrednio port LPT"),
                      "sim": tr("Symulator")}}
     # pola widoczne tylko dla niektórych rodzajów sterownika
-    ONLY = {**dict.fromkeys(("model", "magic", "laser2"), ("ruida",)),
-            **dict.fromkeys(("port", "host", "origin", "has_z", "z_invert", "z_speed", "head_dx", "head_dy"),
+    ONLY = {**dict.fromkeys(("model", "magic", "lasers"), ("ruida",)),
+            **dict.fromkeys(("port", "host", "origin", "has_z", "z_table", "z_invert", "z_speed", "z_range", "head_dx", "head_dy"),
                             ("ruida", "grbl")),
             **dict.fromkeys(("baud", "tcp_port", "grbl_smax", "grbl_air", "grbl_home", "grbl_x0", "grbl_y0"), ("grbl",)),
             **dict.fromkeys(("printer", "lpt", "gcc_help", "max_speed", "gcc_x0", "gcc_raster"), ("gcc",))}
@@ -99,10 +101,13 @@ class DeviceDialog(QDialog):
             ("grbl_y0", tr("Zero stołu: Y"), Num(0, -10000, 10000, 2, 1, " mm")),
             ("max_power", tr("Ostrzegaj powyżej mocy"), Num(80, 1, 100, 0, 5, " %")),
             ("frame_speed", tr("Prędkość ramki"), Num(200, 1, 2000, 0, 10, " mm/s")),
-            ("laser2", tr("Drugi laser"), QCheckBox(tr("maszyna ma dwie rury"))),
-            ("has_z", tr("Oś Z"), QCheckBox(tr("podnoszony stół / głowica"))),
+            ("lasers", tr("Liczba laserów"), Combo({1: "1", 2: "2", 3: "3", 4: "4"})),
+            ("has_z", tr("Oś Z"), QCheckBox(tr("maszyna ma silnik osi Z"))),
+            ("z_table", tr("Oś Z porusza"), Combo({True: tr("stołem"), False: tr("głowicą")})),
             ("z_invert", "", QCheckBox(tr("odwróć kierunek Z"))),
             ("z_speed", tr("Prędkość osi Z"), Num(10, 0.1, 200, 1, 1, " mm/s")),
+            ("z_range", tr("Limit ruchu Z w zadaniu"), Num(10, 0.1, 500, 1, 1, " mm", tr(
+                "Zadanie, które chciałoby przesunąć oś Z dalej, nie zostanie uruchomione."))),
             ("head_dx", tr("Wskaźnik laserowy: X"), Num(0, -500, 500, 2, 1, " mm")),
             ("head_dy", tr("Wskaźnik laserowy: Y"), Num(0, -500, 500, 2, 1, " mm"))])
         self._tab(tr("Czas pracy"), [
@@ -138,6 +143,9 @@ class DeviceDialog(QDialog):
         self._load()
         self.l.currentRowChanged.connect(self._switch)
         self.f["link"].currentIndexChanged.connect(lambda *_: self._link_rows())
+        self.f["z_invert"].setToolTip(tr("Naciśnij Z+ w panelu Ruch. Jeśli stół lub głowica rusza w dół zamiast w górę, "
+                                         "zaznacz to pole."))
+        self.f["has_z"].toggled.connect(lambda *_: self._z_rows())
 
     @staticmethod
     def _note(text):
@@ -155,6 +163,11 @@ class DeviceDialog(QDialog):
             for k, on in (("printer", link == "printer"), ("lpt", link == "lpt"),
                           ("gcc_help", link == "printer")):
                 self.form[k].setRowVisible(self.f[k], on)
+
+    def _z_rows(self):
+        on = self.devs[self.cur].kind != "gcc" and self.f["has_z"].isChecked()
+        for k in ("z_table", "z_invert", "z_speed", "z_range"):
+            self.form[k].setRowVisible(self.f[k], on)
 
     def _tab(self, title, fields, note=""):
         w = QWidget()
@@ -200,6 +213,7 @@ class DeviceDialog(QDialog):
             else:
                 set_value(w, getattr(d, k))
         self._link_rows()
+        self._z_rows()
         self.scan.clearContents()
         self.scan.setRowCount(max(12, len(d.scan_offsets) + 2))
         for r, (a, b) in enumerate(d.scan_offsets):
@@ -280,6 +294,33 @@ def grid_array(win):
     upd()
     if f.ask():
         return {k: f.val(k) for k in f.f}
+
+
+def pack_dialog(win):
+    """Ustawienia układania; ostatnio użyte wartości są zapamiętywane."""
+    last = win.settings.ui.get("nest", {})
+    f = Form(win, tr("Ułóż ciasno na stole"), tr(
+        "Układa zaznaczone kształty, a bez zaznaczenia wszystkie. Otwory i napisy przesuwają się razem ze swoją "
+        "częścią. Zablokowane kształty zostają na miejscu i są omijane."), tr("Ułóż"))
+    f.add("how", tr("Sposób"), Combo({"outline": tr("według obrysu (ciaśniej)"), "rect": tr("prostokątami (szybciej)")},
+                                     last.get("how", "outline")))
+    f.add("gap", tr("Odstęp między częściami"), Num(last.get("gap", 2), 0, 500, 2, 0.5, " mm"))
+    f.add("margin", tr("Odstęp od krawędzi"), Num(last.get("margin", 2), 0, 500, 2, 0.5, " mm"))
+    f.add("rotate", tr("Obracanie"), Combo({"0": tr("bez obracania"), "180": tr("co 180° (zachowuje kierunek słojów)"),
+                                             "90": tr("co 90°"), "45": tr("co 45°"), "15": tr("co 15° (wolno)")},
+                                            last.get("rotate", "90")))
+    f.add("where", tr("Miejsce"), Combo({"table": tr("cały stół"), "last": tr("wewnątrz ostatnio zaznaczonego kształtu")}))
+    f.add("seconds", tr("Szukaj lepszego układu przez"), Int(last.get("seconds", 5), 0, 600, " s"))
+
+    def rows():
+        for k in ("margin", "rotate", "where", "seconds"):
+            f.f[k].setEnabled(f.val("how") == "outline")
+    on_change(f.f["how"], rows)
+    rows()
+    if f.ask():
+        o = {k: f.val(k) for k in f.f}
+        win.settings.ui["nest"] = {k: v for k, v in o.items() if k != "where"}
+        return o
 
 
 def circular_array(win):
@@ -558,6 +599,29 @@ class PrintCutDialog(QDialog):
 
 
 # ------------------------------------------------------------ kamera
+def board_pdf(path: str) -> None:
+    """Szachownica do pomiaru obiektywu, A4 poziomo, pola 25 mm."""
+    w = QPdfWriter(path)
+    w.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4), QPageLayout.Orientation.Landscape, QMarginsF(0, 0, 0, 0)))
+    w.setResolution(300)
+    w.setTitle(tr("Plansza do korekcji obiektywu"))
+    p = QPainter(w)
+    k = 300 / 25.4
+    nx, ny = lens_.BOARD[0] + 1, lens_.BOARD[1] + 1
+    x0, y0 = (297 - 25 * nx) / 2, (210 - 25 * ny) / 2
+    for i in range(nx):
+        for j in range(ny):
+            if (i + j) % 2 == 0:
+                p.fillRect(QRectF((x0 + 25 * i) * k, (y0 + 25 * j) * k, 25 * k, 25 * k), QColor("black"))
+    f = p.font()
+    f.setPixelSize(int(3 * k))
+    p.setFont(f)
+    p.setPen(QColor("#777"))
+    p.drawText(QRectF(0, 201 * k, 297 * k, 5 * k), Qt.AlignmentFlag.AlignCenter,
+               tr("LaserPilot: plansza do korekcji obiektywu. Skala wydruku nie ma znaczenia. Przyklej ją na płaską, sztywną płytę."))
+    p.end()
+
+
 class CameraDialog(QDialog):
     """Podgląd z kamery i kalibracja przez wskazanie czterech znanych punktów stołu."""
 
@@ -565,11 +629,13 @@ class CameraDialog(QDialog):
         super().__init__(win)
         self.win = win
         self.setWindowTitle(tr("Kamera"))
-        self.resize(860, 640)
+        self.resize(900, 760)
         self.cap = None
         self.frame = None
         self.pts = []
+        self.shots, self._last, self._job, self._pool = [], None, None, None
         d = win.settings.device
+        self.lens = lens_.Lens.from_dict(d.cam_lens)
         v = QVBoxLayout(self)
         self.idx = Int(max(0, d.cam_index), 0, 9)
         v.addWidget(row(QLabel(tr("Kamera nr")), self.idx, button(tr("Włącz"), "camera", self.open),
@@ -577,7 +643,8 @@ class CameraDialog(QDialog):
                         button(tr("Nałóż na stół"), fn=self.overlay),
                         button(tr("Usuń nakładkę"), fn=self.clear), stretch=True))
         self.info = QLabel(tr("Włącz kamerę. Przed pierwszym użyciem wykonaj kalibrację: na stole muszą "
-                           "być widoczne cztery znaczniki w znanych miejscach."))
+                           "być widoczne cztery znaczniki w znanych miejscach. Jeśli kamera wygina proste linie, "
+                           "zrób najpierw korekcję obiektywu na dole okna."))
         self.info.setWordWrap(True)
         v.addWidget(self.info)
         self.img = QLabel()
@@ -597,6 +664,23 @@ class CameraDialog(QDialog):
         v.addWidget(row(*r))
         v.addWidget(row(button(tr("Wstaw znaczniki do projektu"), fn=self.insert),
                         QLabel(tr("Współrzędne maszyny czterech znaczników")), stretch=True))
+        self.box = QGroupBox(tr("Korekcja obiektywu szerokokątnego"))
+        b = QVBoxLayout(self.box)
+        self.b_scan = button(tr("Zbieraj zdjęcia planszy"), fn=self.scan, tip=tr(
+            "Program sam robi zdjęcie, gdy plansza leży nieruchomo w nowym miejscu, i potwierdza je dźwiękiem."))
+        self.b_scan.setCheckable(True)
+        self.b_calc = button(tr("Oblicz korekcję"), fn=self.fit_lens)
+        self.b_drop = button(tr("Usuń korekcję"), fn=self.drop_lens)
+        self.flat = QCheckBox(tr("obraz po korekcji"))
+        self.flat.setChecked(self.lens is not None)
+        self.flat.toggled.connect(lambda: self.frame is not None and self.set_frame(self.frame))
+        b.addWidget(row(button(tr("Plansza do druku..."), fn=self.save_board), self.b_scan, self.b_calc, self.b_drop,
+                        self.flat, stretch=True))
+        self.lens_info = QLabel()
+        self.lens_info.setWordWrap(True)
+        b.addWidget(self.lens_info)
+        v.addWidget(self.box)
+        self._lens_state()
         self.tm = QTimer(self)
         self.tm.setInterval(80)
         self.tm.timeout.connect(self._grab)
@@ -619,27 +703,155 @@ class CameraDialog(QDialog):
         if self.cap:
             self.cap.release()
         self.cap = None
+        if self._pool:
+            self._pool.shutdown(wait=False, cancel_futures=True)
+        self._pool = self._job = None
 
     def _grab(self):
         ok, fr = self.cap.read()
         if ok:
             self.set_frame(fr)
+            self._look(fr)
+
+    def _view(self, w: int, h: int):
+        """Obraz idealny -> okno w x h, gdy pokazujemy obraz po korekcji."""
+        if self.lens is None or not self.flat.isChecked():
+            return None
+        a, b = self.lens.size
+        return np.diag([w / a, h / b, 1.0]) @ self.lens.view()
+
+    def _shown(self, pts, w, h):
+        """Punkty zdjęcia -> piksele okna w x h."""
+        fh, fw = self.frame.shape[:2]
+        M = self._view(w, h)
+        if M is None:
+            return np.asarray(pts, float).reshape(-1, 2) * (w / fw, h / fh)
+        q = self.lens.ideal(np.asarray(pts, float).reshape(-1, 2) * (self.lens.size[0] / fw, self.lens.size[1] / fh))
+        return np.nan_to_num(q * M[0, 0] + M[:2, 2], nan=-1e4)
 
     def set_frame(self, fr):
         self.frame = fr
         h, w = fr.shape[:2]
+        k = min(self.img.width() / w, self.img.height() / h)
+        pw, ph = max(1, int(w * k)), max(1, int(h * k))
+        M = self._view(pw, ph)
+        if M is not None:
+            fr = self.lens.warp(fr, M, (pw, ph), (34, 34, 34))
+            h, w = fr.shape[:2]
         im = QImage(fr.data, w, h, 3 * w, QImage.Format.Format_BGR888)
-        pm = QPixmap.fromImage(im).scaled(self.img.size(), Qt.AspectRatioMode.KeepAspectRatio,
+        pm = QPixmap.fromImage(im).scaled(pw, ph, Qt.AspectRatioMode.IgnoreAspectRatio,
                                           Qt.TransformationMode.SmoothTransformation)
+        q = QPainter(pm)
+        if self.b_scan.isChecked() and self.shots:
+            q.setPen(QPen(QColor("#2fbf5b"), 4))
+            q.drawPoints([QPointF(*c) for c in self._shown(np.concatenate(self.shots), pw, ph)])
         if self.pts:
-            q = QPainter(pm)
             q.setPen(QPen(QColor("#ff2a2a"), 2))
-            for i, (x, y) in enumerate(self.pts):
-                c = QPointF(x * pm.width() / w, y * pm.height() / h)
+            for i, c in enumerate(self._shown(self.pts, pw, ph)):
+                c = QPointF(*c)
                 q.drawEllipse(c, 8, 8)
                 q.drawText(c + QPointF(10, -10), str(i + 1))
-            q.end()
+        q.end()
         self.img.setPixmap(pm)
+
+    # ---- korekcja obiektywu
+    def save_board(self):
+        fn, _ = QFileDialog.getSaveFileName(self, tr("Zapisz planszę"), "plansza-kamery.pdf", "PDF (*.pdf)")
+        if fn:
+            board_pdf(fn)
+            self.lens_info.setText(tr("Plansza zapisana. Wydrukuj ją i przyklej na płaską, sztywną płytę."))
+
+    def _lens_state(self):
+        n = len(self.shots)
+        self.b_calc.setEnabled(n >= lens_.MIN_SHOTS)
+        self.b_drop.setEnabled(self.lens is not None)
+        self.flat.setEnabled(self.lens is not None)
+        if self.b_scan.isChecked() or n:
+            size = self.frame.shape[1::-1] if self.frame is not None else (1, 1)
+            self.lens_info.setText(tr(
+                "Zdjęcia: {n} z {m}, pokryte {p:.0f} % obrazu. Kładź planszę w różnych miejscach, także przy brzegach "
+                "i w rogach obrazu, czasem lekko pochyloną. Za każdym razem poczekaj na dźwięk.",
+                n=n, m=lens_.GOOD_SHOTS, p=100 * lens_.coverage(self.shots, size)))
+        elif self.lens is not None:
+            self.lens_info.setText(tr("Korekcja jest włączona, średni błąd {e:.2f} piksela. Po przestawieniu kamery "
+                                      "powtórz tylko „Kalibruj”, a po zmianie obiektywu lub ostrości także korekcję.",
+                                      e=self.lens.rms))
+        else:
+            self.lens_info.setText(tr("Potrzebna tylko wtedy, gdy proste krawędzie stołu wychodzą na obrazie wygięte. "
+                                      "Wydrukuj planszę, włącz kamerę i zbierz kilkanaście zdjęć planszy."))
+
+    def scan(self):
+        if self.b_scan.isChecked():
+            if self.frame is None:
+                self.b_scan.setChecked(False)
+                warn(self, tr("Najpierw włącz kamerę."))
+                return
+            self.shots, self._last = [], None
+            self.flat.setChecked(False)
+        self._lens_state()
+
+    def _look(self, fr):
+        """Szuka planszy w osobnym wątku, żeby podgląd się nie zacinał."""
+        if self._job is not None and self._job[0].done():
+            job, size = self._job
+            self._job = None
+            if self.b_scan.isChecked() and not job.exception():
+                self._seen(job.result(), size)
+        if self.b_scan.isChecked() and self._job is None:
+            self._pool = self._pool or ThreadPoolExecutor(1)
+            self._job = self._pool.submit(lens_.find_board, fr.copy()), fr.shape[1::-1]
+
+    def _seen(self, c, size):
+        last, self._last = self._last, c
+        if c is None or last is None or np.hypot(*(c - last).T).max() > 0.002 * max(size):
+            return                                       # plansza jeszcze się rusza
+        if lens_.is_new(c, self.shots, size):
+            self.shots.append(c)
+            QApplication.beep()
+            if len(self.shots) >= lens_.GOOD_SHOTS and lens_.coverage(self.shots, size) > 0.6:
+                self.fit_lens()
+            else:
+                self._lens_state()
+
+    def fit_lens(self):
+        size = self.frame.shape[1::-1]
+        self.b_scan.setChecked(False)
+        self.box.setEnabled(False)
+        shots = list(self.shots)
+        try:
+            new = self.win.background(tr("Liczę korekcję obiektywu..."), lambda: lens_.solve(shots, size))
+        except ValueError:
+            self._lens_state()
+            self.lens_info.setText(tr("Z tych zdjęć nie da się policzyć korekcji. Zbierz je jeszcze raz: plansza musi być "
+                                      "płaska i leżeć także przy brzegach obrazu."))
+            return
+        finally:
+            self.box.setEnabled(True)
+        part = lens_.coverage(shots, size)
+        self._set_lens(new)
+        text = tr("Korekcja zapisana, średni błąd {e:.2f} piksela. Teraz kliknij „Kalibruj” i wskaż cztery znaczniki.",
+                  e=new.rms)
+        if new.rms > 1.0:
+            text += " " + tr("Błąd jest duży, więc plansza mogła być pofalowana albo zdjęcia poruszone. Lepiej zbierz je ponownie.")
+        elif part < 0.5:
+            text += " " + tr("Plansza nie leżała przy brzegach obrazu, dlatego tam korekcja może być niedokładna.")
+        self.lens_info.setText(text)
+
+    def drop_lens(self):
+        if ask(self, tr("Korekcja obiektywu"), tr("Usunąć korekcję obiektywu? Cztery punkty trzeba będzie wskazać od nowa.")):
+            self._set_lens(None)
+
+    def _set_lens(self, new):
+        """Zmiana korekcji unieważnia wskazane punkty stołu."""
+        d = self.win.settings.device
+        self.lens, self.shots, self.pts, self._cal = new, [], [], False
+        d.cam_lens = new.to_dict() if new else {}
+        d.cam_h, d.cam_size = [], []
+        self.win.settings.save()
+        self.flat.setChecked(new is not None)
+        self._lens_state()
+        if self.frame is not None:
+            self.set_frame(self.frame)
 
     def calib(self):
         if self.frame is None:
@@ -659,7 +871,13 @@ class CameraDialog(QDialog):
         y = e.position().y() - (self.img.height() - pm.height()) / 2
         h, w = self.frame.shape[:2]
         if 0 <= x < pm.width() and 0 <= y < pm.height():
-            self.pts.append((x * w / pm.width(), y * h / pm.height()))
+            M = self._view(pm.width(), pm.height())
+            if M is None:
+                x, y = x * w / pm.width(), y * h / pm.height()
+            else:
+                (x, y), = self.lens.raw([((x - M[0, 2]) / M[0, 0], (y - M[1, 2]) / M[1, 1])])
+                x, y = x * w / self.lens.size[0], y * h / self.lens.size[1]
+            self.pts.append((x, y))
             self.set_frame(self.frame)
         if len(self.pts) == 4:
             self._cal = False
@@ -672,14 +890,25 @@ class CameraDialog(QDialog):
         import cv2
         d = self.win.settings.device
         dst = [d.from_machine(a.value(), b.value()) for a, b in self.f]
-        for q in (self.pts, dst):
+        h, w = self.frame.shape[:2]
+        size = self.lens.size if self.lens else (w, h)
+        if not self._same_shape(size):
+            raise ValueError(tr("Kamera daje teraz obraz o innych proporcjach niż przy korekcji obiektywu."))
+        src = lens_.corrected(np.array(self.pts) * (size[0] / w, size[1] / h), self.lens)
+        if not np.isfinite(src).all():
+            raise ValueError(tr("Znacznik leży poza zasięgiem korekcji obiektywu. Ustaw go bliżej środka obrazu."))
+        for q in (src, dst):
             if len(cv2.convexHull(np.array(q, np.float32))) != 4 or cv2.contourArea(
                     cv2.convexHull(np.array(q, np.float32))) < 100:
                 raise ValueError(tr("Punkty muszą tworzyć czworokąt - powtórz kalibrację."))
-        h = cv2.getPerspectiveTransform(np.array(self.pts, np.float32), np.array(dst, np.float32))
-        d.cam_h = [float(v) for v in h.ravel()]
+        h = cv2.getPerspectiveTransform(np.array(src, np.float32), np.array(dst, np.float32))
+        d.cam_h, d.cam_size = [float(v) for v in h.ravel()], [int(v) for v in size]
         self.win.settings.save()
         self.info.setText(tr("Kalibracja zapisana. „Nałóż na stół” pokaże obraz kamery pod projektem."))
+
+    def _same_shape(self, size) -> bool:
+        h, w = self.frame.shape[:2]
+        return abs(w * size[1] / (h * size[0]) - 1) < 0.01
 
     def overlay(self):
         import cv2
@@ -687,10 +916,19 @@ class CameraDialog(QDialog):
         if self.frame is None or len(d.cam_h) != 9:
             warn(self, tr("Potrzebny jest obraz z kamery i wykonana kalibracja."))
             return
+        fh, fw = self.frame.shape[:2]
+        size = d.cam_size or (fw, fh)
+        if not self._same_shape(size):
+            warn(self, tr("Kamera daje teraz obraz o innych proporcjach niż przy kalibracji. Powtórz „Kalibruj”."))
+            return
         k = min(4.0, 3000 / max(d.width, d.height))
         H = np.diag([k, k, 1.0]) @ np.array(d.cam_h).reshape(3, 3)
         w, h = int(d.width * k), int(d.height * k)
-        a = cv2.warpPerspective(self.frame, H, (w, h), borderValue=(255, 255, 255))
+        if self.lens:
+            a = self.lens.warp(self.frame, H, (w, h))
+        else:
+            H = H @ np.diag([size[0] / fw, size[1] / fh, 1.0])
+            a = cv2.warpPerspective(self.frame, H, (w, h), borderValue=(255, 255, 255))
         self.win.canvas.camera = QPixmap.fromImage(
             QImage(a.data, w, h, 3 * w, QImage.Format.Format_BGR888).copy())
         self.win.canvas.update()

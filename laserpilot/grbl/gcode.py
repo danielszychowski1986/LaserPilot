@@ -12,7 +12,7 @@ from dataclasses import replace
 import numpy as np
 
 from ..core.devices import Device
-from ..core.job import JobError, JobOptions
+from ..core.job import JobError, JobOptions, z_depth, z_moves
 from ..core.model import Cut
 from ..core.planner import Op, Plan
 from ..i18n import tr
@@ -31,6 +31,7 @@ class _Writer:
         self.out: list[bytes] = []
         self.x = self.y = self.g = self.f = self.s = None
         self.mode, self.air = "M5", False
+        self.z = 0                                           # o ile przesunęliśmy oś Z od początku zadania [µm]
         k = dev.rotary_scale()
         self.rot = np.array([k if dev.rotary_axis == "x" else 1.0,
                              k if dev.rotary_axis == "y" else 1.0]) if dev.rotary else np.ones(2)
@@ -89,9 +90,18 @@ class _Writer:
             self.add(self.dev.grbl_air if air else "M9")
             self.air = air
 
+    def move_z(self, depth: float) -> None:
+        """Ruch względny osi Z z mocą 0, więc nie trzeba znać jej położenia na maszynie."""
+        z = round(self.dev.z_machine(depth) * 1000)
+        if z != self.z:
+            self.f = max(1, round(self.dev.z_speed * 60))
+            self.add(f"G91G1Z{_n(z - self.z)}S0F{self.f}", "G90")
+            self.z, self.g, self.s = z, 1, 0
+
     def finish(self, home) -> None:
         self.add("M5S0")
         self.s, self.mode = 0, "M5"
+        self.move_z(0.0)                                     # wraca na wysokość z początku zadania
         if self.air:
             self.add("M9")
         if home is not None:
@@ -166,6 +176,7 @@ def build_job(plan: Plan, dev: Device, opt: JobOptions | None = None) -> list[by
     for o in plan.ops:
         if not (o.cut.speed > 0 and math.isfinite(o.cut.speed)):
             raise JobError(tr("Warstwa {a}: prędkość musi być większa od zera.", a=o.name))
+    zz = z_moves(plan, dev, opt)
     w = _Writer(dev, opt)
     b = plan.bbox()
     m = w.pts([[b[0], b[1]], [b[2], b[3]]])
@@ -179,7 +190,9 @@ def build_job(plan: Plan, dev: Device, opt: JobOptions | None = None) -> list[by
         w.add("G92X0Y0")
     for o in plan.ops:
         w.setup(o)
-        for _ in range(max(1, o.passes)):
+        for k in range(max(1, o.passes)):
+            if zz:
+                w.move_z(z_depth(o, k))
             w.vector(o) if o.kind == "vector" else w.scan(o)
     w.finish(np.round(w.at * 1000) if w.rel else None)
     if not w.known:

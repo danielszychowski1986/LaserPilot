@@ -9,6 +9,7 @@ import numpy as np
 from ..i18n import tr
 from . import geometry as g
 from . import raster
+from .job import z_depth
 from .model import Cut, Document, Layer, color_rgb
 
 
@@ -33,6 +34,7 @@ class Op:
     gray: bool = False
     power_scale: float = 1.0
     passes: int = 1
+    first_pass: int = 0             # które to przejście warstwy (gdy każde jest osobną operacją)
 
     def bbox(self):
         if self.kind == "vector":
@@ -64,7 +66,7 @@ class Plan:
         for o in self.ops:
             polys = o.polys if o.kind == "vector" else rows_to_polys(o)
             n = Op("vector", o.cut, o.layer, o.color, o.name, [fn(q) for q in polys], [],
-                   False, o.power_scale, o.passes)
+                   False, o.power_scale, o.passes, o.first_pass)
             ops.append(n)
         return Plan(ops, list(self.warnings))
 
@@ -221,12 +223,62 @@ def image_rows(sh, m, cut: Cut, vertical: bool, scale: float) -> tuple[list[Row]
 
 
 # ------------------------------------------------------------ linie
-def _tabs(q: np.ndarray, n: int, size: float) -> list[np.ndarray]:
+def _marks(kind: str, grp, flat) -> list[tuple]:
+    """Ręczne mostki albo punkty startu na konturach dokumentu: (x, y, prostokąt konturu)."""
+    out, by = [], {}
+    if any(s.p.get(kind) for s, _ in grp):
+        for a, _, k in flat:
+            if len(a) > 1:
+                by.setdefault(k, []).append(a)
+    for k, (s, m) in enumerate(grp):
+        own = by.get(k)
+        for q in s.p.get(kind, ()) if own else ():
+            x, y = g.apply(m, *q)
+            _, _, _, pt, a = min(((*g.nearest_on(a, x, y), a) for a in own), key=lambda t: t[0])
+            out.append((*pt, g.bounds([a])))
+    return out
+
+
+def _assign(marks, polys, tol: float) -> dict[int, list]:
+    """Przydziela punkty do konturów, które zostały po kompensacji szczeliny i łączeniu linii."""
+    out: dict[int, list] = {}
+    if not marks or not polys:
+        return out
+    bb = np.array([g.bounds([q]) for q in polys])
+    for x, y, box in marks:
+        near = np.nonzero((bb[:, 0] <= x + tol) & (bb[:, 1] <= y + tol) & (bb[:, 2] >= x - tol) & (bb[:, 3] >= y - tol))[0]
+        best = None
+        for i in near:
+            if len(polys[i]) > 1:
+                d = g.nearest_on(polys[i], x, y)[0]
+                # wspólna krawędź dwóch kształtów: wygrywa ten, który ma taki sam rozmiar
+                score = d + 0.001 * float(np.abs(bb[i] - box).sum())
+                if d <= tol and (best is None or score < best[0]):
+                    best = score, int(i)
+        if best:
+            out.setdefault(best[1], []).append((x, y))
+    return out
+
+
+def _start_at(q: np.ndarray, x: float, y: float) -> np.ndarray:
+    """Zaczyna kontur w wybranym punkcie; otwartą linię od bliższego końca."""
+    _, s, i, pt = g.nearest_on(q, x, y)
+    if not g.is_closed(q):
+        return q[::-1] if s > g.poly_len(q) / 2 else q
+    p = np.array([pt])
+    r = np.vstack([p, q[i + 1:-1], q[:i + 1], p])
+    keep = np.concatenate([[True], np.hypot(*np.diff(r, axis=0).T) > 1e-9])
+    return r[keep]
+
+
+def _gaps(q: np.ndarray, centers, size: float, before: float, after: float) -> list[tuple[float, float]]:
+    """Przerwy na mostki, także gdy przechodzą przez początek konturu albo wypadają na zakładce."""
     L = g.poly_len(q)
-    if n < 1 or size <= 0 or L < n * size * 2:
-        return [q]
-    return g.split_by_length(q, [((i + 0.5) * L / n - size / 2, (i + 0.5) * L / n + size / 2)
-                                 for i in range(n)])
+    if not g.is_closed(q):
+        return [(c - size / 2, c + size / 2) for c in centers]
+    return [(max(before, before + c - size / 2 + n * L), min(before + L + after, before + c + size / 2 + n * L))
+            for c in centers for n in (-1, 0, 1)
+            if before + c + size / 2 + n * L > before and c - size / 2 + n * L < L + after]
 
 
 def _tab_count(q: np.ndarray, cut) -> int:
@@ -271,8 +323,10 @@ def _start_mid_edge(q: np.ndarray) -> np.ndarray:
     return np.vstack([mid, q[i + 1:-1], q[:i + 1], mid])
 
 
-def order_polys(polys: list[np.ndarray], opt: dict, start=(0.0, 0.0), prio=None):
-    """Kolejność: priorytet, najpierw wewnętrzne, potem najbliższy sąsiad."""
+def order_polys(polys: list[np.ndarray], opt: dict, start=(0.0, 0.0), prio=None, fixed=()):
+    """Kolejność: priorytet, najpierw wewnętrzne, potem najbliższy sąsiad.
+
+    fixed: numery konturów z wybranym początkiem, tych nie wolno zaczynać gdzie indziej."""
     n = len(polys)
     if n < 2 and not opt.get("best_start"):
         return polys
@@ -293,7 +347,9 @@ def order_polys(polys: list[np.ndarray], opt: dict, start=(0.0, 0.0), prio=None)
     pts, own, vert = [], [], []
     many = sum(len(q) for q in polys) * n > 4e8
     for i, q in enumerate(polys):
-        if closed[i] and best_start and not many:
+        if i in fixed:
+            k = np.array([0])
+        elif closed[i] and best_start and not many:
             k = np.arange(len(q) - 1)
         elif closed[i]:
             k = np.array([0])
@@ -414,6 +470,7 @@ def _layer_ops(doc, layer, cut: Cut, items, tol, start, warn) -> list[Op]:
                 base_angle = cut.angle + gi * cut.angle_inc
                 for ang in ((base_angle, base_angle + 90) if cut.crosshatch else (base_angle,)):
                     ps = 1 if cut.angle_inc else cut.passes
+                    kw["first_pass"] = gi
                     a180 = ang % 180
                     for grp_rings in groups:
                         if min(a180, 180 - a180) < 0.01:
@@ -443,25 +500,41 @@ def _layer_ops(doc, layer, cut: Cut, items, tol, start, warn) -> list[Op]:
         if doc.optimize.get("remove_overlaps"):
             polys = g.chain(g.remove_overlaps(polys), 0.02)
             prio_of = {}
-        polys = order_polys(polys, doc.optimize, start,
-                            [prio_of.get(id(q), 0) for q in polys] if prio_of else None)
-        if cut.lead_in or cut.lead_out or cut.overcut:
-            depth = g.nesting(polys)[0]
+        prio = [prio_of.get(id(q), 0) for q in polys] if prio_of else None
+        near = abs(cut.kerf) * 1.5 + 0.2                 # tyle mógł się odsunąć kontur od narysowanego
+        own = _assign(_marks("start", grp, flat), polys, near)
+        polys = [_start_at(q, *own[i][-1]) if i in own else q for i, q in enumerate(polys)]
+        fixed = {id(polys[i]) for i in own}
+        polys = order_polys(polys, doc.optimize, start, prio, set(own))
+        leads = cut.lead_in or cut.lead_out
+        if leads:
+            polys = [_start_mid_edge(q) if g.is_closed(q) and id(q) not in fixed else q for q in polys]
+        tabs = _assign(_marks("tabs", grp, flat), polys, near) if cut.tab_size > 0 else {}
+        auto = cut.tab_size > 0 and (cut.tabs or cut.tab_spacing > 0)
+        if leads or cut.overcut or tabs or auto:
+            depth = g.nesting(polys)[0] if leads else [0] * len(polys)
             new = []
-            for q, d in zip(polys, depth):
-                if g.is_closed(q):
-                    if cut.lead_in or cut.lead_out:
-                        q = _start_mid_edge(q)
+            for i, (q, d) in enumerate(zip(polys, depth)):
+                closed, L, gaps = g.is_closed(q), g.poly_len(q), []
+                if i in tabs:                            # ręczne mostki zastępują te z ustawień warstwy
+                    gaps = [g.nearest_on(q, *pt)[1] for pt in tabs[i]]
+                    if L < len(gaps) * cut.tab_size * 1.1:
+                        warn.append(tr("{a}: kontur jest za krótki na swoje mostki, zostanie wycięty bez nich.",
+                                       a=layer.title))
+                        gaps = []
+                elif auto and closed:
+                    n = _tab_count(q, cut)
+                    gaps = [(k + 0.5) * L / n for k in range(n)] if n and L >= n * cut.tab_size * 2 else []
+                gaps = _gaps(q, gaps, cut.tab_size, cut.lead_in if closed else 0.0, cut.overcut if closed else 0.0)
+                if closed:
                     if cut.overcut > 0:
                         extra = g.split_by_length(q, [(cut.overcut, 1e12)])
                         if extra:
                             q = np.vstack([q, extra[0][1:]])
-                    q = _leads(q, d % 2 == 0, cut.lead_in, cut.lead_out)
-                new.append(q)
+                    if leads:
+                        q = _leads(q, d % 2 == 0, cut.lead_in, cut.lead_out)
+                new += g.split_by_length(q, gaps) if gaps else [q]
             polys = new
-        if cut.tabs or cut.tab_spacing > 0:
-            polys = [p for q in polys for p in (_tabs(q, _tab_count(q, cut), cut.tab_size)
-                                                if g.is_closed(q) else [q])]
         if cut.perf:
             polys = [p for q in polys for p in _perforate(q, cut.perf_on, cut.perf_off)]
         ops.append(Op("vector", polys=polys, passes=cut.passes, **kw))
@@ -504,7 +577,7 @@ def _rapid_time(d: float, v: float, acc: float) -> float:
 
 
 def estimate(plan: Plan, dev, start=(0.0, 0.0)) -> dict:
-    cut_len = rapid = t = 0.0
+    cut_len = rapid = t = z = 0.0
     pos = start
     per_op = []
     for o in plan.ops:
@@ -541,6 +614,9 @@ def estimate(plan: Plan, dev, start=(0.0, 0.0)) -> dict:
             if o.rows:
                 r = o.rows[-1]
                 pos = (float(r.e[-1]), r.c) if o.kind == "hscan" else (r.c, float(r.e[-1]))
+        if zs := [z_depth(o, k) for k in range(max(1, o.passes))] if dev.job_z else []:
+            t += sum(abs(b - a) for a, b in zip([z, *zs], zs)) / max(0.1, dev.z_speed)
+            z = zs[-1]
         per_op.append(t - t0)
     return {"time": t, "cut": cut_len, "rapid": rapid, "per_op": per_op}
 

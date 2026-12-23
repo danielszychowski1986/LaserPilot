@@ -8,7 +8,7 @@ import time
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFileDialog, QFormLayout,
-                               QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+                               QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QPlainTextEdit, QProgressBar, QTableWidget, QTableWidgetItem,
                                QVBoxLayout, QWidget)
 
@@ -145,6 +145,40 @@ class LaserPanel(QWidget):
         self.state.setText(text)
         self.state.setStyleSheet(f"font-weight:600;padding:4px;border-radius:4px;color:#1c2530;"
                                  f"background:{color}")
+
+
+class HeadPos(QWidget):
+    """Położenie głowicy dużymi cyframi na pasku stanu, widoczne zawsze."""
+
+    def __init__(self):
+        super().__init__()
+        h = QHBoxLayout(self)
+        h.setContentsMargins(8, 0, 12, 0)
+        h.setSpacing(10)
+        self.cap = QLabel(tr("Głowica"))
+        h.addWidget(self.cap)
+        f = QFont("Consolas", 17)
+        f.setBold(True)
+        self.axes = {}
+        for k in "xyz":
+            q = QLabel()
+            q.setFont(f)
+            q.setMinimumWidth(q.fontMetrics().horizontalAdvance("X 1234.56"))
+            self.axes[k] = q
+            h.addWidget(q)
+        self.setToolTip(tr("Położenie głowicy od zera maszyny w milimetrach, odczytane ze sterownika. Zmienia się przy "
+                           "ruchu z panelu maszyny i z komputera. Głowicy przesuniętej ręką sterownik nie widzi."))
+        self.show_pos(None)
+
+    def set_device(self, d):
+        self.setVisible(d.can("motion"))
+        self.axes["z"].setVisible(d.has_z)
+        self.show_pos(None)
+
+    def show_pos(self, st):
+        for k, q in self.axes.items():
+            q.setText(f"{k.upper()} {st[k]:.2f}" if st and k in st else f"{k.upper()} —")
+            q.setEnabled(bool(st))
 
 
 class MovePanel(QWidget):

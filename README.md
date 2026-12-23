@@ -3,7 +3,7 @@
 
 Bezpłatny program dla Windows do projektowania, cięcia i grawerowania na laserach ze sterownikami **Ruida**, **GRBL** i **GCC LaserPro Spirit**. Powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest przyjazna w obsłudze i mówi po polsku. Czyta znaczniki druku zwykłą kamerą i przejmuje ustawienia z LightBurna. Po polsku i angielsku.
 
-Wersja 0.5.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
+Wersja 0.6.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
 
 > **Program został stworzony przy użyciu sztucznej inteligencji (AI).** Sprawdzono go na symulatorach sterowników, ale jeszcze nie na prawdziwej maszynie. Zacznij od pierwszego połączenia ([Ruida](#pierwsze-połączenie-z-maszyną-na-sterowniku-ruida), [GRBL](#obsługa-laserów-na-grbl), [GCC](#obsługa-lasera-gcc-laserpro-spirit)) i próby na odpadzie.
 
@@ -15,7 +15,7 @@ Wersja 0.5.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [f
 
 ## Uruchomienie
 
-1. Pobierz `LaserPilot-0.5.0-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
+1. Pobierz `LaserPilot-0.6.0-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
 2. Uruchom `LaserPilot.exe`. Niczego nie trzeba instalować. Plik exe musi zostać w swoim folderze, a na pulpicie umieść skrót do niego.
 
 Plik nie ma podpisu cyfrowego, więc Windows może przy pierwszym uruchomieniu pokazać ostrzeżenie SmartScreen.
@@ -42,17 +42,22 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 ### Cięcie i grawerowanie
 - 30 warstw w kolorach i 2 pomocnicze. Każda może mieć kilka podwarstw o różnych ustawieniach.
 - Tryby: linia, wypełnienie, wypełnienie offsetem i obraz.
-- **Linia:** kompensacja szczeliny, perforacja, mostki (stała liczba albo co podaną odległość), wejście i wyjście, zakładka, opóźnienie włączenia i wyłączenia.
+- **Linia:** kompensacja szczeliny, perforacja, wejście i wyjście, zakładka, opóźnienie włączenia i wyłączenia.
+- **Mostki:** stała liczba, co podaną odległość albo ustawione ręcznie na rysunku. Początek cięcia wybiera program lub przeciągasz go po konturze ([opis](#mostki-i-początek-cięcia)).
+- **Oś Z w trakcie pracy:** ostrość niżej na wybranej warstwie i z każdym przejściem ([opis](#oś-z-w-trakcie-pracy)).
 - **Wypełnienie:** odstęp linii, kąt i jego zmiana co przejście, kreskowanie krzyżowe, praca w jedną lub dwie strony, korekta przesunięcia przy skanowaniu.
 - **Obraz:** 11 metod: próg, Atkinson, Floyd-Steinberg, Jarvis, Stucki, Sierra, Bayer, raster, gazetowy, szum i skala szarości ze zmienną mocą.
 - Dopasowanie obrazu (jasność, kontrast, gamma), trasowanie na krzywe, przycinanie kształtem.
 - Biblioteka materiałów, test materiału i test odstępu linii.
 - Domyślne ustawienia warstw dla nowych projektów.
 - Podgląd ruchu głowicy z szacowanym czasem pracy.
+- Ciasne układanie części według obrysu, z obracaniem, na całym stole albo wewnątrz kształtu, np. resztki materiału ([opis](#układanie-części-na-materiale)).
 - Optymalizacja: najpierw kształty wewnętrzne, krótkie przejazdy, najlepszy punkt startu, usuwanie nakładających się linii, priorytet warstw.
 
 ### Sterowanie maszyną Ruida
-- Połączenie przez USB, Ethernet lub TCP. Start, pauza, STOP, postęp i pozycja głowicy.
+- Połączenie przez USB, Ethernet lub TCP. Start, pauza, STOP i postęp.
+- Pozycja głowicy stale widoczna dużymi cyframi na dole okna, także przy ruchu z panelu maszyny.
+- Od 1 do 4 laserów, każdy z własną mocą na warstwie.
 - Ramka prostokątna i po obrysie, ruch ręczny osiami X, Y i Z, zapamiętane pozycje, podjazd do wskazanego punktu.
 - Start od współrzędnych bezwzględnych, bieżącej pozycji albo początku użytkownika.
 - Pliki w pamięci sterownika, odczyt i zapis parametrów z kopią zapasową, obrotnica (uchwyt i rolki).
@@ -69,7 +74,7 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 - Automatyczna kalibracja, pomiar lub ręczne wpisanie offsetu plamki, ręczna korekta linii cięcia.
 - Wstawianie znaczników i PDF do druku w skali 1:1, praca na kolejnych arkuszach.
 - Skan stołu kamerą i obrysowanie konturów wydruku bez znaczników.
-- Kamera nad stołem jako podkład do rozmieszczania projektu.
+- Kamera nad stołem jako podkład do rozmieszczania projektu, także z obiektywem szerokokątnym ([opis](#kamera-nad-stołem-z-obiektywem-szerokokątnym)).
 - „Drukuj i tnij” bez kamery, z dwoma znacznikami wskazanymi głowicą.
 - [Uchwyt kamery do druku 3D](uchwyt-kamery/README.md) na tubusy 16–40 mm, pliki STL i STEP.
 
@@ -97,7 +102,8 @@ Z innego komputera przenieś plik i kliknij **Dodaj pliki** (albo przeciągnij g
 
 - Pozycja z uwagą „zastąpi Twoje ustawienie” ma w bibliotece tę samą nazwę, ale inne wartości. Poprzednia biblioteka zostaje w pliku `materialy-przed-importem.json`.
 - Biblioteka jest wspólna dla wszystkich maszyn, a ustawienia z Ruidy nie pasują do GCC ani do lasera diodowego. Wpisz dopisek, np. „Ruida”, i trafi on do nazw materiałów.
-- Kolumna **Uwagi** mówi, czego nie da się przenieść, np. osi Z, trybu punktowego albo ręcznie ustawionych mostków.
+- Kolumna **Uwagi** mówi, czego nie da się przenieść, np. trybu punktowego albo ręcznie ustawionych mostków.
+- Przesunięcie i zmiana Z co przejście są przenoszone. LightBurn może liczyć kierunek osi Z odwrotnie, dlatego sprawdź znak przed pierwszym zadaniem.
 - Nie są przenoszone: kalibracja kamery, makra, skróty klawiszowe i biblioteki grafik.
 - Po imporcie zrób próbę na odpadzie. Odczytu pakietów `.lbzip`, plików `.lbdev` i tabeli korekty skanu nie sprawdzono na prawdziwych plikach, bo ich format nie jest opisany.
 
@@ -116,6 +122,53 @@ Program sprawdzono tylko z symulatorem sterownika. Zanim wytniesz cokolwiek:
 Przed zmianą parametrów sterownika zrób ich kopię: **Laser → Parametry sterownika → Zapisz kopię**.
 
 **STOP**: czerwony przycisk albo `Ctrl+Pauza` w dowolnym oknie programu. Nie zastępuje wyłącznika awaryjnego na maszynie.
+
+## Oś Z w trakcie pracy
+
+Wystarczy stół albo głowica na zwykłym silniku krokowym, podłączonym do osi Z sterownika. Serwo ani czytnik pozycji nie są potrzebne. Działa na Ruidzie i GRBL.
+
+1. W **Laser → Urządzenia → Maszyna** zaznacz **Oś Z** i wybierz, czy porusza stołem, czy głowicą.
+2. W panelu **Ruch** naciśnij **Z+** z małym krokiem. Stół lub głowica mają ruszyć **w górę**. Jeśli ruszają w dół, zaznacz **odwróć kierunek Z**.
+3. Ustaw **Limit ruchu Z w zadaniu** tak, żeby głowica nie mogła w nic uderzyć. Zadanie, które chce przesunąć oś dalej, nie zostanie uruchomione.
+4. Ustaw ostrość na powierzchni materiału.
+5. W ustawieniach warstwy wpisz **Przesunięcie Z** (o ile niżej ma być ostrość) albo **Zmiana Z co przejście**. Przykład: sklejka 9 mm w 3 przejściach, zmiana 3 mm.
+
+Laser gaśnie na czas ruchu osi, a po zadaniu oś wraca na wysokość startową. Po STOP może zostać na innej wysokości i program o tym przypomni.
+
+**Nie sprawdzono tego jeszcze na prawdziwej maszynie.** Pierwszą próbę zrób z wyłączonym laserem, bez materiału i z małym przesunięciem, np. 1 mm. Po autofokusie niektóre sterowniki mogą nie pozwolić zjechać poniżej zera osi Z.
+
+## Mostki i początek cięcia
+
+Narzędzie **Mostki i początek cięcia** jest na lewym pasku (`Ctrl+M`).
+
+![Mostki i początek cięcia na rysunku](zrzuty/mostki.png)
+
+- Kliknij linię, aby dodać mostek. Przeciągnij go, aby przesunąć, a kliknij, aby usunąć.
+- **Rozłóż równo** ustawia podaną liczbę mostków na każdym konturze zaznaczenia, a potem możesz je poprawić.
+- Zielona strzałka pokazuje początek i kierunek cięcia. Przeciągnij ją w wybrane miejsce, dwuklik przywraca wybór programu.
+- Szerokość mostka ustawiasz w warstwie. Kontur z ręcznymi mostkami nie dostaje automatycznych.
+
+Mostki przesuwają się, obracają i kopiują razem z kształtem i zapisują się w projekcie.
+
+## Układanie części na materiale
+
+**Rozmieść → Ułóż ciasno na stole** układa zaznaczone kształty, a bez zaznaczenia wszystkie.
+
+- Otwory i napisy przesuwają się razem ze swoją częścią. Zablokowane kształty zostają na miejscu i są omijane.
+- Obracanie **co 180°** zachowuje kierunek słojów, **co 90°** i mniej daje zwykle ciaśniejszy układ.
+- Żeby ułożyć części na resztce materiału, narysuj jej obrys, zaznacz części, a obrys na końcu, i wybierz **wewnątrz ostatnio zaznaczonego kształtu**.
+- Części, które się nie zmieściły, leżą obok stołu i są zaznaczone.
+
+## Kamera nad stołem z obiektywem szerokokątnym
+
+Korekcja jest potrzebna tylko wtedy, gdy proste krawędzie stołu wychodzą na obrazie wygięte.
+
+1. **Laser → Kamera nad stołem → Plansza do druku**. Wydrukuj szachownicę w dowolnej skali i przyklej na płaską, sztywną płytę.
+2. Włącz kamerę i kliknij **Zbieraj zdjęcia planszy**. Kładź planszę w różnych miejscach, także przy brzegach i w rogach obrazu, i za każdym razem poczekaj na dźwięk.
+3. Po kilkunastu zdjęciach program sam policzy korekcję. Możesz też kliknąć **Oblicz korekcję** wcześniej, od 6 zdjęć.
+4. Kliknij **Kalibruj** i wskaż cztery znaczniki na stole.
+
+Obraz jest dokładny na wysokości, na której leżały znaczniki. Przy grubym materiale połóż je na jego powierzchni. Korekcję sprawdzono na sztucznych zdjęciach, jeszcze nie na prawdziwej kamerze.
 
 ## Obsługa laserów na GRBL
 
@@ -211,18 +264,16 @@ Dla Ruidy obsługiwane są trzy znane warianty kodowania (644x / 844x / 6332, 63
 
 ## Czego brakuje względem LightBurna
 
-- zmiany wysokości osi Z w trakcie zadania (Z działa tylko ręcznie),
-- laserów 3 i 4,
-- automatycznego upakowania kształtów o dowolnym obrysie (jest układanie prostokątami),
-- soczewki szerokokątnej w kalibracji kamery nad stołem (jest korekcja perspektywy z 4 punktów),
-- przeciągania punktu startu na konturze i ręcznego rozmieszczania mostków,
-- sterowników innych niż Ruida, GRBL i GCC LaserPro Spirit.
+- sterowników innych niż Ruida, GRBL i GCC LaserPro Spirit,
+- importu ręcznie ustawionych mostków z projektów LightBurna.
+
+Zmiana osi Z w trakcie zadania oraz lasery 3 i 4 działają na symulatorze, ale nie sprawdzono ich jeszcze na maszynie.
 
 Względem sterownika wizyjnego RDV6445G brakuje rozpoznawania dowolnego wzoru zamiast znacznika oraz arkuszy, na których każdy element ma własne znaczniki.
 
 ## Kolejne wersje
 
-Następna wersja, 0.6.0, doda sterownik M2 Nano (lasery K40). Cały plan: [PLANY.md](PLANY.md).
+Następna wersja, 0.7.0, doda sterownik M2 Nano (lasery K40). Cały plan: [PLANY.md](PLANY.md).
 
 ## Licencja
 

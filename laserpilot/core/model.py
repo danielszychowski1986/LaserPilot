@@ -47,7 +47,15 @@ class Cut:
     laser2: bool = False
     max_power2: float = 30.0
     min_power2: float = 15.0
+    laser3: bool = False
+    max_power3: float = 30.0
+    min_power3: float = 15.0
+    laser4: bool = False
+    max_power4: float = 30.0
+    min_power4: float = 15.0
     passes: int = 1
+    z_offset: float = 0.0              # ognisko niżej o tyle mm (w głąb materiału)
+    z_step: float = 0.0                # i jeszcze niżej z każdym przejściem
     air: bool = True
     ppi: int = 400                     # impulsy na cal (tylko GCC)
     const_power: bool = False          # stała moc M3 zamiast dynamicznej M4 (tylko GRBL)
@@ -82,6 +90,12 @@ class Cut:
         ok = {f.name for f in fields(cls)}
         return cls(**{k: v for k, v in d.items() if k in ok})
 
+    def laser(self, n: int) -> tuple[bool, float, float]:
+        """Laser n (1-4): czy włączony, moc minimalna i maksymalna."""
+        k = "" if n == 1 else str(n)
+        a, b = getattr(self, "min_power" + k), getattr(self, "max_power" + k)
+        return getattr(self, f"laser{n}"), min(a, b), max(a, b)
+
 
 @dataclass
 class Layer:
@@ -108,6 +122,9 @@ class Layer:
     def from_dict(cls, d: dict) -> "Layer":
         return cls(d["index"], [Cut.from_dict(c) for c in d["cuts"]] or [Cut()], d.get("name", ""),
                    d.get("output", True), d.get("show", True), d.get("priority", 0))
+
+
+MARKS = ("tabs", "start")               # ręczne mostki i początki cięcia: punkty na konturze w układzie kształtu
 
 
 class Shape:
@@ -184,6 +201,20 @@ class Shape:
         self.p = {**self.p, **kw}
         self._cache = None
 
+    def set_marks(self, kind: str, pts) -> None:
+        """Mostki albo punkty startu (układ kształtu). Nie zmieniają obrysu, więc pamięć podręczna zostaje."""
+        p = {k: v for k, v in self.p.items() if k != kind}
+        if pts:
+            p[kind] = tuple((float(x), float(y)) for x, y in pts)
+        self.p = p
+
+    def take_marks(self, src: "Shape", m=g.IDENT) -> "Shape":
+        """Przejmuje mostki i punkty startu z kształtu, z którego powstał ten."""
+        for k in MARKS:
+            if src.p.get(k):
+                self.set_marks(k, [g.apply(m, *q) for q in src.p[k]])
+        return self
+
     def world_path(self):
         return g.transform_path(self.path(), self.m)
 
@@ -240,6 +271,8 @@ class Shape:
                 v = base64.b64decode(v[4:])
             elif k == "path":
                 v = tuple((bool(c), tuple(st), tuple(tuple(s) for s in segs)) for c, st, segs in v)
+            elif k in MARKS:
+                v = tuple((float(q[0]), float(q[1])) for q in v)
             p[k] = v
         return cls(d["kind"], d.get("layer", 0), d.get("m", g.IDENT), p,
                    [cls.from_dict(c) for c in d.get("children", [])], d.get("locked", False),

@@ -1,5 +1,23 @@
 # Zmiany
 
+## 0.6.0 (23 grudnia 2026)
+
+Sprawdzone na symulatorach i sztucznych zdjęciach, jeszcze nie na prawdziwej maszynie.
+
+**Nowe**
+- **Oś Z w trakcie zadania** (Ruida i GRBL): przesunięcie ostrości na warstwie i zmiana z każdym przejściem, limit ruchu,
+  powrót na wysokość startową i ostrzeżenie po STOP.
+- **Pozycja głowicy** stale widoczna dużymi cyframi na dole okna, także przy ruchu z panelu maszyny.
+- **Lasery 3 i 4** na sterownikach Ruida, każdy z własną mocą na warstwie.
+- **Ręczne mostki i początek cięcia**: nowe narzędzie `Ctrl+M`, przeciąganie po konturze i równe rozkładanie.
+- **Układanie części według obrysu**, z obracaniem, omijaniem zablokowanych kształtów i układaniem wewnątrz kształtu.
+- **Korekcja obiektywu szerokokątnego** w kamerze nad stołem, z planszą do wydrukowania.
+- Import przesunięcia Z i zmiany Z co przejście z LightBurna.
+
+**Poprawione**
+- Na maszynach z dwoma laserami drugi laser nie był włączany w zadaniu, mimo że był zaznaczony w warstwie.
+- Kamera nad stołem: podkład nie przesuwa się już, gdy kamera zmieni rozdzielczość po kalibracji.
+
 ## 0.5.0 (23 grudnia 2026)
 
 **Nowe**

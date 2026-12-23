@@ -357,7 +357,7 @@ def test_switching_machine_changes_ui(win, qapp):
 def test_speed_is_not_rounded_by_opening_editor(win):
     from laserpilot.ui.layers import CutEditor
     la = win.canvas.doc.layer(0)
-    d = CutEditor(win, la, False, False, win.settings.device)
+    d = CutEditor(win, la, False, win.settings.device)
     d.accept()
     assert d.layer.cuts[0].speed == 30                         # 1,97 %, na ekranie 2 %
     f = d.tabs.widget(0).f

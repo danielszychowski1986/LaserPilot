@@ -565,7 +565,7 @@ def test_interface_for_grbl(win, qapp):
     d = win.settings.device
     assert "G-code" in win.acts["save_rd"].text() and win.acts["params"].isEnabled() and not win.acts["files"].isEnabled()
     assert not win.move_panel.unl.isHidden() and win.layers.pmin.isHidden()
-    f = CutForm(Cut(), False, False, d)
+    f = CutForm(Cut(), False, d)
     assert not f.f["const_power"].isHidden() and not f.f["on_delay"].isEnabled() and f.f["ppi"].isHidden()
     f.f["const_power"].setChecked(True)
     assert f.cut.const_power and f.f["on_delay"].isEnabled()

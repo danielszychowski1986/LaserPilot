@@ -19,6 +19,8 @@ _P = {
     "select": '<path d="M5 3l14 9-6 1.5L10 20z" fill="#33415c"/>',
     "node": '<path d="M5 19C5 8 19 16 19 5"/><rect x="3" y="17" width="4" height="4" fill="#fff"/>'
             '<rect x="17" y="3" width="4" height="4" fill="#fff"/>',
+    "tabs": '<path d="M4 15V6h16v12h-6M10 18H4"/><path d="M10 18h4" stroke="#ff7a00" stroke-width="3.5"/>'
+            '<path d="M8 3l5 3-5 3z" fill="#2fbf5b" stroke="#12813a"/>',
     "line": '<path d="M4 19L10 7l5 8 5-10"/>',
     "rect": '<rect x="4" y="6" width="16" height="12"/>',
     "ellipse": '<ellipse cx="12" cy="12" rx="9" ry="7"/>',

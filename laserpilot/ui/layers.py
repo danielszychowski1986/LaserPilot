@@ -22,7 +22,7 @@ from .widgets import (Combo, Form, Int, Num, SpeedNum, ask, button, on_change, r
 class CutForm(QWidget):
     """Pola jednej podwarstwy."""
 
-    def __init__(self, cut: Cut, laser2: bool, has_image: bool, dev=None):
+    def __init__(self, cut: Cut, has_image: bool, dev=None):
         super().__init__()
         self.cut = cut
         self.f: dict[str, QWidget] = {}
@@ -52,12 +52,22 @@ class CutForm(QWidget):
         self._add(f, "passes", tr("Liczba przejść"), Int(1, 1, 200))
         self._add(f, "air", tr("Nadmuch"), QCheckBox(tr("włączony")))
         self._add(f, "output", tr("Wyjście"), QCheckBox(tr("wykonuj tę podwarstwę")))
-        if laser2:
-            f = self._group(tr("Drugi laser"), left)
-            self._add(f, "laser1", tr("Laser 1"), QCheckBox(tr("włączony")))
-            self._add(f, "laser2", tr("Laser 2"), QCheckBox(tr("włączony")))
-            self._add(f, "max_power2", tr("Moc maks. 2"), Num(0, 0, 100, 1, 1, " %"))
-            self._add(f, "min_power2", tr("Moc min. 2"), Num(0, 0, 100, 1, 1, " %"))
+        self._add(f, "z_offset", tr("Przesunięcie Z"), Num(0, -100, 100, 2, 0.5, " mm", tr(
+            "O ile niżej ma być ostrość na tej warstwie (plus = w głąb materiału). Po warstwie oś wraca.")))
+        self._add(f, "z_step", tr("Zmiana Z co przejście"), Num(0, -50, 50, 2, 0.5, " mm", tr(
+            "O tyle niżej schodzi ostrość z każdym kolejnym przejściem. Przykład: sklejka 9 mm w 3 przejściach, "
+            "wpisz 3 mm.")))
+        for k in ("z_offset", "z_step"):
+            f.setRowVisible(self.f[k], dev is not None and dev.job_z)
+        n = min(4, dev.lasers) if dev is not None and dev.kind == "ruida" else 1
+        if n > 1 or not cut.laser1:
+            f = self._group(tr("Lasery") if n > 1 else tr("Laser"), left)
+            for i in range(1, n + 1):
+                self._add(f, f"laser{i}", tr("Laser {a}", a=i), QCheckBox(tr("włączony")))
+                if i > 1:
+                    pw = [Num(0, 0, 100, 1, 1, " %") for _ in "ab"]
+                    self.f[f"max_power{i}"], self.f[f"min_power{i}"] = pw
+                    f.addRow(tr("  moc maks. / min."), row(*pw))
         left.addStretch()
 
         f = self.line_box = self._group(tr("Linia"), right)
@@ -67,7 +77,9 @@ class CutForm(QWidget):
         self._add(f, "perf", tr("Perforacja"), QCheckBox(tr("włączona")))
         self._add(f, "perf_on", tr("  cięcie"), Num(1, 0.01, 1000, 2, 0.5, " mm"))
         self._add(f, "perf_off", tr("  przerwa"), Num(1, 0.01, 1000, 2, 0.5, " mm"))
-        self._add(f, "tabs", tr("Mostki na kształt"), Int(0, 0, 100))
+        self._add(f, "tabs", tr("Mostki na kształt"), Int(0, 0, 100, tip=tr(
+            "Rozkładane równo przez program. Mostki w wybranych miejscach ustawisz narzędziem „Mostki i początek "
+            "cięcia”; na takim konturze ta liczba nie obowiązuje.")))
         self._add(f, "tab_spacing", tr("  albo mostek co"), Num(0, 0, 10000, 1, 10, " mm", tr(
             "Odstęp mostków wzdłuż obwodu. 0 = stała liczba mostków na kształt.")))
         self._add(f, "tab_size", tr("  szerokość mostka"), Num(0.5, 0.05, 50, 2, 0.1, " mm"))
@@ -123,21 +135,25 @@ class CutForm(QWidget):
         for k in ("perf_on", "perf_off"):
             self.f[k].setEnabled(self.cut.perf)
         self.f["tabs"].setEnabled(self.cut.tab_spacing <= 0)
-        self.f["tab_size"].setEnabled(self.cut.tabs > 0 or self.cut.tab_spacing > 0)
         for k in ("bidir", "crosshatch", "angle", "angle_inc", "fill_group"):
             self.f[k].setEnabled(m != "offset")
         for k in ("on_delay", "off_delay"):
             self.f[k].setEnabled(not self.grbl or self.cut.const_power)
         for k in ("halftone_lpi", "halftone_angle"):
             self.f[k].setEnabled(self.cut.dither in ("halftone", "newsprint"))
+        self.f["z_step"].setEnabled(self.cut.passes > 1)
+        for i in (2, 3, 4):
+            for k in ("max_power", "min_power"):
+                if f"{k}{i}" in self.f:
+                    self.f[f"{k}{i}"].setEnabled(getattr(self.cut, f"laser{i}"))
 
 
 class CutEditor(QDialog):
-    def __init__(self, parent, layer, laser2=False, has_image=False, dev=None, on_default=None):
+    def __init__(self, parent, layer, has_image=False, dev=None, on_default=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Ustawienia cięcia - {a}", a=layer.title))
         self.layer = copy.deepcopy(layer)
-        self.laser2, self.has_image, self.dev = laser2, has_image, dev
+        self.has_image, self.dev = has_image, dev
         v = QVBoxLayout(self)
         self.name = QLineEdit(layer.name)
         self.name.setPlaceholderText(layer.title)
@@ -159,7 +175,7 @@ class CutEditor(QDialog):
     def _fill(self, cur=0):
         self.tabs.clear()
         for i, c in enumerate(self.layer.cuts):
-            self.tabs.addTab(CutForm(c, self.laser2, self.has_image, self.dev), f"{i + 1}. {MODES[c.mode]}")
+            self.tabs.addTab(CutForm(c, self.has_image, self.dev), f"{i + 1}. {MODES[c.mode]}")
         self.tabs.setCurrentIndex(cur)
 
     def _default(self):
@@ -344,7 +360,7 @@ class LayersPanel(QWidget):
             return
         img = any(s.kind == "image" and s.layer == i for sh in self.doc.shapes for s, _ in sh.leaves())
         dev = self.win.settings.device
-        d = CutEditor(self, self.doc.layer(i), dev.laser2 and dev.kind == "ruida", img, dev,
+        d = CutEditor(self, self.doc.layer(i), img, dev,
                       self.win.set_default_layer)
         if d.exec():
             self.doc.checkpoint()

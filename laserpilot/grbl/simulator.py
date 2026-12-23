@@ -25,6 +25,7 @@ class GrblSim:
                          130: bed[0], 131: bed[1], 132: 50}
         self.trace: list[tuple] = []     # wypalone odcinki: x0, y0, x1, y1 [µm od rogu stołu]
         self.power: list[float] = []     # moc S każdego z nich
+        self.z_at: list[float] = []      # wysokość osi Z każdego z nich [mm]
         self.moves: list[tuple] = []     # wszystkie ruchy: x0, y0, x1, y1, S, prędkość mm/min [mm]
         self.lines: list[str] = []
         self.overflow, self.burned_still, self.jobs_done, self.air = False, 0.0, 0, ""
@@ -171,6 +172,7 @@ class GrblSim:
             if s > 0 and len(self.trace) < 100_000:
                 self.trace.append(tuple(round((q - k) * 1000) for q, k in zip((a[0], a[1], e[0], e[1]), c * 2)))
                 self.power.append(s)
+                self.z_at.append(a[2])
         elif s > 0:
             self.burned_still += T
         b["done"] = 0.0

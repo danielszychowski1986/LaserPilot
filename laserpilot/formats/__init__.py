@@ -78,9 +78,13 @@ def load_rd(path: str, dev):
             polys.append(m)
         path_ = tuple(s for q in polys for s in g.path_from_points(q, g.is_closed(q)))
         shapes.append(Shape.path_shape(path_, i))
+        on = la.mask or 1
         layers[i] = Layer(i, [Cut(mode="line", speed=la.speed, max_power=la.pmax,
                                   min_power=la.pmin, max_power2=la.pmax2, min_power2=la.pmin2,
-                                  laser2=la.pmax2 > 0, air=la.air)])
+                                  max_power3=la.pmax3, min_power3=la.pmin3, max_power4=la.pmax4,
+                                  min_power4=la.pmin4, laser1=bool(on & 1), laser2=bool(on & 2),
+                                  laser3=bool(on & 4), laser4=bool(on & 8), air=la.air,
+                                  z_offset=d.z_machine(la.z) if d.job_z else 0.0)])
     return shapes, layers
 
 

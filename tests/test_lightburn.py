@@ -68,6 +68,13 @@ def test_reports_what_is_lost(kw, word):
     assert word in " ".join(cut(**kw)[1])
 
 
+def test_z_axis_settings_are_imported():
+    c, lost = cut(zOffset="-1.5", zPerPass="3", numPasses="2")
+    assert (c.z_offset, c.z_step, c.passes) == (-1.5, 3, 2) and "kierunek osi Z" in " ".join(lost)
+    c, lost = cut()
+    assert (c.z_offset, c.z_step) == (0, 0) and "osi Z" not in " ".join(lost)
+
+
 def test_bad_values_do_not_break():
     c, _ = cut("Cos", speed="nan", maxPower="250", minPower="-4", numPasses="x", interval="0")
     assert (c.mode, c.speed, c.max_power, c.min_power, c.passes, c.interval) == ("line", 100, 100, 0, 1, 0.1)

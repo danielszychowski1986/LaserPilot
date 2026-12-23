@@ -13,9 +13,9 @@ from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QInputDia
 
 from .. import APP_NAME, __version__, drivers, i18n
 from ..core import geometry as g
-from ..core import ops
+from ..core import nest, ops
 from ..core.devices import Settings, adopt_grbl, config_dir
-from ..core.job import JobError, JobOptions
+from ..core.job import JobError, JobOptions, z_moves
 from ..core.model import TOOL_BASE, Cut, Document, Layer, Shape
 from ..core.planner import build_plan
 from ..core.vision import design_marks
@@ -30,7 +30,7 @@ from . import dialogs as dlg
 from . import theme
 from .about import AboutDialog
 from .canvas import Canvas
-from .control import Console, FilesDialog, LaserPanel, MovePanel, ParamsDialog
+from .control import Console, FilesDialog, HeadPos, LaserPanel, MovePanel, ParamsDialog
 from .layers import LayersPanel, MaterialPanel, Palette
 from .lbimport import LightBurnImport
 from .machine import Machine
@@ -69,6 +69,8 @@ class MainWindow(QMainWindow):
                             | QMainWindow.DockOption.AnimatedDocks)
         self.pnc: dict = {}
         self.vis = MarkJob()
+        self._z_job = False
+        self._z_start = self._z_lost = None          # wysokość osi Z przed zadaniem i przed zadaniem przerwanym
         self.clip: list[Shape] = []
         self._busy = False
         self._wins = []
@@ -153,6 +155,7 @@ class MainWindow(QMainWindow):
         grp = QActionGroup(self)
         self.tools = {}
         for k, t, s in (("select", tr("Zaznaczanie"), "Esc"), ("node", tr("Edycja węzłów"), "Ctrl+`"),
+                        ("tabs", tr("Mostki i początek cięcia"), "Ctrl+M"),
                         ("line", tr("Linie"), "Ctrl+L"), ("rect", tr("Prostokąt"), "Ctrl+R"),
                         ("ellipse", tr("Elipsa"), "Ctrl+E"), ("polygon", tr("Wielokąt / gwiazda"), "Ctrl+P"),
                         ("text", tr("Tekst"), "Ctrl+T"), ("measure", tr("Miarka"), "Alt+M"),
@@ -262,7 +265,7 @@ class MainWindow(QMainWindow):
         self.optbar = QToolBar(tr("Opcje narzędzia"))
         self.optbar.setObjectName("tb_opcje")
         self.addToolBar(self.optbar)
-        bar(tr("Narzędzia"), "tb_narz", ["t_select", "t_node", "t_line", "t_rect", "t_ellipse", "t_polygon",
+        bar(tr("Narzędzia"), "tb_narz", ["t_select", "t_node", "t_tabs", "t_line", "t_rect", "t_ellipse", "t_polygon",
                                     "t_text", "t_measure", "t_laser", None, "offset", "union", "subtract",
                                     "intersect", None, "array", "circ"], Qt.ToolBarArea.LeftToolBarArea)
 
@@ -305,6 +308,8 @@ class MainWindow(QMainWindow):
         self.coord = QLabel("")
         self.coord.setMinimumWidth(170)
         self.hint = QLabel("")
+        self.head = HeadPos()
+        self.statusBar().addWidget(self.head)
         self.statusBar().addWidget(self.hint, 1)
         self.statusBar().addPermanentWidget(self.coord)
         self._arranged = False
@@ -408,6 +413,23 @@ class MainWindow(QMainWindow):
             b.addWidget(w)
             b.addWidget(QLabel(tr(" Gwiazda (0 = brak) ")))
             b.addWidget(s)
+        elif t == "tabs":
+            n = Int(self._tabs_n, 1, 100)
+            on_change(n, lambda: setattr(self, "_tabs_n", n.value()))
+            b.addWidget(QLabel(tr(" Mostków na kontur ")))
+            b.addWidget(n)
+            b.addWidget(button(tr("Rozłóż równo"), fn=self.spread_tabs))
+            b.addWidget(button(tr("Usuń mostki"), fn=lambda: self.canvas.clear_marks("tabs")))
+            b.addWidget(button(tr("Początek wybierze program"), fn=lambda: self.canvas.clear_marks("start")))
+
+    _tabs_n = 4
+
+    def spread_tabs(self):
+        c = self.canvas
+        if not c.sel:
+            self.say(tr("Najpierw zaznacz kształty, które mają dostać mostki."))
+        elif not c.spread_tabs(self._tabs_n):
+            self.say(tr("Zaznaczenie nie ma zamkniętych konturów."))
 
     def pick_layer(self, i):
         c = self.canvas
@@ -992,14 +1014,54 @@ class MainWindow(QMainWindow):
         self._each(g.translate(q[0] - x, q[1] - y))
 
     def pack(self):
-        v, ok = QInputDialog.getDouble(self, tr("Ułóż ciasno"), tr("Odstęp między elementami [mm]:"), 2, 0, 500, 2)
-        if ok:
-            c, d = self.canvas, self.settings.device
+        c, d = self.canvas, self.settings.device
+        if self._busy or not (o := dlg.pack_dialog(self)):
+            return
+        shapes = [s for s in c.sel or c.doc.shapes if not s.locked
+                  and (c.sel or any(q.layer < TOOL_BASE for q, _ in s.leaves()))]
+        if o["how"] == "rect":
+            if not shapes:
+                self.say(tr("Nie ma czego układać."))
+                return
             c.doc.checkpoint()
-            n = ops.pack(c.sel or c.doc.shapes, d.width, d.height, v)
+            n = ops.pack(shapes, d.width, d.height, o["gap"])
             c.doc_changed()
             if n:
                 warn(self, tr("Nie zmieściło się elementów: {n}", n=n))
+            return
+        room = None
+        if o["where"] == "last":
+            room = shapes.pop() if len(shapes) > 1 else None
+            if room is None or not ops.rings_of(room):
+                warn(self, tr("Zaznacz części, a na końcu zamknięty kształt, w którym mają się zmieścić."))
+                return
+        if not shapes:
+            self.say(tr("Nie ma czego układać."))
+            return
+        fixed = [s for s in c.doc.shapes if s.locked and s not in shapes and s is not room]
+        for s in (*shapes, *fixed, *([room] if room else ())):      # czcionki tylko w wątku okna
+            for q, _ in s.leaves():
+                q.path()
+        area = (0.0, 0.0, d.width, d.height)
+
+        def work():
+            parts = nest.parts_of(shapes)
+            hole = nest.parts_of([room])[0].outline if room else None
+            n = nest.Nester(parts, area, o["gap"], o["margin"], nest.ANGLES[o["rotate"]], d.origin_right, d.origin_front,
+                            [p.outline for p in nest.parts_of(fixed)], hole)
+            return n.solve(o["seconds"])
+        r = self.background(tr("Układam części..."), work)
+        c.doc.checkpoint()
+        for q in r.placed:
+            for s in q.part.shapes:
+                s.transform(q.matrix())
+        nest.set_aside(r.left, area, d.origin_front)
+        c.doc_changed()
+        c.selection_changed.emit()
+        self.say(tr("Ułożono części: {a}. Zajęty pas ma {b:.0f} mm głębokości.", a=len(r.placed), b=r.depth))
+        if r.left:
+            c.set_selection([s for p in r.left for s in p.shapes])
+            warn(self, tr("Nie zmieściło się części: {n}. Leżą obok stołu i są zaznaczone.", n=len(r.left)))
 
     def grid_array(self):
         if o := dlg.grid_array(self):
@@ -1267,10 +1329,14 @@ class MainWindow(QMainWindow):
                 raise JobError(tr("Projekt wychodzi poza pole robocze maszyny.")
                                + ("" if self.canvas.doc.start_from == "absolute" else
                                   tr(" Przesuń głowicę albo zmień punkt początku zadania.")))
-            hot = max(max(o.cut.max_power if o.cut.laser1 else 0,
-                          o.cut.max_power2 if o.cut.laser2 and d.laser2 else 0) * o.power_scale
-                      for o in plan.ops)
+            hot = max((o.cut.laser(n)[2] * o.power_scale for o in plan.ops
+                       for n in range(1, (d.lasers if d.kind == "ruida" else 1) + 1) if o.cut.laser(n)[0]), default=0)
             notes = list(plan.warnings)
+            self._z_job = live and z_moves(plan, d) is not None
+            if self._z_job and (left := self._z_left()):
+                notes.append(tr("Po przerwanym zadaniu oś Z stoi na {a:.2f} mm, a przed nim stała na {b:.2f} mm. "
+                                "Najpierw ustaw ją z powrotem w panelu Ruch albo ustaw ostrość na nowo.",
+                                a=left[0], b=left[1]))
             if hot > d.max_power + 1e-6:
                 notes.append(tr("Moc {hot:g} % przekracza limit {a:g} % ustawiony dla tej maszyny "
                                 "(praca na pełnej mocy skraca życie rury).", hot=hot, a=d.max_power))
@@ -1293,6 +1359,13 @@ class MainWindow(QMainWindow):
             warn(self, str(e))
             return None
 
+    def _z_left(self):
+        """(wysokość teraz, wysokość przed przerwanym zadaniem), jeśli oś Z została w innym miejscu."""
+        now = self.machine.last.get("z")
+        if self._z_lost is None or now is None or abs(now - self._z_lost) < 0.05:
+            return None
+        return now, self._z_lost
+
     def _ready(self) -> bool:
         if not self.machine.is_connected:
             warn(self, tr("Najpierw połącz się ze sterownikiem."))
@@ -1307,6 +1380,7 @@ class MainWindow(QMainWindow):
             return
         cmds = self.make_job(True)
         if cmds:
+            self._z_start, self._z_lost = self.machine.last.get("z") if self._z_job else None, None
             self.machine.run_job(cmds, self._short_name(), self._at)
             self.vis.used = self.vis.on
             self._advance()
@@ -1326,7 +1400,12 @@ class MainWindow(QMainWindow):
 
     def stop_job(self):
         if self.machine.is_connected:
+            work = self.machine.busy or self.machine.last.get("running") or self.machine.last.get("paused")
             self.machine.stop()
+            if work and self._z_start is not None:
+                self._z_lost = self._z_start
+                self.say(tr("Oś Z mogła zatrzymać się w połowie drogi. Przed zadaniem stała na {a:.2f} mm, sprawdź ją "
+                            "przed następnym.", a=self._z_start))
 
     def frame_job(self, rubber):
         if not self._ready():
@@ -1477,6 +1556,7 @@ class MainWindow(QMainWindow):
         self.info = {}
         self._abilities()
         self.move_panel.load()
+        self._z_start = self._z_lost = None
         self.canvas.laser_pos = None
         self.canvas.fit()
         self.numbers.refresh()
@@ -1494,6 +1574,7 @@ class MainWindow(QMainWindow):
                                      else tr("Zapisz plik G-code...") if d.kind == "grbl"
                                      else tr("Zapisz plik RD..."))
         self.acts["start"].setText(tr("Wyślij do maszyny") if d.kind == "gcc" else tr("Start"))
+        self.head.set_device(d)
         self.layers.device_changed()
         self.console.device_changed()
         self.materials.refresh()
@@ -1582,6 +1663,7 @@ class MainWindow(QMainWindow):
         self.panel.set_state(why or tr("Rozłączony"))
         self.panel.bar.hide()
         self.canvas.laser_pos = None
+        self.head.show_pos(None)
         self.canvas.update()
         if why:
             self.console.add(why)
@@ -1590,6 +1672,7 @@ class MainWindow(QMainWindow):
         self.canvas.laser_pos = self.settings.device.from_machine(st["x"], st["y"])
         self.canvas.update()
         self.move_panel.show_pos(st)
+        self.head.show_pos(st)
         self.panel.pause.setText(tr("Wznów") if st["paused"] else tr("Pauza"))
         if st.get("alarm"):
             self.panel.set_state(tr("Zablokowana: {a}. Zbazuj ją albo odblokuj w panelu Ruch.",

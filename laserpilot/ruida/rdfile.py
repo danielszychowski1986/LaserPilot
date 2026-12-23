@@ -9,7 +9,7 @@ import numpy as np
 from ..i18n import tr
 from . import protocol as p
 from ..core.devices import Device
-from ..core.job import JobError, JobOptions
+from ..core.job import JobError, JobOptions, z_depth, z_moves
 from ..core.planner import Op, Plan
 
 
@@ -24,10 +24,17 @@ def _um(dev: Device, pts: np.ndarray, off, rot) -> np.ndarray:
     return np.round(q * 1000).astype(np.int64)
 
 
+# polecenia mocy laserów 1-4: w nagłówku warstwy (min, maks), w zadaniu (min, maks) i zmiana mocy w trakcie linii
+_HEAD = ((0x31, 0x32), (0x41, 0x42), (0x35, 0x36), (0x37, 0x38))
+_LIVE = ((0x01, 0x02), (0x21, 0x22), (0x05, 0x06), (0x07, 0x08))
+_NOW = (0xC7, 0xC0, 0xC2, 0xC3)
+
+
 class _Writer:
     def __init__(self, dev: Device, opt: JobOptions):
         self.dev, self.opt = dev, opt
         self.cmds: list[bytes] = []
+        self.z = 0                                   # o ile przesunęliśmy oś Z od początku zadania [µm]
         self.x = self.y = None
         self.since_abs = 0
         k = dev.rotary_scale()
@@ -58,6 +65,16 @@ class _Writer:
     def pts(self, a: np.ndarray) -> np.ndarray:
         return _um(self.dev, a, self.off, self.rot)
 
+    def move_z(self, depth: float, layer: int, last=False) -> None:
+        """Przesuwa oś Z z wyłączonym laserem. Taką samą sekwencję zapisuje LightBurn (ruch jest względny)."""
+        z = round(self.dev.z_machine(depth) * 1000)
+        if z == self.z:
+            return
+        v = b"\xC9\x03" + p.enc_speed(max(0.1, self.dev.z_speed))
+        self.add(b"\xCA\x01\x05", v, b"\xCA\x01\x00", b"\xCA\x02" + bytes((layer,)), b"\xCA\x01\x30",
+                 b"\xCA\x01\x10", b"\xCA\x03\x03", b"\x80\x03" + p.enc35(z - self.z), *([] if last else [v]))
+        self.z = z
+
     # ------------------------------------------------------------ operacje
     def vector(self, op: Op) -> None:
         for q in op.polys:
@@ -86,9 +103,8 @@ class _Writer:
                 for i in range(len(d)):
                     if on[i] and r.on[i] != last:
                         last = r.on[i]
-                        self.add(b"\xC7" + p.enc_power(last))
-                        if op.cut.laser2 and self.dev.laser2:
-                            self.add(b"\xC0" + p.enc_power(last))
+                        for n in lasers_on(op, self.dev):
+                            self.add(bytes((_NOW[n - 1],)) + p.enc_power(_gray(op.cut, last, n)))
                     self.go(int(m[i + 1, 0]), int(m[i + 1, 1]), bool(on[i]))
                 continue
             nz = d != 0
@@ -113,11 +129,27 @@ def _bbox_um(w: _Writer, op_or_plan):
     return [int(v) for v in (*m.min(axis=0), *m.max(axis=0))]
 
 
-def _powers(op: Op, dev: Device):
-    c, k = op.cut, op.power_scale
-    p1 = (c.min_power * k, c.max_power * k) if c.laser1 else (0.0, 0.0)
-    p2 = (c.min_power2 * k, c.max_power2 * k) if c.laser2 and dev.laser2 else (0.0, 0.0)
-    return min(p1), max(p1), min(p2), max(p2)
+def lasers_on(op: Op, dev: Device) -> list[int]:
+    return [n for n in range(1, min(4, max(1, dev.lasers)) + 1) if op.cut.laser(n)[0]]
+
+
+def _powers(op: Op, dev: Device, off: bool) -> list[tuple[float, float]]:
+    """Moc (min, maks) kolejnych laserów. Dla dwóch pierwszych zawsze, bo tak wyglądają zwykłe pliki RD."""
+    on = [] if off else lasers_on(op, dev)
+    out = []
+    for n in range(1, max(2, min(4, dev.lasers)) + 1):
+        _, lo, hi = op.cut.laser(n)
+        out.append((lo * op.power_scale, hi * op.power_scale) if n in on else (0.0, 0.0))
+    return out
+
+
+def _gray(c, v: float, n: int) -> float:
+    """Odcień policzony z zakresu mocy lasera 1 przełożony na zakres lasera n."""
+    if n == 1:
+        return v
+    _, a, b = c.laser(1)
+    _, lo, hi = c.laser(n)
+    return max(0.1, min(100.0, lo + (hi - lo) * (v - a) / (b - a) if b - a > 0.01 else hi * v / max(0.1, b)))
 
 
 def build_job(plan: Plan, dev: Device, opt: JobOptions | None = None) -> list[bytes]:
@@ -131,6 +163,10 @@ def build_job(plan: Plan, dev: Device, opt: JobOptions | None = None) -> list[by
     for o in plan.ops:
         if o.cut.speed <= 0:
             raise JobError(tr("Warstwa {a}: prędkość musi być większa od zera.", a=o.name))
+        if not lasers_on(o, dev):
+            raise JobError(tr("Warstwa {a}: żaden laser tej maszyny nie jest włączony. Włącz go w ustawieniach "
+                              "cięcia.", a=o.name))
+    zz = z_moves(plan, dev, opt)
     w = _Writer(dev, opt)
     x0, y0, x1, y1 = _bbox_um(w, plan)
     if opt.check_bounds and opt.start_from == "absolute":
@@ -151,14 +187,11 @@ def build_job(plan: Plan, dev: Device, opt: JobOptions | None = None) -> list[by
           b"\xE7\x04" + p.enc14(1) * 2 + e(0) * 2, b"\xE7\x05\x00")
     for i, o in enumerate(plan.ops):
         n = bytes((i,))
-        a, b, c, d = _powers(o, dev)
-        if opt.moves_only:
-            a = b = c = d = 0.0
+        pw = _powers(o, dev, opt.moves_only)
         bx = _bbox_um(w, o)
         l, h = n + e(bx[0]) + e(bx[1]), n + e(bx[2]) + e(bx[3])
         w.add(b"\xC9\x04" + n + p.enc_speed(o.cut.speed),
-              b"\xC6\x31" + n + p.enc_power(a), b"\xC6\x32" + n + p.enc_power(b),
-              b"\xC6\x41" + n + p.enc_power(c), b"\xC6\x42" + n + p.enc_power(d),
+              *(b"\xC6" + bytes((k,)) + n + p.enc_power(v) for ks, vs in zip(_HEAD, pw) for k, v in zip(ks, vs)),
               b"\xCA\x06" + n + p.enc_color(o.color), b"\xCA\x41" + n + b"\x00",
               b"\xE7\x52" + l, b"\xE7\x53" + h, b"\xE7\x61" + l, b"\xE7\x62" + h)
     w.add(b"\xCA\x22" + bytes((len(plan.ops) - 1,)),
@@ -168,23 +201,32 @@ def build_job(plan: Plan, dev: Device, opt: JobOptions | None = None) -> list[by
           b"\xE7\x13" + lo, b"\xE7\x17" + hi, b"\xE7\x23" + e(0) * 2, b"\xE7\x24\x00",
           b"\xE7\x08" + p.enc14(1) * 2 + e(0) * 2)
     for i, o in enumerate(plan.ops):
-        a, b, c, d = _powers(o, dev)
-        if opt.moves_only:
-            a = b = c = d = 0.0
         mode = {"vector": 0, "hscan": 1 if o.cut.bidir else 2,
                 "vscan": 3 if o.cut.bidir else 4}[o.kind]
-        w.add(b"\xCA\x02" + bytes((i,)), b"\xCA\x01" + bytes((mode,)), b"\xCA\x01\x30",
+        mask = sum(1 << n - 1 for n in lasers_on(o, dev))
+        start = [b"\xCA\x02" + bytes((i,)), b"\xCA\x01" + bytes((mode,)), b"\xCA\x01\x30",
               b"\xCA\x01\x10", b"\xCA\x01\x13" if o.cut.air and not opt.moves_only
               else b"\xCA\x01\x12",
               b"\xC9\x02" + p.enc_speed(o.cut.speed),
               b"\xC6\x12" + p.enc_time(o.cut.on_delay), b"\xC6\x13" + p.enc_time(o.cut.off_delay),
-              b"\xC6\x01" + p.enc_power(a), b"\xC6\x02" + p.enc_power(b),
-              b"\xC6\x21" + p.enc_power(c), b"\xC6\x22" + p.enc_power(d),
-              b"\xCA\x03\x01", b"\xCA\x10\x00")
-        w.x = w.y = None                     # pierwszy ruch w warstwie zawsze bezwzględny
-        for _ in range(max(1, o.passes)):
+              *(b"\xC6" + bytes((k,)) + p.enc_power(v) for ks, vs in zip(_LIVE, _powers(o, dev, opt.moves_only))
+                for k, v in zip(ks, vs)),
+              b"\xCA\x03" + bytes((mask,)), b"\xCA\x10\x00"]
+        for k in range(max(1, o.passes)):
+            fresh = not k
+            if k and zz and round(z_depth(o, k) * 1000) != round(z_depth(o, k - 1) * 1000):
+                w.add(b"\xE7\x00", b"\xCA\x01\x00")      # inna wysokość: przejście staje się osobnym blokiem
+                w.move_z(z_depth(o, k), i)
+                fresh = True
+            elif zz and not k:
+                w.move_z(z_depth(o, 0), i)
+            if fresh:
+                w.add(*start)
+                w.x = w.y = None             # pierwszy ruch w warstwie zawsze bezwzględny
             w.vector(o) if o.kind == "vector" else w.scan(o)
         w.add(b"\xE7\x00", b"\xCA\x01\x00")
+    if zz:
+        w.move_z(0.0, len(plan.ops) - 1, True)     # na koniec wraca na wysokość z początku zadania
     w.add(b"\xEB")
     w.add(b"\xE5\x05" + e(int(np.frombuffer(b"".join(w.cmds), np.uint8).sum(dtype=np.int64)) + p.EOF[0]))
     w.add(p.EOF)
@@ -214,6 +256,12 @@ class RdLayer:
     pmax: float = 0.0
     pmin2: float = 0.0
     pmax2: float = 0.0
+    pmin3: float = 0.0
+    pmax3: float = 0.0
+    pmin4: float = 0.0
+    pmax4: float = 0.0
+    mask: int = 0                                              # które lasery świecą: bit 0 = laser 1
+    z: float = 0.0                                             # położenie osi Z względem początku zadania [mm]
     color: tuple[int, int, int] = (0, 0, 0)
     mode: int = 0
     air: bool = False
@@ -230,6 +278,9 @@ class RdJob:
     commands: int
 
 
+_FIELD = {c: ("pmin", "pmax")[i] + (str(n + 1) if n else "") for n, q in enumerate(_LIVE) for i, c in enumerate(q)}
+
+
 def parse_rd(data: bytes, magic: int | None = None) -> RdJob:
     from .simulator import _MOTION, apply_motion
     magic = p.guess_magic(data) if magic is None else magic
@@ -242,6 +293,7 @@ def parse_rd(data: bytes, magic: int | None = None) -> RdJob:
     x = y = 0
     line: list = []
     total, ok = 0, None
+    mask, z = 1, 0
 
     def flush():
         if len(line) > 1:
@@ -255,6 +307,8 @@ def parse_rd(data: bytes, magic: int | None = None) -> RdJob:
             if cut:
                 if not line:
                     line.append((x, y))
+                    if not cur.polys:
+                        cur.mask, cur.z = mask, z / 1000
                 line.append((nx, ny))
             else:
                 flush()
@@ -266,7 +320,9 @@ def parse_rd(data: bytes, magic: int | None = None) -> RdJob:
         elif k == b"\xE7\x07":
             hi = (p.dec35(c[2:7]), p.dec35(c[7:12]))
         elif c[0] == 0xCA and len(c) > 2:
-            if c[1] == 0x02:
+            if c[1] == 0x03:
+                mask = c[2]
+            elif c[1] == 0x02:
                 flush()
                 cur = layers.setdefault(c[2], RdLayer())
             elif c[1] == 0x06:
@@ -274,16 +330,18 @@ def parse_rd(data: bytes, magic: int | None = None) -> RdJob:
                 layers.setdefault(c[2], RdLayer()).color = (v & 255, v >> 8 & 255, v >> 16 & 255)
             elif c[1] == 0x01:
                 flush()
-                if 0 < c[2] <= 5:
+                if 0 < c[2] < 5:             # 5 zapowiada ruch osi Z
                     cur.mode = c[2]
                 elif c[2] in (0x12, 0x13):
                     cur.air = c[2] == 0x13
         elif k == b"\xC9\x02":
             flush()
             cur.speed = p.dec35(c[2:7]) / 1000
-        elif c[0] == 0xC6 and c[1] in (1, 2, 0x21, 0x22):
-            setattr(cur, {1: "pmin", 2: "pmax", 0x21: "pmin2", 0x22: "pmax2"}[c[1]],
-                    round(p.dec_power(c[2:4]), 2))
+        elif c[0] == 0xC6 and c[1] in _FIELD:
+            setattr(cur, _FIELD[c[1]], round(p.dec_power(c[2:4]), 2))
+        elif k == b"\x80\x03" and len(c) == 7:
+            flush()
+            z += p.dec35(c[2:7])
         elif k == b"\xE5\x05":
             ok = p.dec35u(c[2:7]) == (total + p.EOF[0]) & 0xFFFFFFFF
         elif c == p.EOF:

@@ -96,10 +96,11 @@ def _cut(p: _P, typ: str) -> tuple[Cut, list[str]]:
         lost.append(tr("częstotliwość lasera {v:g} Hz", v=p.num("frequency", 20000)))
     if p.on("blowerSpeedOverride"):
         lost.append(tr("siła nadmuchu {v:g} %", v=p.num("blowerSpeedPercent", 100)))
-    for k, name in (("zOffset", tr("przesunięcie osi Z")), ("zPerPass", tr("zmiana osi Z co przejście")),
-                    ("uOffset", tr("przesunięcie osi U"))):
-        if p.num(k):
-            lost.append(f"{name}: {p.num(k):g} mm")
+    c.z_offset, c.z_step = (min(100.0, max(-100.0, p.num(k))) for k in ("zOffset", "zPerPass"))
+    if c.z_offset or c.z_step:
+        lost.append(tr("kierunek osi Z, sprawdź go na maszynie (tu plus to ostrość niżej, w głąb materiału)"))
+    if p.num("uOffset"):
+        lost.append(f'{tr("przesunięcie osi U")}: {p.num("uOffset"):g} mm')
     if p.on("dotMode"):
         lost.append(tr("tryb punktowy"))
     if p.on("useDotCorrection") and p.num("dotWidth"):
@@ -155,7 +156,7 @@ def _cut(p: _P, typ: str) -> tuple[Cut, list[str]]:
 
 def _tabs(p: _P, c: Cut, lost: list[str]) -> None:
     if p.on("manualTabs", default=True):
-        lost.append(tr("mostki rozmieszczone ręcznie: ustaw je ponownie"))
+        lost.append(tr("mostki rozmieszczone ręcznie: ustaw je narzędziem „Mostki i początek cięcia”"))
         return
     c.tab_size = p.num("tabSize", 0.5) or 0.5
     if p.on("tabsUseSpacing", default=True):

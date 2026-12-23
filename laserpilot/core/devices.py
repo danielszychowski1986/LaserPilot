@@ -37,9 +37,11 @@ class Device:
     height: float = 600.0
     origin_right: bool = True           # zero maszyny po prawej stronie
     origin_front: bool = False          # zero maszyny z przodu (bliżej operatora)
-    laser2: bool = False
+    lasers: int = 1                     # liczba laserów sterowanych osobno (1-4)
     has_z: bool = False
     z_invert: bool = False
+    z_table: bool = True                # oś Z podnosi stół; False = opuszcza głowicę
+    z_range: float = 10.0               # najdalej tyle może się przesunąć w trakcie zadania [mm]
     max_power: float = 80.0             # ostrzeżenie powyżej tej mocy
     jog_speed: float = 100.0
     frame_speed: float = 200.0
@@ -59,7 +61,9 @@ class Device:
     rotary_diameter: float = 50.0       # średnica przedmiotu
     rotary_roller: float = 50.0         # średnica rolki
     cam_index: int = -1
-    cam_h: list = field(default_factory=list)          # homografia 3x3 (9 liczb)
+    cam_h: list = field(default_factory=list)          # homografia 3x3 (9 liczb): obraz (po korekcji) -> dokument
+    cam_size: list = field(default_factory=list)       # rozdzielczość, do której odnosi się homografia
+    cam_lens: dict = field(default_factory=dict)       # korekcja obiektywu szerokokątnego (core/lens.py)
     # kamera na głowicy i znaczniki druku (osie dokumentu: X w prawo, Y w stronę operatora)
     head_cam_index: int = -1            # -2 = kamera symulowana
     head_cam: list = field(default_factory=list)       # macierz 2x2: mm na piksel
@@ -97,7 +101,21 @@ class Device:
     @classmethod
     def from_dict(cls, d):
         ok = {f.name for f in fields(cls)}
+        if d.get("laser2") and "lasers" not in d:       # profile sprzed wersji 0.6.0
+            d = {**d, "lasers": 2}
         return cls(**{k: v for k, v in d.items() if k in ok})
+
+    @property
+    def job_z(self) -> bool:
+        """Czy oś Z może się ruszać w trakcie zadania."""
+        return self.has_z and self.kind in ("ruida", "grbl")
+
+    def z_machine(self, depth: float) -> float:
+        """Ognisko niżej o depth mm -> przesunięcie osi Z w układzie sterownika.
+
+        „W górę” znaczy to samo, co przycisk Z+ w panelu Ruch. Podniesiony stół i opuszczona głowica
+        tak samo zagłębiają ognisko w materiał."""
+        return depth * (1 if self.z_table else -1) * (-1 if self.z_invert else 1) + 0.0
 
     def can(self, what: str) -> bool:
         """Co sterownik potrafi zrobić na polecenie programu."""
@@ -155,7 +173,7 @@ def new_device(kind: str, n: int = 1) -> Device:
     if kind == "grbl":
         return Device(name=f"GRBL {n}", kind="grbl", width=400.0, height=400.0, origin_right=False, origin_front=True,
                       max_power=100.0, jog_speed=50.0, frame_speed=50.0, rapid_speed=100.0, acc_rapid=1000.0,
-                      acc_cut=1000.0, acc_scan=1000.0, corner_speed=10.0, cam_speed=50.0)
+                      acc_cut=1000.0, acc_scan=1000.0, corner_speed=10.0, cam_speed=50.0, z_table=False, z_speed=5.0)
     return Device(name=f"Ruida {n}")
 
 

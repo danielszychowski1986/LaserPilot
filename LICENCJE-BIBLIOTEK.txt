@@ -26,7 +26,9 @@ PyInstaller                GPL-2.0 z wyjątkiem, który      program startowy w 
                            pozwala rozpowszechniać exe
                            na dowolnej licencji
 
-Opis protokołu Ruida pochodzi z publicznych projektów MeerK40t i ruida-pa (licencja MIT).
+Opis protokołu Ruida pochodzi z publicznych projektów MeerK40t i ruida-pa (licencja MIT). Zapis ruchu osi Z
+i włączania kilku laserów sprawdzono na próbkach z projektu ruida-re (WTFPL):
+  https://github.com/ens1/ruida-re
 
 Obsługę GRBL napisano od nowa na podstawie oficjalnej dokumentacji GRBL 1.1:
   https://github.com/gnea/grbl

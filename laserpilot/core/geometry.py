@@ -362,6 +362,18 @@ def remove_overlaps(polys: list[np.ndarray], prec=0.01) -> list[np.ndarray]:
     return out
 
 
+def nearest_on(q: np.ndarray, x: float, y: float):
+    """Punkt łamanej najbliższy (x, y): odległość, położenie wzdłuż łamanej, numer odcinka, punkt."""
+    a, d = q[:-1], np.diff(q, axis=0)
+    n2 = (d ** 2).sum(axis=1)
+    t = np.clip(((x - a[:, 0]) * d[:, 0] + (y - a[:, 1]) * d[:, 1]) / np.where(n2 > 0, n2, 1), 0, 1)
+    p = a + d * t[:, None]
+    e = np.hypot(p[:, 0] - x, p[:, 1] - y)
+    i = int(np.argmin(e))
+    ln = np.sqrt(n2)
+    return float(e[i]), float(ln[:i].sum() + t[i] * ln[i]), i, (float(p[i, 0]), float(p[i, 1]))
+
+
 def split_by_length(p: np.ndarray, marks: list[tuple[float, float]]) -> list[np.ndarray]:
     """Wycina z łamanej fragmenty [od, do] podane długością wzdłuż ścieżki; zwraca resztę."""
     seg = np.hypot(*np.diff(p, axis=0).T)

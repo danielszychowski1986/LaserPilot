@@ -84,6 +84,26 @@ def run(report: str) -> int:
         assert len(cv2.findContours(255 - a, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]) == 1
         return f"OpenCV {cv2.__version__}"
 
+    def nesting():
+        from .core import nest
+        r = nest.Nester(nest.parts_of([Shape.polygon(0, 0, 20, 3) for _ in range(6)]), (0, 0, 300, 200)).solve(0)
+        return len(r.placed) == 6 and not r.left
+
+    def lens():
+        import numpy as np
+        import pypdfium2 as pdfium
+
+        from .core import lens as le
+        from .ui.dialogs import board_pdf
+        p = str(tmp / "plansza.pdf")
+        board_pdf(p)
+        with pdfium.PdfDocument(p) as d:
+            a = d[0].render(scale=1.5, grayscale=True).to_numpy()
+            assert le.find_board(np.ascontiguousarray(a.reshape(a.shape[0], a.shape[1]))) is not None
+        k = le.Lens("fisheye", np.array([[400., 0, 500], [0, 400, 300], [0, 0, 1]]), np.zeros(4), (1000, 600))
+        assert np.allclose(k.raw(k.ideal([(200, 100)])), (200, 100), atol=.01)
+        return k.warp(np.zeros((600, 1000, 3), np.uint8), k.view(), (500, 300)).shape == (300, 500, 3)
+
     def others():
         import segno
         import serial.tools.list_ports
@@ -95,7 +115,7 @@ def run(report: str) -> int:
 
     check("tłumaczenia", lambda: "en" in i18n.available())
     for name, fn in (("okno programu", window), ("SVG i DXF", files), ("PDF", pdf), ("zadania Ruida, GCC i GRBL", jobs),
-                     ("obraz i kamera", vision), ("pozostałe biblioteki", others)):
+                     ("obraz i kamera", vision), ("układanie części", nesting), ("korekcja obiektywu", lens), ("pozostałe biblioteki", others)):
         check(name, fn)
     lines.insert(0, f"LaserPilot {__version__}, Python {sys.version.split()[0]}, błędów: {bad}")
     Path(report).write_text("\n".join(lines) + "\n", encoding="utf-8")
