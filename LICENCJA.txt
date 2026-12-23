@@ -1,0 +1,38 @@
+LaserPilot - LICENCJA FREEWARE
+Copyright (c) 2026 autor programu LaserPilot
+
+1. Program jest bezpłatny (freeware). Wolno go używać bez opłat i bez ograniczenia liczby stanowisk,
+   prywatnie i w firmie.
+2. Wolno kopiować program i przekazywać go innym w niezmienionej postaci, razem z tym plikiem,
+   bezpłatnie.
+3. Bez zgody autora nie wolno programu sprzedawać, wypożyczać za opłatą ani rozpowszechniać
+   zmienionych wersji.
+4. Pliki tłumaczeń (folder "jezyki") każdy może tworzyć, zmieniać i rozpowszechniać swobodnie.
+5. Prace wykonane programem (projekty, pliki, wycięte i wygrawerowane przedmioty) należą do
+   użytkownika.
+6. Program korzysta z bibliotek innych autorów. Obowiązują ich własne licencje, wymienione w pliku
+   LICENCJE-BIBLIOTEK.txt. Ta licencja nie ogranicza praw, które one dają, w tym prawa do wymiany
+   bibliotek Qt/PySide6 (LGPL) na własną wersję.
+
+BRAK GWARANCJI. Program jest dostarczany "taki, jaki jest", bez gwarancji działania i przydatności do
+określonego celu. W granicach dopuszczonych prawem autor nie odpowiada za szkody wynikłe z jego
+użycia, w tym za uszkodzenie maszyny lub materiału.
+
+BEZPIECZEŃSTWO. Laser CO2 grozi pożarem, oparzeniem i uszkodzeniem wzroku. Nie zostawiaj pracującej
+maszyny bez nadzoru. Przycisk STOP w programie nie zastępuje wyłącznika awaryjnego.
+
+LaserPilot jest programem niezależnym. Nie jest związany z firmami Ruida Technology, GCC ani LightBurn
+Software; ich nazw użyto tylko do wskazania zgodności. "QR Code" jest znakiem towarowym DENSO WAVE
+INCORPORATED.
+
+--------------------------------------------------------------------------------------------------
+LaserPilot - FREEWARE LICENCE (summary in English; the Polish text above prevails)
+
+The program is free of charge for private and business use. You may copy and pass it on unmodified,
+together with this file, free of charge. You may not sell it, rent it out or distribute modified
+versions without the author's consent. Translation files (folder "jezyki") may be created, changed and
+shared freely. Third-party libraries remain under their own licences, see LICENCJE-BIBLIOTEK.txt.
+
+The program is provided "as is", without warranty of any kind. To the extent permitted by law the author
+is not liable for any damage arising from its use. A CO2 laser can cause fire, burns and eye injury:
+never leave it unattended. The on-screen STOP button does not replace the emergency stop switch.

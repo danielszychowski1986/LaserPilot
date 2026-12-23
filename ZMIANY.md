@@ -1,0 +1,69 @@
+# Zmiany
+
+## 0.4.2 (23 grudnia 2026)
+
+**Nowe**
+- Program uruchamia się plikiem **`LaserPilot.exe`**, bez instalowania Pythona. Plik `uruchom.bat` nie jest już potrzebny.
+- Nowa ikona programu.
+- W oknie *O programie*: informacja, że program powstał przy użyciu AI, i zakładka *Kolejne wersje*.
+- Pełny opis funkcji w README.
+
+## 0.4.1 (23 grudnia 2026)
+
+**Poprawione**
+- Program nie wyłącza się już po zamknięciu okna *Importuj ustawienia z LightBurna*.
+
+## 0.4.0 (23 grudnia 2026)
+
+**Nowe**
+- **Import ustawień z LightBurna** (*Plik, Importuj ustawienia z LightBurna*). Program sam znajduje LightBurna na
+  komputerze, pokazuje listę z podglądem i przenosi zaznaczone pozycje. Pliki LightBurna pozostają bez zmian.
+- Przenoszone są: biblioteki materiałów, ustawienia warstw, maszyny z korektą skanu, siatka, przyciąganie, czcionka,
+  prędkość ruchu ręcznego i optymalizacja cięcia.
+- Źródła: `.clb`, pakiety `.lbzip`, `.lbprefs`, `prefs.ini`, `.lbdev`, `.lbset` oraz projekty `.lbrn` i `.lbrn2`.
+- Przy każdej pozycji widać, czego nie da się przenieść. To samo program mówi po otwarciu projektu LightBurna.
+- Kopię parametrów Ruidy z LightBurna (`.lbset`) wczytasz w oknie *Parametry sterownika*. Program zaznaczy różnice.
+- Domyślne ustawienia warstw dla nowych projektów (przycisk w *Ustawieniach cięcia*).
+- Mostki co podaną odległość wzdłuż obwodu.
+
+**Poprawione**
+- Projekty i biblioteki LightBurna: czytane są też mostki, wejścia i wyjścia, zakładka, opóźnienia, stała moc,
+  podwarstwy w bibliotece i ukrycie warstwy. Pominięte w pliku wartości są takie jak w LightBurnie (np. prędkość
+  100 mm/s, a nie 20).
+- Perforacja nie włącza się już sama po otwarciu projektu LightBurna.
+- Linie i obraz w tym samym kolorze zachowują osobne ustawienia.
+
+## 0.3.0 (23 grudnia 2026)
+
+**Nowe**
+- **Lasery GCC LaserPro Spirit** na oryginalnym sterowniku (*Laser, Urządzenia, Dodaj, GCC LaserPro Spirit*). Program
+  wysyła zadanie przez drukarkę Windows albo port LPT lub zapisuje je do pliku PRN.
+- Moc, prędkość w procentach, PPI i nadmuch osobno dla każdej warstwy, do 16 różnych ustawień w zadaniu.
+- Start od bieżącej pozycji głowicy, ramka z wyłączonym laserem i symulator lasera GCC.
+- Grawerowanie liniami. Szybsze grawerowanie rastrem jest do włączenia w ustawieniach, ale czeka na sprawdzenie na
+  maszynie.
+
+**Zmienione**
+- Program wyłącza przyciski, których wybrana maszyna nie obsługuje. Dla sterowników Ruida nic się nie zmieniło.
+
+## 0.2.0 (23 grudnia 2026)
+
+**Nowe**
+- **Znaczniki druku z kamery na głowicy** (*Laser, Znaczniki druku*, `Alt+K`). Program czyta koła, pierścienie, krzyże
+  i kwadraty zwykłą kamerą USB i dopasowuje cięcie do przesuniętego, obróconego lub zniekształconego wydruku.
+- Automatyczna kalibracja kamery oraz pomiar lub ręczne wpisanie offsetu kamery względem plamki lasera.
+- Korekta linii cięcia w X i Y, gdy po próbie linia omija druk.
+- Wstawianie znaczników wokół projektu i PDF do druku w skali 1:1.
+- Praca na kolejnych arkuszach, opcjonalnie ze startem cięcia zaraz po odczycie.
+- Skan stołu kamerą na głowicy i obrysowanie konturów wydruku bez znaczników.
+- Projekt 3D uchwytu kamery na tubusy 16–40 mm (folder `uchwyt-kamery`).
+- Interfejs po polsku i angielsku. Każdy może dodać swój język (folder `jezyki`).
+- Okno *O programie* z zakładkami: licencja freeware, biblioteki, zmiany.
+
+**Zmienione**
+- Import PDF i AI działa na bibliotece PDFium. Poprzednia miała licencję, która nie pasowała do freeware.
+- `uruchom.bat` sam doinstalowuje biblioteki po aktualizacji programu.
+
+## 0.1.0
+
+- Pierwsza wersja: projektowanie, cięcie i grawerowanie na sterownikach Ruida.

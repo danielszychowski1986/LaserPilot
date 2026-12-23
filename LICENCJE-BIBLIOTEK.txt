@@ -1,0 +1,40 @@
+Biblioteki używane przez LaserPilot / Third-party libraries
+
+Pełne teksty licencji są w folderze "licencje" obok pliku LaserPilot.exe, a przy uruchamianiu ze źródeł w
+folderach *.dist-info w .venv\Lib\site-packages. Biblioteki Qt/PySide6 leżą w folderze "_internal" jako
+osobne pliki DLL, więc można je podmienić na własną wersję.
+
+Biblioteka                 Licencja                        Do czego służy
+-------------------------  ------------------------------  -----------------------------------------
+Python                     PSF License                     środowisko uruchomieniowe
+PySide6, Shiboken6, Qt 6   LGPL-3.0 (też GPL)              interfejs; łączona dynamicznie, można
+                                                           podmienić na własną wersję
+NumPy                      BSD-3-Clause i zgodne           obliczenia
+OpenCV (headless)          Apache-2.0; zawiera FFmpeg      kamera, wykrywanie znaczników, obrazy
+                           na licencji LGPL-2.1
+Pillow                     MIT-CMU                         obrazy
+Shapely                    BSD-3-Clause; zawiera GEOS      operacje na kształtach
+                           na licencji LGPL-2.1
+pypdfium2, PDFium          BSD-3-Clause, Apache-2.0        import PDF i AI
+ezdxf                      MIT                             import i eksport DXF
+  fontTools, pyparsing     MIT                             (składniki ezdxf)
+  typing_extensions        PSF-2.0                         (składnik ezdxf)
+svgelements                MIT                             import SVG
+segno                      BSD-3-Clause                    kody QR
+pyserial                   BSD-3-Clause                    połączenie USB
+PyInstaller                GPL-2.0 z wyjątkiem, który      program startowy w pliku exe
+                           pozwala rozpowszechniać exe
+                           na dowolnej licencji
+
+Opis protokołu Ruida pochodzi z publicznych projektów MeerK40t i ruida-pa (licencja MIT).
+
+Format zadań GCC LaserPro Spirit ustalono na podstawie publicznych opisów i zapisów wydruku. Kod w
+LaserPilot napisano od nowa, niczego z tych projektów nie skopiowano:
+  gccspirit-lasercutter-pythondriver, A. T. Markettos, University of Cambridge (BSD-2-Clause)
+    https://github.com/tmarkettos/gccspirit-lasercutter-pythondriver
+  gcc-laserpro-driver, Jon Nordby, Fellesverkstedet (opis i zapis jednego zadania)
+    https://github.com/fellesverkstedet/gcc-laserpro-driver
+  Open-GCCLaser (MIT)
+    https://github.com/nreed97/Open-GCCLaser
+
+Kod źródłowy Qt i PySide6: https://code.qt.io   GEOS: https://libgeos.org   FFmpeg: https://ffmpeg.org

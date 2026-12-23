@@ -1,0 +1,8 @@
+LaserPilot korzysta z bibliotek Qt 6, PySide6 i Shiboken6 (The Qt Company Ltd. i inni) na licencji LGPL-3.0.
+Biblioteki nie zostały zmienione. Są osobnymi plikami DLL i PYD w folderze "_internal\PySide6" i "_internal\shiboken6",
+więc można je podmienić na własną, zgodną wersję.
+Kod źródłowy: https://download.qt.io/official_releases/QtForPython/ oraz https://code.qt.io
+
+LaserPilot uses the unmodified Qt 6, PySide6 and Shiboken6 libraries under LGPL-3.0. They are separate DLL and PYD
+files in "_internal\PySide6" and "_internal\shiboken6" and can be replaced with your own compatible build.
+Source code: https://download.qt.io/official_releases/QtForPython/ and https://code.qt.io

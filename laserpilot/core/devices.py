@@ -1,0 +1,255 @@
+"""Profile urządzeń i ustawienia programu (JSON w katalogu użytkownika)."""
+from __future__ import annotations
+
+import json
+import os
+import re
+from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
+
+from ..i18n import tr
+from . import geometry as g
+
+
+def config_dir() -> Path:
+    base = os.environ.get("LASERPILOT_HOME")
+    d = Path(base) if base else Path.home() / ".laserpilot"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+KINDS = {"ruida": "Ruida", "gcc": "GCC LaserPro Spirit"}
+# motion: ruch ręczny i odczyt pozycji; control: pauza i STOP; files/params: pamięć sterownika
+ABILITIES = {"ruida": ("motion", "control", "files", "params"), "gcc": ()}
+
+
+@dataclass
+class Device:
+    name: str = "Ruida 644xG"
+    kind: str = "ruida"                 # ruida | gcc
+    model: str = "RDC6442G / RDC6442S / RDC6445 (644x)"
+    link: str = "usb"                   # ruida: usb | udp | tcp | sim; gcc: printer | lpt | sim
+    port: str = ""                      # COMx; puste = wykryj układ FTDI
+    host: str = "192.168.1.100"
+    magic: int = -1                     # -1 = automatycznie / wg modelu
+    width: float = 900.0
+    height: float = 600.0
+    origin_right: bool = True           # zero maszyny po prawej stronie
+    origin_front: bool = False          # zero maszyny z przodu (bliżej operatora)
+    laser2: bool = False
+    has_z: bool = False
+    z_invert: bool = False
+    max_power: float = 80.0             # ostrzeżenie powyżej tej mocy
+    jog_speed: float = 100.0
+    frame_speed: float = 200.0
+    z_speed: float = 10.0
+    rapid_speed: float = 500.0          # tylko do szacowania czasu
+    acc_rapid: float = 3000.0
+    acc_cut: float = 1000.0
+    acc_scan: float = 10000.0
+    corner_speed: float = 20.0
+    head_dx: float = 0.0                # wskaźnik laserowy względem wiązki
+    head_dy: float = 0.0
+    scan_offsets: list = field(default_factory=list)   # [[prędkość, przesunięcie mm], ...]
+    rotary: bool = False
+    rotary_axis: str = "y"
+    rotary_kind: str = "chuck"          # chuck | roller
+    rotary_mm_per_rev: float = 100.0
+    rotary_diameter: float = 50.0       # średnica przedmiotu
+    rotary_roller: float = 50.0         # średnica rolki
+    cam_index: int = -1
+    cam_h: list = field(default_factory=list)          # homografia 3x3 (9 liczb)
+    # kamera na głowicy i znaczniki druku (osie dokumentu: X w prawo, Y w stronę operatora)
+    head_cam_index: int = -1            # -2 = kamera symulowana
+    head_cam: list = field(default_factory=list)       # macierz 2x2: mm na piksel
+    head_cam_size: list = field(default_factory=list)  # rozdzielczość podczas kalibracji
+    cam_dx: float = 0.0                 # środek obrazu względem plamki lasera
+    cam_dy: float = 0.0
+    cam_offset_ok: bool = False         # offset wpisany lub zmierzony
+    cam_delay: int = 300                # uspokojenie głowicy przed zdjęciem [ms]
+    cam_speed: float = 150.0
+    cut_dx: float = 0.0                 # ręczna korekta linii cięcia względem znaczników
+    cut_dy: float = 0.0
+    mark_kind: str = "disc"
+    mark_size: float = 6.0
+    mark_tol: float = 30.0              # dopuszczalna różnica wielkości [%]
+    mark_dark: bool = True
+    mark_reach: float = 40.0            # zasięg szukania wokół spodziewanego miejsca [mm]
+    mark_fit: str = "auto"
+    # GCC LaserPro: połączenie jednokierunkowe, prędkości w procentach maksymalnej
+    printer: str = ""                   # kolejka drukarki Windows
+    printer_ok: str = ""                # kolejka potwierdzona przez użytkownika
+    max_speed: float = 1524.0           # 100 % prędkości [mm/s]
+    gcc_x0: float = 50.0                # lewy brzeg stołu w układzie maszyny [mm]
+    gcc_raster: bool = False            # grawerowanie rastrem zamiast liniami
+
+    @classmethod
+    def from_dict(cls, d):
+        ok = {f.name for f in fields(cls)}
+        return cls(**{k: v for k, v in d.items() if k in ok})
+
+    def can(self, what: str) -> bool:
+        """Co sterownik potrafi zrobić na polecenie programu."""
+        return what in ABILITIES.get(self.kind, ())
+
+    def speed_pct(self, v: float) -> float:
+        return v / max(1.0, self.max_speed) * 100
+
+    def speed_text(self, v: float, unit=True) -> str:
+        """Prędkość w jednostkach tej maszyny."""
+        if self.kind == "gcc":
+            return f"{round(self.speed_pct(v), 1):g}" + " %" * unit
+        return f"{v:g}" + " mm/s" * unit
+
+    # dokument (lewy-tylny róg, Y w dół) <-> maszyna
+    def to_machine(self, x, y):
+        return (self.width - x if self.origin_right else x,
+                self.height - y if self.origin_front else y)
+
+    from_machine = to_machine            # przekształcenie jest swoją odwrotnością
+
+    def dir_to_machine(self, dx, dy):
+        return (-dx if self.origin_right else dx, -dy if self.origin_front else dy)
+
+    def rotary_scale(self) -> float:
+        """Przez ile mnożyć oś obrotnicy, aby wymiar na obwodzie był prawdziwy."""
+        if not self.rotary:
+            return 1.0
+        d = self.rotary_diameter if self.rotary_kind == "chuck" else self.rotary_roller
+        return self.rotary_mm_per_rev / (g.math.pi * max(0.1, d))
+
+    def scan_offset(self, speed: float) -> float:
+        t = sorted((float(a), float(b)) for a, b in self.scan_offsets)
+        if not t:
+            return 0.0
+        if speed <= t[0][0]:
+            return t[0][1] * speed / t[0][0] if t[0][0] > 0 else t[0][1]
+        for (s0, o0), (s1, o1) in zip(t, t[1:]):
+            if speed <= s1:
+                return o0 + (o1 - o0) * (speed - s0) / ((s1 - s0) or 1)
+        return t[-1][1]
+
+
+def new_device(kind: str, n: int = 1) -> Device:
+    """Profil z typowymi wartościami dla danego rodzaju sterownika."""
+    if kind == "gcc":
+        return Device(name=f"GCC Spirit {n}", kind="gcc", link="printer", width=640.0, height=460.0,
+                      origin_right=False, max_power=100.0, rapid_speed=1000.0, frame_speed=150.0,
+                      acc_cut=5000.0, acc_scan=20000.0)
+    return Device(name=f"Ruida {n}")
+
+
+def lightburn_dir() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA", "")) / "LightBurn"
+
+
+def _number(v, lo, hi, default):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return default
+    return v if lo <= v <= hi else default
+
+
+def _scan_table(d) -> list:
+    """Tabela korekty skanu. Nazwy pól nie są opisane, więc szukamy par prędkość + przesunięcie."""
+    for k, v in d.items():
+        if isinstance(v, dict) and (t := _scan_table(v)):
+            return t
+        if not isinstance(v, list) or not re.search(r"(?i)reverse|scan|offset|shift", str(k)):
+            continue
+        out = []
+        for e in v:
+            a = b = None
+            if isinstance(e, dict):
+                for n, x in e.items():
+                    if re.search(r"(?i)speed", str(n)):
+                        a = x
+                    elif re.search(r"(?i)offset|shift|comp|interval|value", str(n)):
+                        b = x
+            elif isinstance(e, list) and len(e) == 2:
+                a, b = e
+            a, b = _number(a, 0.01, 5000, None), _number(b, -5, 5, None)
+            if a is not None and b is not None:
+                out.append([a, round(b * 2, 4)])      # LightBurn wpisuje połowę zmierzonej odległości
+        if out:
+            return sorted(out)
+    return []
+
+
+def from_lightburn(d: dict) -> tuple[Device, list[str]]:
+    """Profil maszyny z listy urządzeń LightBurna i lista rzeczy, których nie przeniesiono."""
+    ctl, name = str(d.get("Name") or ""), str(d.get("DisplayName") or d.get("Name") or "Laser")
+    t, notes = str(d.get("Type") or "Serial").lower(), []
+    dev = Device(name=name, width=_number(d.get("Width"), 10, 20000, 900.0),
+                 height=_number(d.get("Height"), 10, 20000, 600.0), origin_right=bool(d.get("MirrorX")),
+                 origin_front=not d.get("MirrorY"),
+                 link="usb" if any(x in t for x in ("serial", "usb", "packet")) else "udp")
+    if "ruida" not in (ctl + name).lower():
+        dev.kind = ""                                # tego sterownika program jeszcze nie obsługuje
+        return dev, [tr("sterownik {a} nie jest jeszcze obsługiwany", a=ctl or "?")]
+    if dev.link == "udp":
+        ip = re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", json.dumps(d))
+        if ip:
+            dev.host = ip[0]
+        else:
+            notes.append(tr("wpisz adres IP sterownika"))
+    if scan := _scan_table(d):
+        if d.get("ReverseIntervalCompensation", True):
+            dev.scan_offsets = scan
+            notes.append(tr("korekta skanu: {a} prędkości, sprawdź ją na próbce", a=len(scan)))
+        else:
+            notes.append(tr("korekta skanu była wyłączona, pominięto ją"))
+    if d.get("EnableProcessOffset"):
+        notes.append(tr("przesunięcie wskaźnika X {a:g}, Y {b:g} mm wpisz w Urządzeniach",
+                        a=_number(d.get("ProcessOffsetX"), -1e4, 1e4, 0), b=_number(d.get("ProcessOffsetY"), -1e4, 1e4, 0)))
+    if d.get("EnableLaser2Offset"):
+        notes.append(tr("przesunięcie drugiego lasera"))
+    return dev, notes
+
+
+def lightburn_profile() -> Device | None:
+    """Wczytuje rozmiar stołu i położenie zera z LightBurna, jeśli jest zainstalowany."""
+    try:
+        s = (lightburn_dir() / "prefs.ini").read_text(encoding="utf-8", errors="replace")
+        i = s.index('"DeviceList"')
+        lst, _ = json.JSONDecoder().raw_decode(s[s.index("[", i):])
+    except (OSError, ValueError):
+        return None
+    for d in lst:
+        if isinstance(d, dict) and (dev := from_lightburn(d)[0]).kind:
+            return dev
+    return None
+
+
+class Settings:
+    def __init__(self):
+        self.file = config_dir() / "ustawienia.json"
+        self.devices: list[Device] = []
+        self.current = 0
+        self.ui: dict = {}
+        self.load()
+
+    def load(self):
+        try:
+            d = json.loads(self.file.read_text(encoding="utf-8"))
+            self.devices = [Device.from_dict(x) for x in d.get("devices", [])]
+            self.current = int(d.get("current", 0))
+            self.ui = d.get("ui", {})
+        except (OSError, ValueError, TypeError):
+            pass
+        if not self.devices:
+            self.devices = [lightburn_profile() or Device(),
+                            Device(name=tr("Symulator (bez maszyny)"), link="sim", host="127.0.0.1")]
+        self.current = min(max(0, self.current), len(self.devices) - 1)
+
+    def save(self):
+        data = json.dumps({"devices": [asdict(d) for d in self.devices], "current": self.current,
+                           "ui": self.ui}, ensure_ascii=False, indent=1)
+        tmp = self.file.with_suffix(".tmp")
+        tmp.write_text(data, encoding="utf-8")
+        os.replace(tmp, self.file)
+
+    @property
+    def device(self) -> Device:
+        return self.devices[self.current]
