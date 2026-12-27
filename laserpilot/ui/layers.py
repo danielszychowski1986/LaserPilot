@@ -26,13 +26,13 @@ class CutForm(QWidget):
         super().__init__()
         self.cut = cut
         self.f: dict[str, QWidget] = {}
-        gcc = dev is not None and dev.kind == "gcc"
+        gcc = self.gcc = dev is not None and dev.kind == "gcc"
         self.grbl = dev is not None and dev.kind == "grbl"
         h = QHBoxLayout(self)
         left, right = QVBoxLayout(), QVBoxLayout()
         h.addLayout(left)
         h.addLayout(right)
-        f = self._group(tr("Podstawowe"), left)
+        f = self.base = self._group(tr("Podstawowe"), left)
         self._add(f, "mode", tr("Tryb"), Combo(MODES))
         self._add(f, "speed", tr("Prędkość"), SpeedNum(dev))
         self._add(f, "max_power", tr("Moc maks."), Num(0, 0, 100, 1, 1, " %"))
@@ -100,6 +100,12 @@ class CutForm(QWidget):
         self._add(f, "angle_inc", tr("Zmiana kąta co przejście"), Num(0, -360, 360, 1, 15, "°"))
         self._add(f, "fill_group", tr("Kolejność"), Combo(
             {"all": tr("wszystkie kształty razem"), "shape": tr("każdy kształt osobno")}))
+        self._add(f, "ramp", tr("Stożek (pieczątki)"), Num(0, 0, 20, 2, 0.1, " mm", tr(
+            "Pochyłe ścianki liter, żeby pieczątka się nie wyginała. Na tym odcinku od wzoru moc rośnie z min. do "
+            "maks. Moc min. ustaw tuż powyżej progu zapłonu rury. 0 = wyłączony.")))
+        self._add(f, "ramp_outer", tr("  także na zewnątrz"), QCheckBox(tr("tak")))
+        self.f["ramp_outer"].setToolTip(tr("Pochyła będzie też krawędź ramki wokół wzoru. Do pieczątek zwykle "
+                                           "wyłączone."))
         f = self.img_box = self._group(tr("Obraz"), right)
         self._add(f, "dither", tr("Metoda rastrowania"), Combo(DITHERS))
         self._add(f, "negative", tr("Negatyw"), QCheckBox(tr("tak")))
@@ -137,6 +143,12 @@ class CutForm(QWidget):
         self.f["tabs"].setEnabled(self.cut.tab_spacing <= 0)
         for k in ("bidir", "crosshatch", "angle", "angle_inc", "fill_group"):
             self.f[k].setEnabled(m != "offset")
+        for k in ("ramp", "ramp_outer"):
+            self.fill_box.setRowVisible(self.f[k], m == "fill" and not self.gcc)
+        self.f["ramp_outer"].setEnabled(self.cut.ramp > 0)
+        if self.grbl:                                    # moc min. liczy się tu tylko przy zmiennej mocy
+            self.base.setRowVisible(self.f["min_power"], self.cut.ramp > 0 if m == "fill"
+                                    else m == "image" and self.cut.dither == "gray")
         for k in ("on_delay", "off_delay"):
             self.f[k].setEnabled(not self.grbl or self.cut.const_power)
         for k in ("halftone_lpi", "halftone_angle"):

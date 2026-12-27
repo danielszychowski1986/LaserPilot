@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+import cv2
 import numpy as np
 
 from ..i18n import tr
@@ -143,6 +144,42 @@ def fill_rows(rings, cut: Cut, vertical: bool) -> list[Row]:
         rings = [r[:, ::-1] for r in rings]
     sc = scanlines(rings, cut.interval)
     return _rows_from_spans(*sc, 100.0, cut.bidir) if sc else []
+
+
+RAMP_STEPS = 16
+
+
+def ramp_rows(rings, cut: Cut, vertical: bool, scale: float = 1.0) -> list[Row] | None:
+    """Wypełnienie ze stożkiem: przy wzorze moc minimalna, dalej rośnie do maksymalnej, więc litery
+    pieczątki dostają pochyłe ścianki. None, gdy nie ma krawędzi, od której stożek mógłby się zacząć."""
+    depth = g.nesting(rings)[0]
+    walls = [r for r, d in zip(rings, depth) if d or cut.ramp_outer]
+    if not walls:
+        return None
+    rows = fill_rows(rings, cut, vertical)
+    x0, y0, x1, y1 = g.bounds(rings)
+    px = max(0.01, min(0.1, cut.ramp / RAMP_STEPS), math.sqrt((x1 - x0) * (y1 - y0) / 40e6))
+    img = np.full((math.ceil((y1 - y0) / px) + 3, math.ceil((x1 - x0) / px) + 3), 255, np.uint8)
+    org = np.array([x0 - px, y0 - px])               # środek piksela (0, 0)
+    cv2.polylines(img, [np.round((r - org) / px * 16).astype(np.int32) for r in walls], True, 0, 1, cv2.LINE_8, 4)
+    far = cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * px
+    lo, hi = sorted((cut.min_power, cut.max_power))
+    step = max(px, cut.ramp / RAMP_STEPS)
+    for r in rows:
+        d = np.diff(r.e)
+        k = np.where(r.on > 0, np.maximum(1, np.ceil(np.abs(d) / step)), 1).astype(np.int64)
+        i = np.repeat(np.arange(len(d)), k)
+        f = (np.arange(len(i)) - np.repeat(np.cumsum(k) - k, k)) / k[i]
+        a = r.e[i] + d[i] * f
+        mid, c = a + d[i] / k[i] / 2, np.full(len(i), r.c)
+        q = np.column_stack((c, mid) if vertical else (mid, c))
+        q = np.round((q - org) / px).astype(np.int64)
+        t = far[np.clip(q[:, 1], 0, img.shape[0] - 1), np.clip(q[:, 0], 0, img.shape[1] - 1)] / cut.ramp
+        t = np.round(np.minimum(t, 1) * RAMP_STEPS) / RAMP_STEPS
+        v = np.where(r.on[i] > 0, np.clip((lo + (hi - lo) * t) * scale, 0.1, 100), 0)
+        keep = np.concatenate([[True], np.diff(v) != 0])
+        r.e, r.on = np.append(a[keep], r.e[-1]), v[keep]
+    return rows
 
 
 def fill_vectors(rings, cut: Cut, angle: float) -> list[np.ndarray]:
@@ -465,6 +502,11 @@ def _layer_ops(doc, layer, cut: Cut, items, tol, start, warn) -> list[Op]:
                     if g.is_closed(a):
                         by.setdefault(k, []).append(a)
                 groups = list(by.values())
+            ramp = cut.ramp > 0 and cut.mode == "fill"
+            if ramp and abs(cut.max_power - cut.min_power) < 0.05:
+                warn.append(tr("{a}: stożek nie zadziała, bo moc min. i maks. są takie same. Zmniejsz moc min.",
+                               a=layer.title))
+                ramp = False
             n_pass = cut.passes if cut.angle_inc else 1
             for gi in range(n_pass):
                 base_angle = cut.angle + gi * cut.angle_inc
@@ -472,7 +514,19 @@ def _layer_ops(doc, layer, cut: Cut, items, tol, start, warn) -> list[Op]:
                     ps = 1 if cut.angle_inc else cut.passes
                     kw["first_pass"] = gi
                     a180 = ang % 180
+                    if ramp and min(a180, 180 - a180) >= 0.01 and abs(a180 - 90) >= 0.01:
+                        warn.append(tr("{a}: stożek działa tylko przy kącie skanowania 0° albo 90°. Przy innym "
+                                       "wypełnienie będzie z pełną mocą.", a=layer.title))
                     for grp_rings in groups:
+                        if ramp and min(a180, 180 - a180, abs(a180 - 90)) < 0.01:
+                            vertical = abs(a180 - 90) < 0.01
+                            rows = ramp_rows(grp_rings, cut, vertical, scale / 100)
+                            if rows is not None:
+                                ops.append(Op("vscan" if vertical else "hscan", rows=rows, gray=True, passes=ps,
+                                              **{**kw, "power_scale": 1.0}))
+                                continue
+                            warn.append(tr("{a}: stożek nie ma się od czego zacząć. Narysuj ramkę wokół wzoru na tej "
+                                           "samej warstwie albo włącz stożek także na zewnątrz.", a=layer.title))
                         if min(a180, 180 - a180) < 0.01:
                             ops.append(Op("hscan", rows=fill_rows(grp_rings, cut, False),
                                           passes=ps, **kw))

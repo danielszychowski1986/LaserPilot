@@ -176,6 +176,9 @@ def build_job(plan: Plan, dev: Device, opt: JobOptions | None = None) -> list[by
     for o in plan.ops:
         if o.cut.speed <= 0:
             raise JobError(tr("Warstwa {a}: prędkość musi być większa od zera.", a=o.name))
+        if o.gray and o.cut.mode == "fill":
+            raise JobError(tr("Warstwa {a}: laser GCC nie zmienia mocy w trakcie linii, więc stożek do pieczątek nie "
+                              "zadziała. Wpisz w nim 0.", a=o.name))
         if o.gray:
             raise JobError(tr("Warstwa {a}: laser GCC nie zmienia mocy w trakcie linii, więc „Skala "
                               "szarości” nie zadziała. Wybierz np. metodę Jarvis.", a=o.name))

@@ -5,7 +5,7 @@
 
 Bezpłatny program dla Windows do projektowania, cięcia i grawerowania na laserach ze sterownikami **Ruida**, **GRBL** i **GCC LaserPro Spirit**. Powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest przyjazna w obsłudze i mówi po polsku. Czyta znaczniki druku zwykłą kamerą i przejmuje ustawienia z LightBurna. Po polsku i angielsku.
 
-Wersja 0.6.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
+Wersja 0.6.1, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
 
 > **Program został stworzony przy użyciu sztucznej inteligencji (AI).** Sprawdzono go na symulatorach sterowników, ale jeszcze nie na prawdziwej maszynie. Zacznij od pierwszego połączenia ([Ruida](#pierwsze-połączenie-z-maszyną-na-sterowniku-ruida), [GRBL](#obsługa-laserów-na-grbl), [GCC](#obsługa-lasera-gcc-laserpro-spirit)) i próby na odpadzie.
 
@@ -17,7 +17,7 @@ Wersja 0.6.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [f
 
 ## Uruchomienie
 
-1. Pobierz `LaserPilot-0.6.0-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
+1. Pobierz `LaserPilot-0.6.1-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
 2. Uruchom `LaserPilot.exe`. Niczego nie trzeba instalować. Plik exe musi zostać w swoim folderze, a na pulpicie umieść skrót do niego.
 
 Plik nie ma podpisu cyfrowego, więc Windows może przy pierwszym uruchomieniu pokazać ostrzeżenie SmartScreen.
@@ -46,6 +46,7 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 - Tryby: linia, wypełnienie, wypełnienie offsetem i obraz.
 - **Linia:** kompensacja szczeliny, perforacja, wejście i wyjście, zakładka, opóźnienie włączenia i wyłączenia.
 - **Mostki:** stała liczba, co podaną odległość albo ustawione ręcznie na rysunku. Początek cięcia wybiera program lub przeciągasz go po konturze ([opis](#mostki-i-początek-cięcia)).
+- **Stożek do pieczątek:** pochyłe ścianki liter, moc rośnie od krawędzi wzoru ([opis](#pieczątki-ze-stożkiem)).
 - **Oś Z w trakcie pracy:** ostrość niżej na wybranej warstwie i z każdym przejściem ([opis](#oś-z-w-trakcie-pracy)).
 - **Wypełnienie:** odstęp linii, kąt i jego zmiana co przejście, kreskowanie krzyżowe, praca w jedną lub dwie strony, korekta przesunięcia przy skanowaniu.
 - **Obraz:** 11 metod: próg, Atkinson, Floyd-Steinberg, Jarvis, Stucki, Sierra, Bayer, raster, gazetowy, szum i skala szarości ze zmienną mocą.
@@ -138,6 +139,23 @@ Wystarczy stół albo głowica na zwykłym silniku krokowym, podłączonym do os
 Laser gaśnie na czas ruchu osi, a po zadaniu oś wraca na wysokość startową. Po STOP może zostać na innej wysokości i program o tym przypomni.
 
 **Nie sprawdzono tego jeszcze na prawdziwej maszynie.** Pierwszą próbę zrób z wyłączonym laserem, bez materiału i z małym przesunięciem, np. 1 mm. Po autofokusie niektóre sterowniki mogą nie pozwolić zjechać poniżej zera osi Z.
+
+### Grawer i cięcie na różnych wysokościach w jednym zadaniu
+
+1. Grawer narysuj na jednej warstwie, a cięcie na drugiej. Warstwa graweru ma być na liście wyżej, wtedy wykona się pierwsza.
+2. Ustaw ostrość na materiale, tak jak do cięcia. To jest wysokość startowa zadania.
+3. W warstwie graweru wpisz **Przesunięcie Z** z minusem, np. `-3 mm`: ostrość będzie 3 mm nad materiałem. W warstwie cięcia zostaw 0.
+
+## Pieczątki ze stożkiem
+
+Stożek działa na Ruidzie i GRBL, w trybie **Wypełnienie**, przy kącie skanowania 0° albo 90°.
+
+1. Narysuj wzór pieczątki i wokół niego ramkę, oba na tej samej warstwie. Program wybierze gumę między ramką a literami.
+2. Odbij całość w poziomie, bo pieczątka musi być lustrzana.
+3. W ustawieniach warstwy wpisz **Stożek (pieczątki)**, np. 0,8 mm. Na tym odcinku od liter moc rośnie z **min.** do **maks.**, więc ścianki są pochyłe. Moc min. ustaw tuż powyżej progu zapłonu rury, zwykle 10-12 %.
+4. Obrys pieczątki wytnij osobną warstwą.
+
+Sprawdzone na symulatorze, jeszcze nie na prawdziwej maszynie.
 
 ## Mostki i początek cięcia
 

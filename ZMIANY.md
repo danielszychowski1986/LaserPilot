@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.6.1 (27 grudnia 2026)
+
+Sprawdzone na symulatorach, jeszcze nie na prawdziwej maszynie.
+
+**Nowe**
+- **Stożek do pieczątek** (Ruida i GRBL): w wypełnieniu moc rośnie od krawędzi wzoru, więc litery mają pochyłe ścianki.
+- Import stożka (Ramp Length, Ramp Outer Edge) z LightBurna.
+
+**Poprawione**
+- Na GRBL widać moc minimalną tam, gdzie się liczy: przy skali szarości i stożku.
+
 ## 0.6.0 (23 grudnia 2026)
 
 Sprawdzone na symulatorach i sztucznych zdjęciach, jeszcze nie na prawdziwej maszynie.

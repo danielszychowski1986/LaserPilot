@@ -10,7 +10,7 @@
 #     The free Poedit editor opens this file directly.
 msgid ""
 msgstr ""
-"Project-Id-Version: LaserPilot 0.6.0\n"
+"Project-Id-Version: LaserPilot 0.6.1\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -99,7 +99,7 @@ msgstr "Fill"
 msgid "Wypełnienie offsetem"
 msgstr "Offset fill"
 
-#: laserpilot/core/model.py:32 laserpilot/ui/layers.py:103 laserpilot/ui/props.py:91
+#: laserpilot/core/model.py:32 laserpilot/ui/layers.py:109 laserpilot/ui/props.py:91
 msgid "Obraz"
 msgstr "Image"
 
@@ -123,7 +123,7 @@ msgstr "Noise"
 msgid "Skala szarości"
 msgstr "Greyscale"
 
-#: laserpilot/core/model.py:372
+#: laserpilot/core/model.py:374
 msgid "To nie jest projekt LaserPilot."
 msgstr "This is not a LaserPilot project."
 
@@ -154,24 +154,39 @@ msgstr "The reference points are too close together."
 msgid "moc % (w poziomie) / {a} (w pionie)"
 msgstr "power % (across) / {a} (down)"
 
-#: laserpilot/core/planner.py:98
+#: laserpilot/core/planner.py:99
 msgid "Zbyt mały interwał linii dla tego rozmiaru."
 msgstr "The line interval is too small for this size."
 
-#: laserpilot/core/planner.py:441
+#: laserpilot/core/planner.py:478
 #, python-brace-format
 msgid "{a}: obraz na warstwie w trybie Linia został pominięty - ustaw tryb Obraz."
 msgstr "{a}: an image on a layer in Line mode was skipped - set the mode to Image."
 
-#: laserpilot/core/planner.py:454
+#: laserpilot/core/planner.py:491
 #, python-brace-format
 msgid "{a}: otwarte kształty nie mogą być wypełnione ({b})."
 msgstr "{a}: open shapes cannot be filled ({b})."
 
-#: laserpilot/core/planner.py:522
+#: laserpilot/core/planner.py:507
+#, python-brace-format
+msgid "{a}: stożek nie zadziała, bo moc min. i maks. są takie same. Zmniejsz moc min."
+msgstr "{a}: the ramp will not work because min. and max. power are the same. Lower the min. power."
+
+#: laserpilot/core/planner.py:518
+#, python-brace-format
+msgid "{a}: stożek działa tylko przy kącie skanowania 0° albo 90°. Przy innym wypełnienie będzie z pełną mocą."
+msgstr "{a}: the ramp works only at a scan angle of 0° or 90°. At other angles the fill will use full power."
+
+#: laserpilot/core/planner.py:576
 #, python-brace-format
 msgid "{a}: kontur jest za krótki na swoje mostki, zostanie wycięty bez nich."
 msgstr "{a}: the contour is too short for its tabs and will be cut without them."
+
+#: laserpilot/core/planner.py:528
+#, python-brace-format
+msgid "{a}: stożek nie ma się od czego zacząć. Narysuj ramkę wokół wzoru na tej samej warstwie albo włącz stożek także na zewnątrz."
+msgstr "{a}: the ramp has nothing to start from. Draw a frame around the design on the same layer or turn on the ramp on the outside as well."
 
 #: laserpilot/core/raster.py:138
 #, python-brace-format
@@ -348,12 +363,12 @@ msgstr "this is not a LightBurn project"
 msgid "projekt nie zawiera kształtów"
 msgstr "the project contains no shapes"
 
-#: laserpilot/formats/lbrn.py:165 laserpilot/formats/lightburn.py:372 laserpilot/formats/lightburn.py:335
+#: laserpilot/formats/lbrn.py:165 laserpilot/formats/lightburn.py:376 laserpilot/formats/lightburn.py:339
 #, python-brace-format
 msgid "uszkodzony plik ({e})"
 msgstr "damaged file ({e})"
 
-#: laserpilot/formats/lightburn.py:349
+#: laserpilot/formats/lightburn.py:353
 msgid "to nie jest plik ustawień LightBurna"
 msgstr "this is not a LightBurn settings file"
 
@@ -397,24 +412,24 @@ msgstr "dot mode"
 msgid "korekta szerokości plamki {v:g} mm"
 msgstr "dot width correction {v:g} mm"
 
-#: laserpilot/formats/lightburn.py:159
+#: laserpilot/formats/lightburn.py:163
 msgid "mostki rozmieszczone ręcznie: ustaw je narzędziem „Mostki i początek cięcia”"
 msgstr "manually placed tabs: place them with the “Tabs and cut start” tool"
 
-#: laserpilot/formats/lightburn.py:169
+#: laserpilot/formats/lightburn.py:173
 msgid "mostki będą też na otworach wewnętrznych"
 msgstr "tabs will also be placed on inner holes"
 
-#: laserpilot/formats/lightburn.py:171
+#: laserpilot/formats/lightburn.py:175
 #, python-brace-format
 msgid "nacinanie mostków mocą {v:g} %"
 msgstr "tab cut power {v:g} %"
 
-#: laserpilot/formats/lightburn.py:374
+#: laserpilot/formats/lightburn.py:378
 msgid "w pakiecie nie ma ustawień, które program zna"
 msgstr "the bundle has no settings this program knows"
 
-#: laserpilot/formats/lightburn.py:383
+#: laserpilot/formats/lightburn.py:387
 msgid "plik jest zbyt duży"
 msgstr "the file is too large"
 
@@ -427,25 +442,25 @@ msgstr "lead-in and lead-out will be a line at 45°"
 msgid "osobna moc przebijania {v:g} %"
 msgstr "separate through power {v:g} %"
 
-#: laserpilot/formats/lightburn.py:141
+#: laserpilot/formats/lightburn.py:141 laserpilot/formats/lightburn.py:148
 #, python-brace-format
 msgid "rampa mocy {v:g} mm"
 msgstr "power ramp {v:g} mm"
 
-#: laserpilot/formats/lightburn.py:146
+#: laserpilot/formats/lightburn.py:150
 msgid "wypełnianie grupami zamieniono na „każdy kształt osobno”"
 msgstr "fill by groups changed to “each shape separately”"
 
-#: laserpilot/formats/lightburn.py:148
+#: laserpilot/formats/lightburn.py:152
 msgid "wypełnianie obszarami (flood fill)"
 msgstr "flood fill"
 
-#: laserpilot/formats/lightburn.py:165
+#: laserpilot/formats/lightburn.py:169
 #, python-brace-format
 msgid "limit mostków na kształt: {v:g}"
 msgstr "tab limit per shape: {v:g}"
 
-#: laserpilot/formats/lightburn.py:376
+#: laserpilot/formats/lightburn.py:380
 #, python-brace-format
 msgid "Pominięte pliki z pakietu: {a}"
 msgstr "Files skipped from the bundle: {a}"
@@ -454,24 +469,24 @@ msgstr "Files skipped from the bundle: {a}"
 msgid "przesunięcie osi U"
 msgstr "U axis offset"
 
-#: laserpilot/formats/lightburn.py:151
+#: laserpilot/formats/lightburn.py:155
 msgid "obraz bez przeliczania (pass-through)"
 msgstr "pass-through image"
 
-#: laserpilot/formats/lightburn.py:153
+#: laserpilot/formats/lightburn.py:157
 #, python-brace-format
 msgid "metoda rastrowania „{t}”"
 msgstr "dithering method “{t}”"
 
-#: laserpilot/formats/lightburn.py:286
+#: laserpilot/formats/lightburn.py:290
 msgid "Warstwy: w LightBurnie są same ustawienia fabryczne, nie ma czego przenosić."
 msgstr "Layers: LightBurn has only factory settings here, there is nothing to transfer."
 
-#: laserpilot/formats/lightburn.py:362
+#: laserpilot/formats/lightburn.py:366
 msgid "pakiet jest zbyt duży"
 msgstr "the bundle is too large"
 
-#: laserpilot/formats/lightburn.py:241 laserpilot/ui/main.py:449
+#: laserpilot/formats/lightburn.py:245 laserpilot/ui/main.py:449
 msgid "Bez nazwy"
 msgstr "Untitled"
 
@@ -562,11 +577,11 @@ msgstr "Port {a} is not accepting data. Check that the laser is switched on."
 msgid "Zadanie używa {n} różnych ustawień mocy i prędkości, a laser GCC ma tylko {m} pisaków. Podziel projekt na kilka zadań."
 msgstr "The job uses {n} different power and speed settings, but a GCC laser has only {m} pens. Split the project into several jobs."
 
-#: laserpilot/gcc/spirit.py:240 laserpilot/ruida/rdfile.py:241 laserpilot/ui/control.py:47
+#: laserpilot/gcc/spirit.py:243 laserpilot/ruida/rdfile.py:241 laserpilot/ui/control.py:47
 msgid "Ramka"
 msgstr "Frame"
 
-#: laserpilot/gcc/spirit.py:169 laserpilot/gcc/spirit.py:226 laserpilot/grbl/gcode.py:175
+#: laserpilot/gcc/spirit.py:169 laserpilot/gcc/spirit.py:229 laserpilot/grbl/gcode.py:175
 msgid "Brak elementów do wycięcia (sprawdź warstwy i ich opcję Wyjście)."
 msgstr "There is nothing to cut (check the layers and their Output option)."
 
@@ -578,11 +593,11 @@ msgstr "A GCC laser does not tell the program its user origin. Choose “Start f
 msgid "Obrotnica w laserach GCC nie jest jeszcze obsługiwana. Wyłącz ją w ustawieniach urządzenia."
 msgstr "The rotary attachment on GCC lasers is not supported yet. Turn it off in the device settings."
 
-#: laserpilot/gcc/spirit.py:230
+#: laserpilot/gcc/spirit.py:233
 msgid "Zadanie jest za duże dla pamięci maszyny. Podziel projekt na części."
 msgstr "The job is too large for the machine's memory. Split the project into parts."
 
-#: laserpilot/gcc/spirit.py:88 laserpilot/gcc/spirit.py:189 laserpilot/grbl/gcode.py:186
+#: laserpilot/gcc/spirit.py:88 laserpilot/gcc/spirit.py:192 laserpilot/grbl/gcode.py:186
 msgid "Projekt wychodzi poza pole robocze maszyny."
 msgstr "The project extends beyond the machine's work area."
 
@@ -597,18 +612,23 @@ msgstr "Layer {a}: the speed must be greater than zero."
 
 #: laserpilot/gcc/spirit.py:180
 #, python-brace-format
+msgid "Warstwa {a}: laser GCC nie zmienia mocy w trakcie linii, więc stożek do pieczątek nie zadziała. Wpisz w nim 0."
+msgstr "Layer {a}: a GCC laser does not change power within a line, so the stamp ramp will not work. Set it to 0."
+
+#: laserpilot/gcc/spirit.py:183
+#, python-brace-format
 msgid "Warstwa {a}: laser GCC nie zmienia mocy w trakcie linii, więc „Skala szarości” nie zadziała. Wybierz np. metodę Jarvis."
 msgstr "Layer {a}: a GCC laser does not change power along a line, so “Grayscale” will not work. Choose a method such as Jarvis."
 
-#: laserpilot/gcc/spirit.py:202
+#: laserpilot/gcc/spirit.py:205
 msgid "Grawerowanie rastrem działa na razie tylko z „Współrzędne bezwzględne”."
 msgstr "For now, raster engraving works only with “Absolute coordinates”."
 
-#: laserpilot/gcc/spirit.py:204
+#: laserpilot/gcc/spirit.py:207
 msgid "Grawerowanie rastrem: wszystkie wypełnienia i obrazy w jednym zadaniu muszą mieć tę samą moc i prędkość. Wykonaj warstwy osobno."
 msgstr "Raster engraving: all fills and images in one job must have the same power and speed. Run the layers separately."
 
-#: laserpilot/gcc/spirit.py:199
+#: laserpilot/gcc/spirit.py:202
 #, python-brace-format
 msgid "Warstwa {a}: grawerowanie rastrem wymaga odstępu linii 0,2, 0,1, 0,05 albo 0,025 mm."
 msgstr "Layer {a}: raster engraving needs a line interval of 0.2, 0.1, 0.05 or 0.025 mm."
@@ -1471,7 +1491,7 @@ msgstr "Set origin"
 msgid "Zapisz pozycję"
 msgstr "Save position"
 
-#: laserpilot/ui/control.py:353 laserpilot/ui/dialogs.py:65 laserpilot/ui/layers.py:161
+#: laserpilot/ui/control.py:353 laserpilot/ui/dialogs.py:65 laserpilot/ui/layers.py:173
 msgid "Nazwa"
 msgstr "Name"
 
@@ -1981,7 +2001,7 @@ msgstr "Interval test"
 msgid "Odstępy [mm]"
 msgstr "Intervals [mm]"
 
-#: laserpilot/ui/dialogs.py:463 laserpilot/ui/layers.py:312 laserpilot/ui/vision.py:231
+#: laserpilot/ui/dialogs.py:463 laserpilot/ui/layers.py:324 laserpilot/ui/vision.py:231
 msgid "Moc"
 msgstr "Power"
 
@@ -2575,7 +2595,7 @@ msgstr "Object diameter"
 msgid "Średnica rolki"
 msgstr "Roller diameter"
 
-#: laserpilot/ui/dialogs.py:140 laserpilot/ui/layers.py:172 laserpilot/ui/main.py:516
+#: laserpilot/ui/dialogs.py:140 laserpilot/ui/layers.py:184 laserpilot/ui/main.py:516
 msgid "Anuluj"
 msgstr "Cancel"
 
@@ -2763,7 +2783,7 @@ msgstr "  (FTDI - possibly Ruida)"
 msgid "Podstawowe"
 msgstr "Basic"
 
-#: laserpilot/ui/layers.py:36 laserpilot/ui/layers.py:249 laserpilot/ui/layers.py:224
+#: laserpilot/ui/layers.py:36 laserpilot/ui/layers.py:261 laserpilot/ui/layers.py:236
 msgid "Tryb"
 msgstr "Mode"
 
@@ -2791,7 +2811,7 @@ msgstr "Usually off: the controller lowers the power by itself when the head slo
 msgid "Liczba przejść"
 msgstr "Number of passes"
 
-#: laserpilot/ui/layers.py:54 laserpilot/ui/layers.py:224
+#: laserpilot/ui/layers.py:54 laserpilot/ui/layers.py:236
 msgid "Wyjście"
 msgstr "Output"
 
@@ -2875,69 +2895,81 @@ msgstr "Angle change per pass"
 msgid "Kolejność"
 msgstr "Order"
 
-#: laserpilot/ui/layers.py:104
+#: laserpilot/ui/layers.py:103
+msgid "Stożek (pieczątki)"
+msgstr "Ramp (stamps)"
+
+#: laserpilot/ui/layers.py:106
+msgid "  także na zewnątrz"
+msgstr "  outer edge too"
+
+#: laserpilot/ui/layers.py:107
+msgid "Pochyła będzie też krawędź ramki wokół wzoru. Do pieczątek zwykle wyłączone."
+msgstr "The edge of the frame around the design will be sloped too. Usually off for stamps."
+
+#: laserpilot/ui/layers.py:110
 msgid "Metoda rastrowania"
 msgstr "Raster method"
 
-#: laserpilot/ui/layers.py:105 laserpilot/ui/props.py:116
+#: laserpilot/ui/layers.py:111 laserpilot/ui/props.py:116
 msgid "Negatyw"
 msgstr "Negative"
 
-#: laserpilot/ui/layers.py:106
+#: laserpilot/ui/layers.py:112
 msgid "Raster: linii/cal"
 msgstr "Raster: lines/inch"
 
-#: laserpilot/ui/layers.py:107
+#: laserpilot/ui/layers.py:113
 msgid "Raster: kąt"
 msgstr "Raster: angle"
 
-#: laserpilot/ui/layers.py:154 laserpilot/ui/layers.py:184
+#: laserpilot/ui/layers.py:166 laserpilot/ui/layers.py:196
 #, python-brace-format
 msgid "Ustawienia cięcia - {a}"
 msgstr "Cut settings - {a}"
 
-#: laserpilot/ui/layers.py:251 laserpilot/ui/layers.py:312
+#: laserpilot/ui/layers.py:263 laserpilot/ui/layers.py:324
 msgid "Moc maks. / min."
 msgstr "Max. / min. power"
 
-#: laserpilot/ui/layers.py:253
+#: laserpilot/ui/layers.py:265
 msgid "Odstęp / przejścia"
 msgstr "Interval / passes"
 
-#: laserpilot/ui/layers.py:503
+#: laserpilot/ui/layers.py:515
 msgid "Dodaj do biblioteki"
 msgstr "Add to library"
 
-#: laserpilot/ui/layers.py:504 laserpilot/ui/layers.py:446
+#: laserpilot/ui/layers.py:516 laserpilot/ui/layers.py:458
 msgid "Materiał"
 msgstr "Material"
 
-#: laserpilot/ui/layers.py:505
+#: laserpilot/ui/layers.py:517
 msgid "Grubość (0 = brak)"
 msgstr "Thickness (0 = none)"
 
-#: laserpilot/ui/layers.py:506
+#: laserpilot/ui/layers.py:518
 msgid "Opis"
 msgstr "Description"
 
-#: laserpilot/ui/layers.py:521
+#: laserpilot/ui/layers.py:533
 msgid "Importuj bibliotekę"
 msgstr "Import library"
 
-#: laserpilot/ui/layers.py:522
+#: laserpilot/ui/layers.py:534
 msgid "Biblioteki (*.json *.clb *.lbzip)"
 msgstr "Libraries (*.json *.clb *.lbzip)"
 
-#: laserpilot/ui/layers.py:538
+#: laserpilot/ui/layers.py:550
 #, python-brace-format
 msgid "Dodano ustawień: {a}"
 msgstr "Settings added: {a}"
 
-#: laserpilot/ui/layers.py:541
+#: laserpilot/ui/layers.py:553
 msgid "Eksportuj bibliotekę"
 msgstr "Export library"
 
-#: laserpilot/ui/layers.py:542
+#: laserpilot/ui/layers.py:554
 msgid "Biblioteka (*.json)"
 msgstr "Library (*.json)"
 
@@ -2969,75 +3001,79 @@ msgstr "Moves the line outwards (+) or inwards (-). Holes are corrected the oppo
 msgid "Odstęp mostków wzdłuż obwodu. 0 = stała liczba mostków na kształt."
 msgstr "Distance between tabs along the outline. 0 = fixed number of tabs per shape."
 
-#: laserpilot/ui/layers.py:97 laserpilot/ui/layers.py:98 laserpilot/ui/layers.py:105
+#: laserpilot/ui/layers.py:97 laserpilot/ui/layers.py:98 laserpilot/ui/layers.py:106
 msgid "tak"
 msgstr "yes"
 
-#: laserpilot/ui/layers.py:160
+#: laserpilot/ui/layers.py:103
+msgid "Pochyłe ścianki liter, żeby pieczątka się nie wyginała. Na tym odcinku od wzoru moc rośnie z min. do maks. Moc min. ustaw tuż powyżej progu zapłonu rury. 0 = wyłączony."
+msgstr "Sloped letter walls, so the stamp does not bend. Over this distance from the design, power rises from min. to max. Set min. power just above the tube's firing threshold. 0 = off."
+
+#: laserpilot/ui/layers.py:172
 msgid "Wyższy priorytet wykonywany jest wcześniej"
 msgstr "Higher priority is run earlier"
 
-#: laserpilot/ui/layers.py:184
+#: laserpilot/ui/layers.py:196
 msgid "zapisano jako domyślne"
 msgstr "saved as default"
 
-#: laserpilot/ui/layers.py:224
+#: laserpilot/ui/layers.py:236
 msgid "Warstwa"
 msgstr "Layer"
 
-#: laserpilot/ui/layers.py:224
+#: laserpilot/ui/layers.py:236
 msgid "Pręd. / Moc"
 msgstr "Speed / Power"
 
-#: laserpilot/ui/layers.py:224
+#: laserpilot/ui/layers.py:236
 msgid "Widok"
 msgstr "View"
 
-#: laserpilot/ui/layers.py:234 laserpilot/ui/layers.py:165
+#: laserpilot/ui/layers.py:246 laserpilot/ui/layers.py:177
 msgid "Wcześniej"
 msgstr "Earlier"
 
-#: laserpilot/ui/layers.py:235 laserpilot/ui/layers.py:166
+#: laserpilot/ui/layers.py:247 laserpilot/ui/layers.py:178
 msgid "Później"
 msgstr "Later"
 
-#: laserpilot/ui/layers.py:236
+#: laserpilot/ui/layers.py:248
 msgid "Edytuj..."
 msgstr "Edit..."
 
-#: laserpilot/ui/layers.py:236 laserpilot/ui/main.py:134
+#: laserpilot/ui/layers.py:248 laserpilot/ui/main.py:134
 msgid "Kopiuj"
 msgstr "Copy"
 
-#: laserpilot/ui/layers.py:237 laserpilot/ui/main.py:135
+#: laserpilot/ui/layers.py:249 laserpilot/ui/main.py:135
 msgid "Wklej"
 msgstr "Paste"
 
-#: laserpilot/ui/layers.py:238
+#: laserpilot/ui/layers.py:250
 msgid "Zaznacz"
 msgstr "Select"
 
-#: laserpilot/ui/layers.py:446 laserpilot/ui/lbimport.py:52
+#: laserpilot/ui/layers.py:458 laserpilot/ui/lbimport.py:52
 msgid "Ustawienia"
 msgstr "Settings"
 
-#: laserpilot/ui/layers.py:473
+#: laserpilot/ui/layers.py:485
 msgid "bez grubości"
 msgstr "no thickness"
 
-#: laserpilot/ui/layers.py:491 laserpilot/ui/layers.py:501
+#: laserpilot/ui/layers.py:503 laserpilot/ui/layers.py:513
 msgid "Najpierw wybierz warstwę w panelu Cięcia / Warstwy."
 msgstr "First choose a layer in the Cuts / Layers panel."
 
-#: laserpilot/ui/layers.py:506
+#: laserpilot/ui/layers.py:518
 msgid "Cięcie"
 msgstr "Cut"
 
-#: laserpilot/ui/layers.py:515
+#: laserpilot/ui/layers.py:527
 msgid "Biblioteka"
 msgstr "Library"
 
-#: laserpilot/ui/layers.py:515
+#: laserpilot/ui/layers.py:527
 msgid "Usunąć zaznaczone ustawienie z biblioteki?"
 msgstr "Delete the selected setting from the library?"
 
@@ -3066,44 +3102,44 @@ msgstr "all shapes together"
 msgid "każdy kształt osobno"
 msgstr "each shape separately"
 
-#: laserpilot/ui/layers.py:161
+#: laserpilot/ui/layers.py:173
 msgid "Priorytet"
 msgstr "Priority"
 
-#: laserpilot/ui/layers.py:164
+#: laserpilot/ui/layers.py:176
 msgid "Dodaj podwarstwę"
 msgstr "Add sub-layer"
 
-#: laserpilot/ui/layers.py:238
+#: laserpilot/ui/layers.py:250
 msgid "Zaznacz kształty tej warstwy"
 msgstr "Select the shapes on this layer"
 
-#: laserpilot/ui/layers.py:418
+#: laserpilot/ui/layers.py:430
 #, python-brace-format
 msgid "Warstwa {i:02d}"
 msgstr "Layer {i:02d}"
 
-#: laserpilot/ui/layers.py:419
+#: laserpilot/ui/layers.py:431
 msgid "Warstwa pomocnicza - nigdy nie jest wycinana"
 msgstr "Tool layer - never cut"
 
-#: laserpilot/ui/layers.py:449
+#: laserpilot/ui/layers.py:461
 msgid "Zastosuj"
 msgstr "Apply"
 
-#: laserpilot/ui/layers.py:450
+#: laserpilot/ui/layers.py:462
 msgid "Dodaj z warstwy..."
 msgstr "Add from layer..."
 
-#: laserpilot/ui/layers.py:451 laserpilot/ui/main.py:119
+#: laserpilot/ui/layers.py:463 laserpilot/ui/main.py:119
 msgid "Importuj..."
 msgstr "Import..."
 
-#: laserpilot/ui/layers.py:452
+#: laserpilot/ui/layers.py:464
 msgid "Eksportuj..."
 msgstr "Export..."
 
-#: laserpilot/ui/layers.py:534
+#: laserpilot/ui/layers.py:546
 #, python-brace-format
 msgid "Nie udało się wczytać biblioteki: {e}"
 msgstr "Could not load the library: {e}"
@@ -3112,27 +3148,27 @@ msgstr "Could not load the library: {e}"
 msgid "  moc maks. / min."
 msgstr "  max / min power"
 
-#: laserpilot/ui/layers.py:169
+#: laserpilot/ui/layers.py:181
 msgid "Ustaw jako domyślne"
 msgstr "Set as default"
 
-#: laserpilot/ui/layers.py:171
+#: laserpilot/ui/layers.py:183
 msgid "Wczytaj fabryczne"
 msgstr "Load factory settings"
 
-#: laserpilot/ui/layers.py:289
+#: laserpilot/ui/layers.py:301
 msgid "pomocnicza"
 msgstr "tool"
 
-#: laserpilot/ui/layers.py:449
+#: laserpilot/ui/layers.py:461
 msgid "Wpisz ustawienia do wybranej warstwy"
 msgstr "Apply the settings to the selected layer"
 
-#: laserpilot/ui/layers.py:451
+#: laserpilot/ui/layers.py:463
 msgid "Także biblioteki i pakiety LightBurna (.clb, .lbzip)"
 msgstr "Also LightBurn libraries and bundles (.clb, .lbzip)"
 
-#: laserpilot/ui/layers.py:170
+#: laserpilot/ui/layers.py:182
 msgid "Nowe projekty dostaną te ustawienia na tej warstwie"
 msgstr "New projects will get these settings on this layer"
 

@@ -80,6 +80,8 @@ class Cut:
     crosshatch: bool = False
     bidir: bool = True
     fill_group: str = "all"            # all | shape
+    ramp: float = 0.0                  # stożek: na takim odcinku od wzoru moc rośnie z min. do maks. [mm]
+    ramp_outer: bool = False           # stożek także przy zewnętrznej krawędzi (ramce)
     dither: str = "jarvis"
     negative: bool = False
     halftone_lpi: float = 40.0

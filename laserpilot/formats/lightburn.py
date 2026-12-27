@@ -142,6 +142,10 @@ def _cut(p: _P, typ: str) -> tuple[Cut, list[str]]:
         if p.on("tabsEnabled"):
             _tabs(p, c, lost)
     else:
+        if c.mode == "fill":
+            c.ramp, c.ramp_outer = min(20.0, max(0.0, p.num("rampLength"))), p.on("rampOuter")
+        elif p.num("rampLength"):
+            lost.append(tr("rampa mocy {v:g} mm", v=p.num("rampLength")))
         if opt == "bygroup" and c.mode != "image":
             lost.append(tr("wypełnianie grupami zamieniono na „każdy kształt osobno”"))
         if p.on("floodFill"):
