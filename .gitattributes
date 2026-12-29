@@ -3,3 +3,7 @@
 *.stl binary
 *.STL binary
 *.step text
+
+# podpisane pliki sterowników nie mogą się zmienić nawet o końce linii
+sterowniki/ch341ser/* binary
+sterowniki/ch341par/* binary

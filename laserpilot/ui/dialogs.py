@@ -20,6 +20,7 @@ from ..gcc.port import list_printers
 from ..lihuiyu.codes import BOARDS
 from ..ruida import protocol as p
 from ..ruida.transport import list_serial_ports
+from .drivers import DriversTab
 from .widgets import (Combo, Form, Int, Num, SpeedNum, ask, button, on_change, row, set_value,
                       value_of, warn)
 
@@ -41,7 +42,8 @@ class DeviceDialog(QDialog):
             **dict.fromkeys(("baud", "tcp_port", "grbl_smax", "grbl_air", "grbl_home", "grbl_x0", "grbl_y0"), ("grbl",)),
             **dict.fromkeys(("printer", "lpt", "gcc_help", "max_speed", "gcc_x0", "gcc_raster"), ("gcc",))}
 
-    def __init__(self, win):
+    def __init__(self, win, driver=False):
+        """driver: otwórz od razu zakładkę ze sterownikiem."""
         super().__init__(win)
         self.setWindowTitle(tr("Urządzenia"))
         self.win = win
@@ -71,13 +73,11 @@ class DeviceDialog(QDialog):
                 (n, f"{n}  ({dr}, {po})") for n, dr, po in list_printers()])),
             ("lpt", tr("Port LPT"), Combo([(f"LPT{i}", f"LPT{i}") for i in (1, 2, 3)])),
             ("gcc_help", "", self._note(tr(
-                "Laser GCC jest dla Windows drukarką. Jeśli nie ma go na liście, dodaj w Windows drukarkę "
-                "„Generic / Text Only” na porcie, do którego jest podłączony (USB001, LPT1...), i otwórz to "
-                "okno ponownie."))),
+                "Laser GCC jest dla Windows drukarką. Jeśli nie ma go na liście, dodaj go w zakładce Sterownik Windows."))),
             ("board", tr("Płytka"), Combo([(k, t) for k, t in BOARDS.items()])),
             ("m2_help", "", self._note(tr(
-                "Nazwa jest nadrukowana na płytce, np. „6C6879-LASER-M2”. Na nowym komputerze zainstaluj sterownik "
-                "USB: CH341 z płyty od lasera albo ten z instalatora K40 Whisperer. Wystarczy jeden z nich."))),
+                "Nazwa jest nadrukowana na płytce, np. „6C6879-LASER-M2”. Sterownik USB zainstalujesz w zakładce "
+                "Sterownik Windows. Klucz USB dołączony do lasera nie jest potrzebny."))),
             ("port", tr("Port COM"), Combo([("", tr("wykryj automatycznie"))] + [
                 (d, f"{t}{tr('  (FTDI - możliwa Ruida)') if r else ''}") for d, t, r in list_serial_ports()])),
             ("baud", tr("Prędkość łącza"), Combo([(b, f"{b}") for b in (
@@ -152,6 +152,9 @@ class DeviceDialog(QDialog):
         q.addWidget(t)
         q.addWidget(self.scan)
         self.tabs.addTab(w, tr("Korekta skanu"))
+        self.drv = DriversTab(self)
+        self.drv.printer_added.connect(self._printer_added)
+        self.tabs.addTab(self.drv, tr("Sterownik Windows"))
         v.addWidget(row(button(tr("Zapisz"), fn=self.accept), button(tr("Anuluj"), fn=self.reject)))
         self._list()
         self.l.setCurrentRow(self.cur)
@@ -166,6 +169,8 @@ class DeviceDialog(QDialog):
         self.f["z_invert"].setToolTip(tr("Naciśnij Z+ w panelu Ruch. Jeśli stół lub głowica rusza w dół zamiast w górę, "
                                          "zaznacz to pole."))
         self.f["has_z"].toggled.connect(lambda *_: self._z_rows())
+        if driver:
+            self.tabs.setCurrentWidget(self.drv)
 
     @staticmethod
     def _note(text):
@@ -232,6 +237,7 @@ class DeviceDialog(QDialog):
                 w.set(d.port)
             else:
                 set_value(w, getattr(d, k))
+        self.drv.load(d.kind)
         self._link_rows()
         self._z_rows()
         self.scan.clearContents()
@@ -284,9 +290,25 @@ class DeviceDialog(QDialog):
             self._list()
             self._load()
 
+    def _printer_added(self, name):
+        """Nowa drukarka od razu jest wybrana w profilu lasera."""
+        w = self.f["printer"]
+        if w.findData(name) < 0:
+            w.addItem(name, name)
+        if self.devs[self.cur].kind == "gcc":
+            self.f["link"].set("printer")
+            w.set(name)
+            self._link_rows()
+
     def accept(self):
+        if self.drv.busy:                                # wynik instalacji musi mieć dokąd wrócić
+            return
         self._store()
         super().accept()
+
+    def reject(self):
+        if not self.drv.busy:
+            super().reject()
 
 
 # ------------------------------------------------------------ edycja

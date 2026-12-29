@@ -207,6 +207,8 @@ class Machine(QObject):
                 port = dev.port
                 if not port:
                     c = [d for d, _, ruida in list_serial_ports() if ruida]
+                    if not c:
+                        raise LinkError(grbl_link.NO_PORT)
                     if len(c) != 1:
                         raise LinkError(tr("Nie wykryto jednoznacznie sterownika na USB. Wybierz "
                                         "port COM w ustawieniach urządzenia."))

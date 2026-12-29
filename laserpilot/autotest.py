@@ -116,9 +116,17 @@ def run(report: str) -> int:
         assert libusb.get_backend(find_library=libusb_package.find_library) is not None     # niczego nie otwiera
         return f"shapely {shapely.__version__}"
 
+    def drivers_():
+        from . import usbdrivers as u
+        for d in u.DRIVERS.values():                    # samo sprawdzenie plików i stanu, bez instalacji
+            assert d.url or u.local(d), d.id
+            u.installed(d), u.state(d)
+        return ", ".join(d.id for d in u.DRIVERS.values() if u.local(d))
+
     check("tłumaczenia", lambda: "en" in i18n.available())
     for name, fn in (("okno programu", window), ("SVG i DXF", files), ("PDF", pdf), ("zadania Ruida, GCC, GRBL i M2", jobs),
-                     ("obraz i kamera", vision), ("układanie części", nesting), ("korekcja obiektywu", lens), ("pozostałe biblioteki", others)):
+                     ("obraz i kamera", vision), ("układanie części", nesting), ("korekcja obiektywu", lens), ("pozostałe biblioteki", others),
+                     ("sterowniki USB", drivers_)):
         check(name, fn)
     lines.insert(0, f"LaserPilot {__version__}, Python {sys.version.split()[0]}, błędów: {bad}")
     Path(report).write_text("\n".join(lines) + "\n", encoding="utf-8")

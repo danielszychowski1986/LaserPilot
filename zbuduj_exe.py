@@ -24,6 +24,7 @@ from laserpilot import __version__  # noqa: E402
 
 _TMP = tempfile.TemporaryDirectory(prefix="laserpilot_budowa_", ignore_cleanup_errors=True)
 BUILD, DIST = Path(_TMP.name), ROOT / "dist"
+DRIVERS = ("ch341ser", "ch341par")
 DOCS = ("LICENCJA.txt", "LICENCJE-BIBLIOTEK.txt", "ZMIANY.md", "PLANY.md")
 LIBS = ("PySide6_Essentials", "shiboken6", "numpy", "opencv-python-headless", "pillow", "shapely", "pypdfium2", "ezdxf",
         "fonttools", "pyparsing", "typing_extensions", "svgelements", "segno", "pyserial", "pyusb", "libusb-package",
@@ -116,6 +117,9 @@ def main() -> int:
     licences(new / "licencje")
     for d in DOCS:
         shutil.copyfile(ROOT / d, new / d)
+    for d in DRIVERS:                    # tylko te, które producent pozwala rozpowszechniać
+        shutil.copytree(ROOT / "sterowniki" / d, new / "sterowniki" / d)
+    shutil.copyfile(ROOT / "sterowniki" / "CZYTAJ.txt", new / "sterowniki" / "CZYTAJ.txt")
     rep = BUILD / "samokontrola.txt"
     rep.write_text("Program nie zapisał raportu.\n", encoding="utf-8")
     code = subprocess.run([str(new / "LaserPilot.exe"), "--test", str(rep)], timeout=90).returncode

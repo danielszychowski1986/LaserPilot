@@ -206,8 +206,7 @@ def open_board():
             why = str(e)
     if paths or devs:
         raise LinkError(tr("Płytka jest podłączona, ale nie można się z nią połączyć. Zamknij inne programy do lasera "
-                           "i sprawdź sterownik USB: CH341 z płyty od lasera albo ten z instalatora K40 Whisperer. ({e})",
+                           "i sprawdź sterownik: Laser → Zainstaluj sterownik lasera. ({e})",
                            e=why))
-    raise LinkError(tr("Nie znaleziono płytki Lihuiyu na USB. Sprawdź kabel i zasilanie lasera, a przy pierwszym "
-                       "połączeniu zainstaluj sterownik USB: CH341 z płyty od lasera albo ten z instalatora K40 "
-                       "Whisperer."))
+    raise LinkError(tr("Nie znaleziono płytki Lihuiyu na USB. Sprawdź kabel i zasilanie lasera, a na nowym komputerze "
+                       "zainstaluj sterownik: Laser → Zainstaluj sterownik lasera."))

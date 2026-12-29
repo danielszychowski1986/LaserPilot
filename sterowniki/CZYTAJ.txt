@@ -1,0 +1,19 @@
+Sterowniki USB dla laserów / USB drivers for lasers
+
+Najprościej zainstalujesz je z programu: Laser, Zainstaluj sterownik lasera.
+Easiest way: in LaserPilot choose Laser, Install laser driver.
+
+ch341ser   CH340 / CH341, wersja 4.0     większość płytek GRBL / most GRBL boards
+ch341par   CH341 (EPP), wersja 2.6       M2 Nano i pozostałe płytki z laserów K40 / K40 laser boards
+
+Oba sterowniki: (C) WCH, Nanjing Qinheng Microelectronics Co., Ltd., https://www.wch-ic.com
+Producent udostępnia je do przekazywania użytkownikom razem z produktem. Pliki są niezmienione i mają podpis Microsoftu.
+The manufacturer provides them for distribution to users together with a product. Files are unmodified and signed by Microsoft.
+
+Bez programu: kliknij plik INF prawym przyciskiem myszy i wybierz Zainstaluj.
+Without LaserPilot: right-click the INF file and choose Install.
+
+Sterowników FTDI (Ruida) i CP210x (część płytek GRBL) tu nie ma, bo licencja FTDI nie pozwala ich dołączać, a zgody na
+CP210x nie potwierdziliśmy. Program pobiera je na życzenie prosto z serwera Microsoftu i odkłada w tym folderze.
+FTDI (Ruida) and CP210x (some GRBL boards) are not included: the FTDI licence does not allow it and permission for CP210x is
+not confirmed. LaserPilot downloads them on request directly from Microsoft and keeps them in this folder.

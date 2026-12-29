@@ -6,3 +6,7 @@ build/
 dist/
 *.zip
 *.log
+
+# pobierane na życzenie z serwera Microsoftu; licencja nie pozwala ich rozpowszechniać
+sterowniki/ftdi/
+sterowniki/cp210x/

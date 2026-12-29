@@ -1,5 +1,17 @@
 # Zmiany
 
+## 0.7.1 (29 grudnia 2026)
+
+Sprawdzone bez podłączonego lasera.
+
+**Nowe**
+- **Instalacja sterownika Windows prosto z programu** dla każdego obsługiwanego lasera: *Laser, Zainstaluj sterownik
+  lasera*. Program pokazuje, czy sterownik już jest i czy laser jest podłączony.
+- Sterowniki CH340/CH341 (GRBL) i CH341 (M2 Nano) są w folderze programu. FTDI (Ruida) i CP210x program pobiera z serwera
+  Microsoftu.
+- Dla lasera GCC Spirit program sam dodaje drukarkę na wybranym porcie.
+- Gdy laser nie zostanie znaleziony na USB, program podpowiada instalację sterownika.
+
 ## 0.7.0 (29 grudnia 2026)
 
 Sprawdzone na symulatorach, jeszcze nie na prawdziwej maszynie.

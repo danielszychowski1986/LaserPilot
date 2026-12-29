@@ -19,6 +19,8 @@ POLL = 0.2                               # odstęp pytań o stan podczas pracy [
 SILENCE = 6.0                            # tyle bez żadnej odpowiedzi oznacza utratę połączenia [s]
 # układy USB spotykane w płytkach GRBL; FTDI pominięto celowo, bo ma go też Ruida
 USB_IDS = (0x1A86, 0x2341, 0x2A03, 0x10C4, 0x0483, 0x303A, 0x2E8A)
+NO_PORT = tr("Nie znaleziono lasera na USB. Sprawdź kabel i zasilanie. Na nowym komputerze zainstaluj sterownik: Laser → "
+             "Zainstaluj sterownik lasera. Jeśli laser ma już port COM, wybierz go w ustawieniach urządzenia.")
 
 ERRORS = {
     2: tr("zły format liczby"), 3: tr("nieznane polecenie $"), 5: tr("bazowanie jest wyłączone w ustawieniach ($22)"),
@@ -51,6 +53,8 @@ def find_port() -> str:
     """Jedyny port, który wygląda na płytkę GRBL. Niczego nie otwiera."""
     from serial.tools import list_ports
     c = [i.device for i in list_ports.comports() if i.vid in USB_IDS]
+    if not c:
+        raise LinkError(NO_PORT)
     if len(c) != 1:
         raise LinkError(tr("Nie wykryto jednoznacznie sterownika na USB. Wybierz port COM w ustawieniach "
                            "urządzenia."))

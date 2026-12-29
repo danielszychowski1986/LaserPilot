@@ -230,6 +230,7 @@ class MainWindow(QMainWindow):
         m.addAction(A("optimize", tr("Optymalizacja cięcia..."), self.optimize_dialog))
         m.addSeparator()
         m.addAction(A("devices", tr("Urządzenia..."), self.device_dialog, None, "settings"))
+        m.addAction(A("drivers", tr("Zainstaluj sterownik lasera..."), lambda: self.device_dialog(True)))
         m.addAction(A("files", tr("Pliki w sterowniku..."), self.controller_files))
         m.addAction(A("params", tr("Parametry sterownika..."), self.params))
 
@@ -1539,11 +1540,11 @@ class MainWindow(QMainWindow):
             self.canvas.doc.dirty = True
             self._title()
 
-    def device_dialog(self):
+    def device_dialog(self, driver=False):
         if self.machine.is_connected:
             self.say(tr("Rozłącz się, aby zmienić ustawienia urządzenia."))
             return
-        d = dlg.DeviceDialog(self)
+        d = dlg.DeviceDialog(self, driver)
         if d.exec():
             self.settings.devices, self.settings.current = d.devs, d.cur
             self.settings.save()

@@ -30,6 +30,12 @@ PyInstaller                GPL-2.0 z wyjątkiem, który      program startowy w 
                            pozwala rozpowszechniać exe
                            na dowolnej licencji
 
+Sterowniki Windows w folderze "sterowniki" (CH341SER 4.0 i CH341PAR 2.6) są własnością Nanjing Qinheng
+Microelectronics Co., Ltd. (WCH). Producent udostępnia je do przekazywania użytkownikom razem z produktem, pliki są
+niezmienione: https://www.wch-ic.com
+Sterowników FTDI i CP210x program nie zawiera. Pobiera je na życzenie użytkownika z serwera Microsoftu, a obowiązują
+wtedy licencje ich producentów (Future Technology Devices International Ltd., Silicon Laboratories Inc.).
+
 Opis protokołu Ruida pochodzi z publicznych projektów MeerK40t i ruida-pa (licencja MIT). Zapis ruchu osi Z
 i włączania kilku laserów sprawdzono na próbkach z projektu ruida-re (WTFPL):
   https://github.com/ens1/ruida-re

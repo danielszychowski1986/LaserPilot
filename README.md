@@ -5,7 +5,7 @@
 
 Bezpłatny program dla Windows do projektowania, cięcia i grawerowania na laserach ze sterownikami **Ruida**, **GRBL**, **M2 Nano (K40)** i **GCC LaserPro Spirit**. Powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest przyjazna w obsłudze i mówi po polsku. Czyta znaczniki druku zwykłą kamerą i przejmuje ustawienia z programów LightBurn, RDWorks i K40 Whisperer. Po polsku i angielsku.
 
-Wersja 0.7.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
+Wersja 0.7.1, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
 
 > **Program został stworzony przy użyciu sztucznej inteligencji (AI).** Sprawdzono go na symulatorach sterowników, ale jeszcze nie na prawdziwej maszynie. Zacznij od pierwszego połączenia ([Ruida](#pierwsze-połączenie-z-maszyną-na-sterowniku-ruida), [GRBL](#obsługa-laserów-na-grbl), [M2 Nano](#m2-nano), [GCC](#obsługa-lasera-gcc-laserpro-spirit)) i próby na odpadzie.
 
@@ -17,7 +17,7 @@ Wersja 0.7.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [f
 
 ## Uruchomienie
 
-1. Pobierz `LaserPilot-0.7.0-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
+1. Pobierz `LaserPilot-0.7.1-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
 2. Uruchom `LaserPilot.exe`. Niczego nie trzeba instalować. Plik exe musi zostać w swoim folderze, a na pulpicie umieść skrót do niego.
 
 Plik nie ma podpisu cyfrowego, więc Windows może przy pierwszym uruchomieniu pokazać ostrzeżenie SmartScreen.
@@ -92,6 +92,7 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 - Moc, prędkość w procentach, PPI i nadmuch osobno dla każdej warstwy.
 
 ### Wygoda
+- Instalacja sterownika Windows dla każdego obsługiwanego lasera, prosto z programu ([opis](#sterownik-lasera-w-windows)).
 - Jasny i ciemny motyw, skróty klawiszowe (`F1`), symulatory wszystkich czterech rodzajów sterowników.
 - Interfejs po polsku i angielsku. Każdy może dodać swój język bez programowania.
 
@@ -225,6 +226,28 @@ Obsługę GRBL sprawdzono tylko z symulatorem, który powstał razem z programem
 
 **Czego nie ma dla GRBL:** plików w pamięci sterownika i kart SD, drugiego lasera, autofokusu oraz sterowników starszych niż GRBL 1.1.
 
+## Sterownik lasera w Windows
+
+Jeśli laser działał już na tym komputerze z innym programem, zwykle niczego nie trzeba instalować. Na nowym komputerze:
+
+1. Podłącz laser kablem USB i włącz go.
+2. Dodaj go w **Laser → Urządzenia**, a potem wybierz **Laser → Zainstaluj sterownik lasera**. Program pokaże, czego ten laser potrzebuje i czy Windows już to ma.
+3. Kliknij **Zainstaluj** i potwierdź pytanie Windows o zgodę administratora.
+
+| Laser | Sterownik | Skąd się bierze |
+|---|---|---|
+| Ruida przez USB | FTDI | program pobiera go z serwera Microsoftu (1,1 MB) |
+| GRBL | CH340 / CH341 | jest w folderze programu |
+| GRBL, część płytek | CP210x albo FTDI | program pobiera go z serwera Microsoftu |
+| GRBL na Arduino Uno, STM32, ESP32-S3, RP2040 | zwykle żaden | ma go Windows |
+| M2 Nano i pozostałe płytki K40 | CH341 (EPP) | jest w folderze programu |
+| GCC LaserPro Spirit | drukarka Generic / Text Only | ma ją Windows, program ją dodaje |
+| dowolny przez sieć | żaden | |
+
+Sterownika FTDI nie ma w paczce, bo nie pozwala na to jego licencja, a dla CP210x nie potwierdziliśmy zgody producenta. Program odkłada pobrane sterowniki w swoim folderze `sterowniki`. Możesz więc skopiować cały folder programu na komputer bez internetu.
+
+Wszystkie te sterowniki mają podpis Microsoftu. Instalacji nie sprawdzono jeszcze z podłączonym laserem.
+
 ## M2 Nano
 
 Dotyczy laserów K40 i podobnych z płytką Lihuiyu (Lhystudios). Nazwa jest nadrukowana na płytce, np. `6C6879-LASER-M2`. Obsługę sprawdzono tylko z symulatorem, który powstał razem z programem, a zadania porównano z odczytem programu MeerK40t. Zadanie płynie z komputera przez cały czas pracy, więc nie zamykaj programu, nie odłączaj kabla i nie usypiaj komputera.
@@ -240,8 +263,9 @@ Płytki Moshi, Cohesion3D i Smoothieware mówią innym językiem i nie będą dz
 **Sterownik USB:** jeśli laser działał już na tym komputerze z LaserDRW, CorelLaser albo K40 Whisperer, niczego nie instaluj. Na nowym komputerze:
 
 1. Podłącz laser kablem i włącz go.
-2. Zainstaluj sterownik CH341 z płyty dołączonej do lasera albo sterownik z instalatora [K40 Whisperer](https://www.scorchworks.com/K40whisperer/k40w_setup.html). Wystarczy jeden z nich.
-3. Klucz USB od LaserDRW nie jest potrzebny.
+2. **Laser → Zainstaluj sterownik lasera → Zainstaluj** ([opis](#sterownik-lasera-w-windows)). Klucz USB od LaserDRW nie jest potrzebny.
+
+Jeśli chcesz używać też K40 Whisperer, zainstaluj zamiast tego sterownik z [jego instalatora](https://www.scorchworks.com/K40whisperer/k40w_setup.html). LaserPilot działa z oboma, a K40 Whisperer tylko ze swoim.
 
 **Podłączenie:**
 
@@ -275,7 +299,7 @@ Dla Windows laser GCC jest drukarką. Program wysyła zadanie do pamięci maszyn
 
 **Podłączenie:**
 
-1. Podłącz laser kablem USB albo LPT. Jeśli działa z nim oryginalny sterownik GCC, użyj tej samej drukarki. Jeśli nie, dodaj w Windows drukarkę **Generic / Text Only** na porcie lasera (np. USB001 albo LPT1).
+1. Podłącz laser kablem USB albo LPT. Jeśli działa z nim oryginalny sterownik GCC, użyj tej samej drukarki. Jeśli nie, wybierz **Laser → Zainstaluj sterownik lasera**, wskaż port lasera (np. USB001 albo LPT1) i kliknij **Dodaj drukarkę**.
 2. W programie: **Laser → Urządzenia → Dodaj → GCC LaserPro Spirit**. Wybierz drukarkę lasera. Nie wybieraj zwykłej drukarki, bo zadrukuje stos kartek.
 3. Na panelu maszyny ustaw *Set Command Mode* na **Default**.
 

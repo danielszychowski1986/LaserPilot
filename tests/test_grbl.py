@@ -376,9 +376,11 @@ def test_usb_opening(dev, monkeypatch):
     assert got["baud"] == 250000 and not got.get("rtscts") and not got.get("dsrdtr")
     dev.port = ""
     from serial.tools import list_ports
-    monkeypatch.setattr(list_ports, "comports", lambda: [])
-    with pytest.raises(LinkError, match="Wybierz port COM"):
-        gl.open_transport(dev)
+    two = [type("P", (), {"device": f"COM{i}", "vid": 0x1A86})() for i in (3, 4)]
+    for ports, text in (([], "Zainstaluj sterownik lasera"), (two, "Wybierz port COM")):
+        monkeypatch.setattr(list_ports, "comports", lambda p=ports: p)
+        with pytest.raises(LinkError, match=text):
+            gl.open_transport(dev)
 
 
 # ------------------------------------------------------------ profil

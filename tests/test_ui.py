@@ -121,7 +121,7 @@ def test_all_actions_without_dialogs(win, qapp):
     """Każda komenda bez okna dialogowego działa na typowym zaznaczeniu."""
     skip = {"new", "open", "import", "lb_import", "save", "save_as", "export", "notes", "quit", "to_bitmap", "close_path",
             "prefs", "offset", "fillet", "trace", "qr", "vars", "mat_test", "int_test", "pack", "array",
-            "circ", "along", "devices", "keys", "about", "optimize", "connect", "save_rd", "camera", "pnc",
+            "circ", "along", "devices", "drivers", "keys", "about", "optimize", "connect", "save_rd", "camera", "pnc",
             "preview", "t_text"}
     for k, a in win.acts.items():
         if k in skip:
