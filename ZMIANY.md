@@ -1,5 +1,18 @@
 # Zmiany
 
+## 0.7.0 (29 grudnia 2026)
+
+Sprawdzone na symulatorach, jeszcze nie na prawdziwej maszynie.
+
+**Nowe**
+- **Lasery K40 i podobne z płytką M2 Nano**, a także M3 Nano, M1, M, B1, B2, B i A, czyli wszystkie, z którymi działa
+  K40 Whisperer. *Laser, Urządzenia, Dodaj, M2 Nano*.
+- Start, pauza, STOP, ramka, ruch ręczny, bazowanie, zwalnianie silników, pozycja głowicy i postęp pracy.
+- Mniejsza moc na warstwie, skala szarości i stożek także na M2 Nano, przez impulsy lasera.
+- Zapis pliku EGV i symulator płytki do ćwiczenia bez maszyny.
+- **Import ustawień z RDWorks** (biblioteka `Param.lib` i projekty `.rld`) **i z K40 Whisperer**
+  (`k40_whisperer.txt`), w tym samym oknie co z LightBurna.
+
 ## 0.6.1 (27 grudnia 2026)
 
 Sprawdzone na symulatorach, jeszcze nie na prawdziwej maszynie.

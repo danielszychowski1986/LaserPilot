@@ -26,7 +26,8 @@ _TMP = tempfile.TemporaryDirectory(prefix="laserpilot_budowa_", ignore_cleanup_e
 BUILD, DIST = Path(_TMP.name), ROOT / "dist"
 DOCS = ("LICENCJA.txt", "LICENCJE-BIBLIOTEK.txt", "ZMIANY.md", "PLANY.md")
 LIBS = ("PySide6_Essentials", "shiboken6", "numpy", "opencv-python-headless", "pillow", "shapely", "pypdfium2", "ezdxf",
-        "fonttools", "pyparsing", "typing_extensions", "svgelements", "segno", "pyserial", "pyinstaller")
+        "fonttools", "pyparsing", "typing_extensions", "svgelements", "segno", "pyserial", "pyusb", "libusb-package",
+        "importlib_resources", "pyinstaller")
 # składniki, których program nie używa, a które PyInstaller mógłby dołączyć
 SKIP = ("tkinter", "pytest", "matplotlib", "networkx", "onnxruntime", "pymupdf", "fitz", "pymupdf4llm", "IPython",
         "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtOpenGL", "PySide6.QtSql", "PySide6.QtTest", "PySide6.QtDesigner")

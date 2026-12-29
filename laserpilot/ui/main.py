@@ -22,9 +22,11 @@ from ..core.vision import design_marks
 from ..i18n import tr
 from ..formats import IMPORT_FILTER, ImportError_, export_dxf, export_svg, import_file
 from ..formats.lightburn import SETTINGS_EXT
+from ..formats.others import is_whisperer
 from ..ruida import protocol as p
 from ..grbl.gcode import MAX_RUN
-from ..grbl.link import alarm_text
+from ..lihuiyu.egv import to_file
+from ..lihuiyu.link import NEED_HOME, NOT_HOMED
 from ..ruida.rdfile import save_rd
 from . import dialogs as dlg
 from . import theme
@@ -33,7 +35,7 @@ from .canvas import Canvas
 from .control import Console, FilesDialog, HeadPos, LaserPanel, MovePanel, ParamsDialog
 from .layers import LayersPanel, MaterialPanel, Palette
 from .lbimport import LightBurnImport
-from .machine import Machine
+from .machine import Machine, alarm_text
 from .preview import PreviewDialog, hull
 from .props import NumberBar, PropsPanel, TextDialog
 from .vision import MAX_ERROR, MarkJob, VisionDialog
@@ -117,7 +119,7 @@ class MainWindow(QMainWindow):
         m.addAction(A("open", tr("Otwórz..."), self.open_file, "Ctrl+O", "open"))
         self.recent = m.addMenu(tr("Ostatnie projekty"))
         m.addAction(A("import", tr("Importuj..."), self.import_dialog, "Ctrl+I", "import"))
-        m.addAction(A("lb_import", tr("Importuj ustawienia z LightBurna..."), self.lightburn_import))
+        m.addAction(A("lb_import", tr("Importuj ustawienia z innego programu..."), self.lightburn_import))
         m.addSeparator()
         m.addAction(A("save", tr("Zapisz"), self.save_file, "Ctrl+S", "save"))
         m.addAction(A("save_as", tr("Zapisz jako..."), self.save_as, "Ctrl+Shift+S"))
@@ -593,7 +595,7 @@ class MainWindow(QMainWindow):
         self.import_paths(fns)
 
     def import_paths(self, fns):
-        if sets := [f for f in fns if f.lower().endswith(SETTINGS_EXT)]:
+        if sets := [f for f in fns if f.lower().endswith(SETTINGS_EXT) or f.lower().endswith(".txt") and is_whisperer(f)]:
             self.lightburn_import(sets)
             fns = [f for f in fns if f not in sets]
         doc, dev = self.canvas.doc, self.settings.device
@@ -1235,7 +1237,7 @@ class MainWindow(QMainWindow):
     def options(self, live=True) -> JobOptions:
         d, how, last = self.settings.device, self.canvas.doc.start_from, self.machine.last
         at = None
-        if d.kind == "grbl" and live:              # GRBL dostaje gotowe współrzędne, w pliku punkt startu jest otwarty
+        if d.soft_origin and live:                 # GRBL i M2 dostają gotowe współrzędne, w pliku punkt startu jest otwarty
             at = tuple(d.grbl_origin) or None if how == "origin" else (last["x"], last["y"]) if "x" in last else None
         return JobOptions(how, self.anchor(), at=at, name=os.path.splitext(
             os.path.basename(self.canvas.doc.path))[0])
@@ -1278,7 +1280,7 @@ class MainWindow(QMainWindow):
         if doc.start_from == "absolute":
             return q * k
         a, last = self.anchor(), self.machine.last
-        if doc.start_from == "origin" and d.kind == "grbl":
+        if doc.start_from == "origin" and d.soft_origin:
             if not d.grbl_origin:
                 raise JobError(tr("Najpierw ustaw punkt użytkownika: najedź głowicą i naciśnij „Ustaw Origin”."))
             return (q - d.to_machine(*a)) * k + d.grbl_origin
@@ -1309,7 +1311,7 @@ class MainWindow(QMainWindow):
             if w is None:
                 continue
             i = 0 if o.kind == "hscan" else 1
-            run = o.cut.speed ** 2 / (2 * d.acc_scan)
+            run = d.scan_run(o.cut.speed, o.kind == "hscan")
             if d.kind == "grbl":
                 run = min(run, MAX_RUN)
             if w[:, i].min() < run or w[:, i].max() > (d.width, d.height)[i] - run:
@@ -1323,6 +1325,8 @@ class MainWindow(QMainWindow):
         try:
             plan = self.make_plan()
             d = self.settings.device
+            if live and d.kind == "m2" and self.canvas.doc.start_from != "current" and self.machine.last.get("alarm"):
+                raise JobError(NEED_HOME)
             b = plan.bbox()
             w = self._where([(b[0], b[1]), (b[2], b[3])]) if live else None
             if w is not None and self._outside(w):
@@ -1337,7 +1341,7 @@ class MainWindow(QMainWindow):
                 notes.append(tr("Po przerwanym zadaniu oś Z stoi na {a:.2f} mm, a przed nim stała na {b:.2f} mm. "
                                 "Najpierw ustaw ją z powrotem w panelu Ruch albo ustaw ostrość na nowo.",
                                 a=left[0], b=left[1]))
-            if hot > d.max_power + 1e-6:
+            if hot > d.max_power + 1e-6 and not (d.kind == "m2" and d.m2_power == "knob"):
                 notes.append(tr("Moc {hot:g} % przekracza limit {a:g} % ustawiony dla tej maszyny "
                                 "(praca na pełnej mocy skraca życie rury).", hot=hot, a=d.max_power))
             if live and d.can("motion") and (o := self._no_runway(plan)):
@@ -1430,7 +1434,7 @@ class MainWindow(QMainWindow):
                 return
             w = self._where(q)
             if w is None:
-                if doc.start_from != "origin":
+                if doc.start_from != "origin" and d.kind != "m2":
                     raise JobError(tr("Nieznana pozycja głowicy."))
                 # punkt Origin zna tylko sterownik - wysyłamy zadanie z mocą 0 i samymi przejazdami
                 self.machine.run_job(drivers.frame_job(b, d, self.options(), q))
@@ -1491,7 +1495,8 @@ class MainWindow(QMainWindow):
             return
         kind = self.settings.device.kind
         title, ext, flt = {"gcc": (tr("Zapisz plik zadania GCC"), ".prn", "GCC LaserPro (*.prn)"),
-                           "grbl": (tr("Zapisz plik G-code"), ".gcode", "G-code (*.gcode *.nc)")}.get(
+                           "grbl": (tr("Zapisz plik G-code"), ".gcode", "G-code (*.gcode *.nc)"),
+                           "m2": (tr("Zapisz plik EGV"), ".egv", "LHYMICRO-GL (*.egv)")}.get(
             kind, (tr("Zapisz plik RD"), ".rd", "Ruida (*.rd)"))
         fn, _ = QFileDialog.getSaveFileName(
             self, title, os.path.join(self.settings.ui.get("dir", ""), self._short_name() + ext), flt)
@@ -1499,7 +1504,7 @@ class MainWindow(QMainWindow):
             try:
                 if kind != "ruida":
                     with open(fn, "wb") as f:
-                        f.write(b"".join(cmds))
+                        f.write(to_file(cmds) if kind == "m2" else b"".join(cmds))
                 else:
                     save_rd(fn, cmds, self.magic())
                 self.say(tr("Zapisano {fn}", fn=fn))
@@ -1572,6 +1577,7 @@ class MainWindow(QMainWindow):
             self.canvas.set_tool("select")
         self.acts["save_rd"].setText(tr("Zapisz plik zadania GCC (PRN)...") if d.kind == "gcc"
                                      else tr("Zapisz plik G-code...") if d.kind == "grbl"
+                                     else tr("Zapisz plik EGV...") if d.kind == "m2"
                                      else tr("Zapisz plik RD..."))
         self.acts["start"].setText(tr("Wyślij do maszyny") if d.kind == "gcc" else tr("Start"))
         self.head.set_device(d)
@@ -1612,6 +1618,9 @@ class MainWindow(QMainWindow):
             return
         if info.get("grbl"):
             self._grbl_connected(info)
+            return
+        if info.get("m2"):
+            self.console.add(tr("Połączono: {a}, {b}", a=info["model"], b=info["transport"]))
             return
         self.console.add(tr("Połączono: {a}, {b}, wariant 0x{c:02X}", a=info['model'], b=info['transport'], c=info['magic'])
                          + (tr(", wersja {a}", a=info['version']) if info.get("version") else ""))
@@ -1669,12 +1678,15 @@ class MainWindow(QMainWindow):
             self.console.add(why)
 
     def _status(self, st):
-        self.canvas.laser_pos = self.settings.device.from_machine(st["x"], st["y"])
+        self.canvas.laser_pos = self.settings.device.from_machine(st["x"], st["y"]) if "x" in st else None
         self.canvas.update()
         self.move_panel.show_pos(st)
         self.head.show_pos(st)
         self.panel.pause.setText(tr("Wznów") if st["paused"] else tr("Pauza"))
-        if st.get("alarm"):
+        if st.get("alarm") == NOT_HOMED and not st["running"]:
+            self.panel.set_state(tr("Ruch głowicy") if st["moving"] else tr(
+                "Połączony. Zbazuj głowicę (przycisk z domkiem w panelu Ruch)."), "#fff1c9")
+        elif st.get("alarm") and st["alarm"] != NOT_HOMED:
             self.panel.set_state(tr("Zablokowana: {a}. Zbazuj ją albo odblokuj w panelu Ruch.",
                                     a=alarm_text(st["alarm"])), "#ffd5d1")
         elif st["paused"]:

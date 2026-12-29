@@ -11,13 +11,22 @@ from PySide6.QtCore import QObject, Signal
 from ..core.devices import Device
 from ..core.job import Aborted, LinkError
 from ..gcc.port import GccLink, open_port
-from ..grbl.link import GrblLink, alarm_text, open_transport
+from ..grbl import link as grbl_link
+from ..grbl.link import GrblLink, open_transport
 from ..grbl.simulator import GrblSim, SimTransport
 from ..i18n import tr
+from ..lihuiyu import link as m2_link
+from ..lihuiyu import simulator as m2_sim
+from ..lihuiyu.link import LihuiyuLink
+from ..lihuiyu.usb import open_board
 from ..ruida import protocol as p
 from ..ruida.link import RuidaLink
 from ..ruida.simulator import SimMachine, SimServer
 from ..ruida.transport import TcpTransport, UdpTransport, UsbTransport, list_serial_ports
+
+
+def alarm_text(code: str) -> str:
+    return (m2_link if code == m2_link.NOT_HOMED else grbl_link).alarm_text(code)
 
 
 class Moves:
@@ -85,10 +94,10 @@ class Machine(QObject):
         super().__init__()
         self._q: queue.PriorityQueue = queue.PriorityQueue()
         self._n = 0
-        self._link: RuidaLink | GccLink | GrblLink | None = None
+        self._link: RuidaLink | GccLink | GrblLink | LihuiyuLink | None = None
         self._abort = threading.Event()
         self._quit = False
-        self._sim: SimServer | GrblSim | None = None
+        self._sim: SimServer | GrblSim | m2_sim.LihuiyuSim | None = None
         self.dev: Device | None = None
         self.is_connected = False
         self.busy = False
@@ -170,6 +179,14 @@ class Machine(QObject):
                 else:
                     t = open_transport(dev)
                 self._open(GrblLink(t, dev, self.log.emit))
+                return
+            if dev.kind == "m2":
+                if dev.link == "sim":
+                    self._sim = m2_sim.LihuiyuSim((dev.width, dev.height), dev.board)
+                    t = m2_sim.SimTransport(self._sim)
+                else:
+                    t = open_board()
+                self._open(LihuiyuLink(t, dev, self.log.emit))
                 return
             magic = None if dev.magic < 0 else dev.magic
             if magic is None and dev.link == "usb":
@@ -284,8 +301,8 @@ class Machine(QObject):
                     self.result.emit("corner", c)
         self._put(tr("Bazowanie XY"), run)
 
-    def unlock(self) -> None:
-        self._put(tr("Odblokowano"), lambda: self._need().unlock())
+    def unlock(self, done: str = "") -> None:
+        self._put(done or tr("Odblokowano"), lambda: self._need().unlock())
 
     def jog(self, dx: float, dy: float, speed: float) -> None:
         """Ruch względny w układzie maszyny [mm]."""
@@ -323,11 +340,15 @@ class Machine(QObject):
         return ab
 
     @staticmethod
-    def _free(link) -> dict:
+    def _free(link, anywhere=False) -> dict:
+        """anywhere: zadanie zaczyna się tam, gdzie stoi głowica, więc jej położenie może być nieznane."""
         st = link.status()
         if st["running"] or st["paused"]:
             raise LinkError(tr("Sterownik wykonuje inne zadanie. Najpierw je zatrzymaj."))
-        if st.get("alarm"):
+        if st.get("alarm") == m2_link.NOT_HOMED:
+            if not anywhere:
+                raise LinkError(m2_link.NEED_HOME)
+        elif st.get("alarm"):
             raise LinkError(tr("Maszyna jest zablokowana ({a}). Najpierw ją zbazuj albo odblokuj.",
                                a=alarm_text(st["alarm"])))
         return st
@@ -346,7 +367,7 @@ class Machine(QObject):
         raise LinkError(tr("Głowica nie zakończyła ruchu w oczekiwanym czasie."))
 
     def run_job(self, cmds, title="LaserPilot", at=None) -> None:
-        """at: położenie głowicy, od którego policzono zadanie GRBL. Jeśli się zmieniło, zadanie nie rusza."""
+        """at: położenie głowicy, od którego policzono zadanie GRBL lub M2. Jeśli się zmieniło, zadanie nie rusza."""
         ab = self._abort = threading.Event()     # własny znacznik: STOP dotyczy tylko tego zadania
         oneway = self._link is not None and self._link.oneway
 
@@ -355,7 +376,7 @@ class Machine(QObject):
             if link.oneway:
                 link.send(cmds, lambda a, b: self.progress.emit(tr("Wysyłanie"), a, b), ab, title)
                 return
-            st = self._free(link)
+            st = self._free(link, getattr(cmds, "home", None) is not None)
             if link.streams:
                 if st["moving"] or at and max(abs(st["x"] - at[0]), abs(st["y"] - at[1])) > 0.05:
                     raise LinkError(tr("Głowica zmieniła położenie. Poczekaj, aż stanie, i uruchom zadanie jeszcze "

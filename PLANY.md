@@ -2,11 +2,6 @@
 
 Każda gotowa funkcja to nowy numer wersji. Kolejność może się zmienić, a terminów nie podajemy.
 
-## 0.7.0: sterownik M2 Nano
-- Lasery K40 i podobne z płytką M2 Nano (Lihuiyu).
-- Cięcie, grawerowanie, ramka i ruch głowicą z programu.
-- Symulator M2 Nano do ćwiczenia bez maszyny.
-
 ## 0.8.0: GCC Spirit po próbach na maszynie
 - Szybkie grawerowanie rastrem.
 - Obrotnica i skala szarości.
@@ -19,5 +14,5 @@ Każda gotowa funkcja to nowy numer wersji. Kolejność może się zmienić, a t
 - Tłumaczenia na kolejne języki. Pomóc może każdy, zob. folder `jezyki`.
 
 ## Najpierw próby na maszynach
-Dotychczasowe funkcje sprawdzono na symulatorach. Poprawki po próbach na prawdziwych laserach Ruida, GRBL i GCC mają
+Dotychczasowe funkcje sprawdzono na symulatorach. Poprawki po próbach na prawdziwych laserach Ruida, GRBL, M2 Nano i GCC mają
 pierwszeństwo przed nowymi funkcjami.

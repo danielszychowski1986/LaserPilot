@@ -120,16 +120,19 @@ class LaserPanel(QWidget):
                               else tr("Wyślij i uruchom (Alt+S)"))
         self.stop.setToolTip(tr("Przerwij wysyłanie. Pracującą maszynę zatrzymasz tylko z jej panelu.")
                              if d.kind == "gcc" else tr("Natychmiast zatrzymaj (Ctrl+Pauza)"))
-        self.save.setText({"gcc": tr("Zapisz PRN..."), "grbl": tr("Zapisz G-code...")}.get(d.kind, tr("Zapisz RD...")))
+        self.save.setText({"gcc": tr("Zapisz PRN..."), "grbl": tr("Zapisz G-code..."),
+                           "m2": tr("Zapisz EGV...")}.get(d.kind, tr("Zapisz RD...")))
         self.set_connected(self.win.machine.is_connected)
 
     @staticmethod
     def _info(d) -> list[str]:
         out = [tr("Obrotnica włączona (oś {a})", a=d.rotary_axis.upper())] if d.rotary else []
-        if d.kind == "grbl":
+        if d.kind == "m2" and d.m2_power == "knob":
+            out.append(tr("Moc ustawiasz pokrętłem lub przyciskami na maszynie."))
+        if d.kind in ("grbl", "m2"):
             out.append(tr("Zadanie płynie z komputera przez cały czas pracy. Nie zamykaj programu i nie odłączaj "
                           "kabla."))
-            if not d.grbl_home:
+            if d.kind == "grbl" and not d.grbl_home:
                 out.append(tr("Maszyna nie ma bazowania: zero jest tam, gdzie stała głowica przy włączeniu lub połączeniu."))
         return out
 
@@ -226,11 +229,11 @@ class MovePanel(QWidget):
             b.setMaximumWidth(34)
         fo.addRow(tr("Krok"), presets)
         fo.addRow(tr("Prędkość"), self.speed)
+        self.form = fo
         self.gx, self.gy = Num(0, 0, 9999, 2, 1), Num(0, 0, 9999, 2, 1)
         fo.addRow(tr("Idź do X / Y"), row(self.gx, self.gy, button(tr("Idź"), fn=self.go)))
         v.addLayout(fo)
-        self.unl = button(tr("Odblokuj"), fn=self.unlock,
-                          tip=tr("Zdejmij blokadę po alarmie bez bazowania ($X)"))
+        self.unl = button(tr("Odblokuj"), fn=self.unlock)
         self.org = button(tr("Ustaw Origin"), fn=self.origin)
         v.addWidget(row(self.org, button(tr("Do środka stołu"), fn=self.center), self.unl, stretch=True))
         self.saved = QListWidget()
@@ -252,11 +255,16 @@ class MovePanel(QWidget):
         live = self.d.can("motion")
         self.setEnabled(live)
         self.pos.setText("X —   Y —" if live else tr("Głowicę GCC przesuwasz\nz panelu maszyny"))
-        grbl = self.d.kind == "grbl"
+        grbl, m2 = self.d.kind == "grbl", self.d.kind == "m2"
+        self.form.setRowVisible(self.speed, not m2)          # M2 przesuwa głowicę zawsze z tą samą prędkością
         for b in (self.zu, self.zd, self.zf):
             b.setVisible(self.d.has_z and not (grbl and b is self.zf))
-        self.unl.setVisible(grbl)
-        self.org.setToolTip(tr("Zapamiętaj bieżącą pozycję jako punkt użytkownika.") if grbl else tr(
+        self.unl.setVisible(grbl or m2)
+        self.unl.setText(tr("Zwolnij silniki") if m2 else tr("Odblokuj"))
+        self.unl.setToolTip(tr("Puszcza silniki, żeby głowicę dało się przesunąć ręką. Potem uruchom zadanie od bieżącej "
+                               "pozycji albo zbazuj głowicę.") if m2 else
+                            tr("Zdejmij blokadę po alarmie bez bazowania ($X)"))
+        self.org.setToolTip(tr("Zapamiętaj bieżącą pozycję jako punkt użytkownika.") if self.d.soft_origin else tr(
             "Zapamiętaj bieżącą pozycję jako punkt użytkownika. Działa przez sieć; przy USB użyj klawisza "
             "Origin na panelu maszyny."))
         self.saved.clear()
@@ -307,6 +315,10 @@ class MovePanel(QWidget):
             self.win.machine.home()
 
     def unlock(self):
+        if self.d.kind == "m2":
+            if self._free():
+                self.win.machine.unlock(tr("Silniki zwolnione. Głowicę możesz przesunąć ręką."))
+            return
         if self._free() and ask(self, tr("Odblokuj"), tr(
                 "Po alarmie maszyna mogła zgubić pozycję. Odblokować ją bez bazowania? Jeśli maszyna ma krańcówki, "
                 "lepiej ją zbazuj."), tr("Odblokuj")):
@@ -330,7 +342,7 @@ class MovePanel(QWidget):
     def origin(self):
         if self._free():
             last = self.win.machine.last
-            if self.d.kind == "grbl":
+            if self.d.soft_origin:
                 if "x" not in last or last["moving"] or last["alarm"]:
                     self.win.say(tr("Nieznana pozycja głowicy."))
                     return
@@ -368,6 +380,9 @@ class MovePanel(QWidget):
             self.load()
 
     def show_pos(self, st):
+        if "x" not in st:
+            self.pos.setText("X —   Y —")
+            return
         z = f"   Z {st['z']:8.2f}" if "z" in st else ""
         self.pos.setText(f"X {st['x']:8.2f}   Y {st['y']:8.2f}{z}")
 
@@ -396,6 +411,8 @@ class Console(QWidget):
         self.out.appendPlainText(f"{time.strftime('%H:%M:%S')}  {text}")
 
     def device_changed(self):
+        for w in (self.raw_on, self.raw):                  # płytce M2 obcy bajt przestawiłby głowicę bez wiedzy programu
+            w.setVisible(self.win.settings.device.kind != "m2")
         self.raw.setPlaceholderText(tr("np. $$ (ustawienia) albo $I (wersja)") if self.win.settings.device.kind == "grbl"
                                     else tr("np. DA 00 04 00 (odczyt stanu)"))
 

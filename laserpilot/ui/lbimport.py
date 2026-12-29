@@ -1,4 +1,4 @@
-"""Okno „Importuj ustawienia z LightBurna”: podgląd znalezionych ustawień i przeniesienie wybranych."""
+"""Okno „Importuj ustawienia z innego programu” (LightBurn, RDWorks, K40 Whisperer): podgląd znalezionych ustawień i przeniesienie wybranych."""
 from __future__ import annotations
 
 import copy
@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QHeaderView, QLa
 
 from ..core.model import DEFAULT_OPT, MODES, Cut
 from ..formats import lightburn as lb
+from ..formats import others
 from ..i18n import tr
 from .widgets import button, row, warn
 
@@ -40,7 +41,7 @@ class LightBurnImport(QDialog):
     def __init__(self, win, files=()):
         super().__init__(win)
         self.win = win
-        self.setWindowTitle(tr("Importuj ustawienia z LightBurna"))
+        self.setWindowTitle(tr("Importuj ustawienia z innego programu"))
         self.resize(940, 640)
         self.items: list[lb.Item] = []
         self.paths: set[str] = set()
@@ -63,17 +64,20 @@ class LightBurnImport(QDialog):
         v.addWidget(row(QLabel(tr("Dopisek do nazw materiałów")), self.suffix, self.defaults, stretch=True))
         self.go = button("", fn=self.run)
         v.addWidget(row(button(tr("Dodaj pliki..."), fn=self.add_files,
-                               tip="*.clb  *.lbzip  *.lbdev  *.lbprefs  *.lbset  *.lbrn  *.lbrn2  prefs.ini"),
+                               tip="LightBurn: *.clb  *.lbzip  *.lbdev  *.lbprefs  *.lbset  *.lbrn  *.lbrn2  prefs.ini\n"
+                                   "RDWorks: Param.lib  *.rld\nK40 Whisperer: k40_whisperer.txt"),
                         button(tr("Zaznacz wszystko"), fn=lambda: self._all(True)),
                         button(tr("Odznacz wszystko"), fn=lambda: self._all(False)), self.go, button(tr("Zamknij"), fn=self.accept), stretch=True))
         self.summary = ""
-        self.load(lb.find_local() if not files else files)
+        self.load(lb.find_local() + others.find_local() if not files else files)
 
     # ------------------------------------------------------------ pliki
     def add_files(self):
         fns, _ = QFileDialog.getOpenFileNames(
-            self, tr("Dodaj pliki LightBurna"), self.win.settings.ui.get("dir", ""),
-            tr("Pliki LightBurna") + " (*.clb *.lbzip *.lbdev *.lbprefs *.lbset *.lbrn *.lbrn2 prefs*.ini)")
+            self, tr("Dodaj pliki z ustawieniami"), self.win.settings.ui.get("dir", ""), ";;".join((
+                tr("Pliki z ustawieniami") + " (*.clb *.lbzip *.lbdev *.lbprefs *.lbset *.lbrn *.lbrn2 prefs*.ini *.lib *.rld *.txt)",
+                "LightBurn (*.clb *.lbzip *.lbdev *.lbprefs *.lbset *.lbrn *.lbrn2 prefs*.ini)",
+                "RDWorks (*.lib *.rld)", "K40 Whisperer (*.txt)")))
         if fns:
             self.load(fns)
 
@@ -95,7 +99,7 @@ class LightBurnImport(QDialog):
 
     # ------------------------------------------------------------ podgląd
     def _entry(self, it) -> dict:
-        """Wpis do biblioteki materiałów z ustawienia LightBurna."""
+        """Wpis do biblioteki materiałów."""
         if it.kind == "material":
             d = {**it.data}
         else:
@@ -128,7 +132,7 @@ class LightBurnImport(QDialog):
                 else ("change", tr("zaktualizuje profil maszyny"))
         if it.kind == "setting":
             k, val = it.data
-            if k == "jog" and not dev.can("motion"):
+            if k in ("jog", "step") and not dev.can("motion"):
                 return "off", tr("wybrana maszyna nie ma ruchu z programu")
             return ("same", tr("już tak jest")) if self._current(k) == val else ("change", tr(
                 "teraz: {a}", a=self._show(k, self._current(k))))
@@ -145,6 +149,9 @@ class LightBurnImport(QDialog):
             setattr(d, k, getattr(new, k))
         if new.scan_offsets:
             d.scan_offsets = new.scan_offsets
+        if new.kind == "m2":
+            for k in ("board", "m2_power", "m2_scale_x", "m2_scale_y"):
+                setattr(d, k, getattr(new, k))
         return d
 
     def _current(self, k):
@@ -153,6 +160,8 @@ class LightBurnImport(QDialog):
             return {n: x for n, x in {**DEFAULT_OPT, **ui.get(k, {})}.items() if n not in ("chain", "tolerance")}
         if k == "jog":
             return self.win.settings.device.jog_speed
+        if k == "step":
+            return self.win.move_panel.dist.value()
         return ui.get(k, {"grid": 10, "snap": 1, "font": "Arial"}[k])
 
     @staticmethod
@@ -218,7 +227,7 @@ class LightBurnImport(QDialog):
             elif it.kind == "setting":
                 k, val = it.data
                 n = QTreeWidgetItem([{"grid": tr("Siatka na ekranie"), "snap": tr("Krok przyciągania"),
-                                      "jog": tr("Prędkość ruchu ręcznego"), "font": tr("Czcionka"),
+                                      "jog": tr("Prędkość ruchu ręcznego"), "step": tr("Krok ruchu ręcznego"), "font": tr("Czcionka"),
                                       "optimize": tr("Optymalizacja cięcia")}[k], self._show(k, val), ""])
                 group("set", tr("Ustawienia programu")).addChild(n)
             elif it.kind == "params":
@@ -274,15 +283,16 @@ class LightBurnImport(QDialog):
         if self.summary:
             t = "<b>" + self.summary + "</b>"
         elif self.paths:
-            t = tr("Wczytano: {a}. Pliki LightBurna pozostają bez zmian. Pozycje na szaro już masz albo "
+            t = tr("Wczytano: {a}. Te pliki pozostają bez zmian. Pozycje na szaro już masz albo "
                    "nie da się ich przenieść.", a=", ".join(sorted(Path(p).name for p in self.paths)))
         else:
-            t = tr("Na tym komputerze nie ma ustawień LightBurna. Przenieś pliki z komputera, na którym działa, "
-                   "i kliknij „Dodaj pliki”.")
+            t = tr("Na tym komputerze nie ma ustawień LightBurna, RDWorks ani K40 Whisperer. Przenieś pliki z komputera, "
+                   "na którym ten program działa, i kliknij „Dodaj pliki”.")
         if not self.library and not self.summary:
-            t += "<br>" + tr("<b>Nie ma tu biblioteki materiałów.</b> W LightBurnie zapisz ją z okna biblioteki "
-                             "(plik .clb) albo wyeksportuj pakiet (.lbzip) i dodaj ten plik tutaj. Ustawienia "
-                             "wczytasz też z projektów .lbrn i .lbrn2.")
+            t += "<br>" + tr("<b>Nie ma tu biblioteki materiałów.</b> LightBurn: zapisz ją z okna biblioteki (plik .clb) "
+                             "albo wyeksportuj pakiet (.lbzip), możesz też dodać projekt .lbrn. RDWorks: dodaj plik Param.lib "
+                             "z folderu programu albo projekt .rld. K40 Whisperer: k40_whisperer.txt z Twojego folderu "
+                             "użytkownika.")
         self.head.setText(t)
 
     def _count(self, *_):
@@ -321,6 +331,8 @@ class LightBurnImport(QDialog):
                 k, val = it.data
                 if k == "jog":
                     st.device.jog_speed = val
+                elif k == "step":
+                    win.move_panel.dist.setValue(val)
                 else:
                     st.ui[k] = val
                 n["set"] += 1

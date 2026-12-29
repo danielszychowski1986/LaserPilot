@@ -3,13 +3,13 @@
 
 <p align="center"><a href="../../releases"><img src="zrzuty/laserpilot-reklama.jpg" width="760" alt="LaserPilot: darmowa, przyjazna alternatywa do obsługi lasera. Ruida, GRBL i inne. Windows, po polsku."></a></p>
 
-Bezpłatny program dla Windows do projektowania, cięcia i grawerowania na laserach ze sterownikami **Ruida**, **GRBL** i **GCC LaserPro Spirit**. Powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest przyjazna w obsłudze i mówi po polsku. Czyta znaczniki druku zwykłą kamerą i przejmuje ustawienia z LightBurna. Po polsku i angielsku.
+Bezpłatny program dla Windows do projektowania, cięcia i grawerowania na laserach ze sterownikami **Ruida**, **GRBL**, **M2 Nano (K40)** i **GCC LaserPro Spirit**. Powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest przyjazna w obsłudze i mówi po polsku. Czyta znaczniki druku zwykłą kamerą i przejmuje ustawienia z programów LightBurn, RDWorks i K40 Whisperer. Po polsku i angielsku.
 
-Wersja 0.6.1, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
+Wersja 0.7.0, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [freeware](LICENCJA.txt).
 
-> **Program został stworzony przy użyciu sztucznej inteligencji (AI).** Sprawdzono go na symulatorach sterowników, ale jeszcze nie na prawdziwej maszynie. Zacznij od pierwszego połączenia ([Ruida](#pierwsze-połączenie-z-maszyną-na-sterowniku-ruida), [GRBL](#obsługa-laserów-na-grbl), [GCC](#obsługa-lasera-gcc-laserpro-spirit)) i próby na odpadzie.
+> **Program został stworzony przy użyciu sztucznej inteligencji (AI).** Sprawdzono go na symulatorach sterowników, ale jeszcze nie na prawdziwej maszynie. Zacznij od pierwszego połączenia ([Ruida](#pierwsze-połączenie-z-maszyną-na-sterowniku-ruida), [GRBL](#obsługa-laserów-na-grbl), [M2 Nano](#m2-nano), [GCC](#obsługa-lasera-gcc-laserpro-spirit)) i próby na odpadzie.
 
-**In English:** LaserPilot is a free Windows program for lasers with Ruida, GRBL and GCC LaserPro Spirit controllers: design tools, cutting and engraving, camera registration marks and LightBurn settings import. The interface is available in English (*Edycja → Ustawienia programu*). It was created with the help of AI and has been tested on controller simulators only, so start with scrap material and low power.
+**In English:** LaserPilot is a free Windows program for lasers with Ruida, GRBL, M2 Nano (K40) and GCC LaserPro Spirit controllers: design tools, cutting and engraving, camera registration marks and settings import from LightBurn, RDWorks and K40 Whisperer. The interface is available in English (*Edycja → Ustawienia programu*). It was created with the help of AI and has been tested on controller simulators only, so start with scrap material and low power.
 
 ![Okno programu](zrzuty/okno.png)
 
@@ -17,7 +17,7 @@ Wersja 0.6.1, [lista zmian](ZMIANY.md), [kolejne wersje](PLANY.md). Licencja: [f
 
 ## Uruchomienie
 
-1. Pobierz `LaserPilot-0.6.1-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
+1. Pobierz `LaserPilot-0.7.0-windows.zip` ze strony [Releases](../../releases) i rozpakuj cały folder.
 2. Uruchom `LaserPilot.exe`. Niczego nie trzeba instalować. Plik exe musi zostać w swoim folderze, a na pulpicie umieść skrót do niego.
 
 Plik nie ma podpisu cyfrowego, więc Windows może przy pierwszym uruchomieniu pokazać ostrzeżenie SmartScreen.
@@ -38,8 +38,8 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 
 ### Pliki
 - **Import:** SVG, DXF, PDF, AI, projekty LightBurna (`.lbrn`, `.lbrn2`), pliki Ruidy (`.rd`) oraz obrazy PNG, JPG, BMP, GIF, TIFF i WebP.
-- **Eksport:** SVG, DXF, plik `.rd` na pendrive, G-code dla GRBL, plik `.prn` dla GCC.
-- **Ustawienia z LightBurna:** materiały, warstwy, maszyny, parametry sterownika ([opis](#przeniesienie-ustawień-z-lightburna)).
+- **Eksport:** SVG, DXF, plik `.rd` na pendrive, G-code dla GRBL, plik `.egv` dla M2 Nano, plik `.prn` dla GCC.
+- **Ustawienia z LightBurna, RDWorks i K40 Whisperer:** materiały, warstwy, maszyny ([opis](#przeniesienie-ustawień-z-innego-programu)).
 
 ### Cięcie i grawerowanie
 - 30 warstw w kolorach i 2 pomocnicze. Każda może mieć kilka podwarstw o różnych ustawieniach.
@@ -72,6 +72,12 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 - Odczyt i zapis ustawień sterownika (`$$`) z kopią zapasową, polecenia tekstowe w konsoli, zapis pliku G-code.
 - Kamera na głowicy, znaczniki druku, obrotnica i „Drukuj i tnij” działają tak samo jak przy Ruidzie.
 
+### Lasery K40 z płytką M2 Nano
+- M2 Nano, M3 Nano i starsze płytki Lihuiyu, czyli te, z którymi działa K40 Whisperer ([opis](#m2-nano)).
+- Start, pauza, STOP, postęp i pozycja głowicy, ramka, ruch ręczny, bazowanie i zwalnianie silników.
+- Moc z pokrętła na maszynie albo osobna dla każdej warstwy, przez impulsy lasera. Zapis pliku EGV.
+- Kamera na głowicy, znaczniki druku i „Drukuj i tnij” działają tak samo jak przy Ruidzie.
+
 ### Kamera
 - Odczyt wydrukowanych kół, pierścieni, krzyży i kwadratów kamerą USB na głowicy i dopasowanie do nich linii cięcia, także gdy arkusz leży krzywo albo wydruk jest zniekształcony.
 - Automatyczna kalibracja, pomiar lub ręczne wpisanie offsetu plamki, ręczna korekta linii cięcia.
@@ -86,12 +92,12 @@ Profil maszyny (rozmiar stołu, położenie zera, rodzaj połączenia) jest prze
 - Moc, prędkość w procentach, PPI i nadmuch osobno dla każdej warstwy.
 
 ### Wygoda
-- Jasny i ciemny motyw, skróty klawiszowe (`F1`), symulatory wszystkich trzech sterowników.
+- Jasny i ciemny motyw, skróty klawiszowe (`F1`), symulatory wszystkich czterech rodzajów sterowników.
 - Interfejs po polsku i angielsku. Każdy może dodać swój język bez programowania.
 
-## Przeniesienie ustawień z LightBurna
+## Przeniesienie ustawień z innego programu
 
-**Plik → Importuj ustawienia z LightBurna** pokazuje, co LightBurn zapisał na tym komputerze. Zaznacz, co przenieść, i kliknij **Importuj**. Pliki LightBurna są tylko odczytywane.
+**Plik → Importuj ustawienia z innego programu** pokazuje, co LightBurn, RDWorks i K40 Whisperer zapisały na tym komputerze. Zaznacz, co przenieść, i kliknij **Importuj**. Pliki tych programów są tylko odczytywane.
 
 Z innego komputera przenieś plik i kliknij **Dodaj pliki** (albo przeciągnij go na okno programu):
 
@@ -101,12 +107,17 @@ Z innego komputera przenieś plik i kliknij **Dodaj pliki** (albo przeciągnij g
 | `.lbzip` | pakiet z bibliotekami, maszynami i ustawieniami (nowsze wersje LightBurna) |
 | `.lbrn`, `.lbrn2` | projekt: jego warstwy trafią do biblioteki materiałów |
 | `.lbprefs`, `prefs.ini`, `.lbdev` | ustawienia warstw, maszyny i ustawienia programu |
+| `Param.lib` | biblioteka parametrów RDWorks, w folderze programu, np. `C:\RDWorksV8` |
+| `.rld` | projekt RDWorks: ustawienia jego warstw trafią do biblioteki materiałów, rysunek nie jest wczytywany |
+| `k40_whisperer.txt` | ustawienia K40 Whisperer: prędkości, przejścia, odstęp linii i maszyna; plik leży w Twoim folderze użytkownika |
 | `.lbset` | parametry sterownika Ruida; wczytasz je w **Laser → Parametry sterownika → Wczytaj kopię** |
 
 - Pozycja z uwagą „zastąpi Twoje ustawienie” ma w bibliotece tę samą nazwę, ale inne wartości. Poprzednia biblioteka zostaje w pliku `materialy-przed-importem.json`.
 - Biblioteka jest wspólna dla wszystkich maszyn, a ustawienia z Ruidy nie pasują do GCC ani do lasera diodowego. Wpisz dopisek, np. „Ruida”, i trafi on do nazw materiałów.
 - Kolumna **Uwagi** mówi, czego nie da się przenieść, np. trybu punktowego albo ręcznie ustawionych mostków.
 - Przesunięcie i zmiana Z co przejście są przenoszone. LightBurn może liczyć kierunek osi Z odwrotnie, dlatego sprawdź znak przed pierwszym zadaniem.
+- **RDWorks:** kompensacja szczeliny, ruch osi Z i tryb punktowy są tylko opisane w uwagach, wpisz je ręcznie. Biblioteki i projekty z wydania 8.01.24 sprawdzono na prawdziwych plikach, a układ nowszych projektów `.rld` tylko na przykładach. Gdy program nie rozpozna projektu, użyj pliku `Param.lib`.
+- **K40 Whisperer** nie zna mocy, bo na M2 Nano ustawia się ją na maszynie. Program wpisuje 20 %, popraw to, jeśli użyjesz tych ustawień na innym laserze.
 - Nie są przenoszone: kalibracja kamery, makra, skróty klawiszowe i biblioteki grafik.
 - Po imporcie zrób próbę na odpadzie. Odczytu pakietów `.lbzip`, plików `.lbdev` i tabeli korekty skanu nie sprawdzono na prawdziwych plikach, bo ich format nie jest opisany.
 
@@ -214,6 +225,50 @@ Obsługę GRBL sprawdzono tylko z symulatorem, który powstał razem z programem
 
 **Czego nie ma dla GRBL:** plików w pamięci sterownika i kart SD, drugiego lasera, autofokusu oraz sterowników starszych niż GRBL 1.1.
 
+## M2 Nano
+
+Dotyczy laserów K40 i podobnych z płytką Lihuiyu (Lhystudios). Nazwa jest nadrukowana na płytce, np. `6C6879-LASER-M2`. Obsługę sprawdzono tylko z symulatorem, który powstał razem z programem, a zadania porównano z odczytem programu MeerK40t. Zadanie płynie z komputera przez cały czas pracy, więc nie zamykaj programu, nie odłączaj kabla i nie usypiaj komputera.
+
+| Płytka | Co wybrać |
+|---|---|
+| LASER-M2, HT Master5, HT Master6, HT-XEON5, HT-XEON-DRV | M2 Nano |
+| LASER-M3 | M3 Nano |
+| LASER-M1, LASER-M, LASER-B1, LASER-B2, LASER-B, LASER-A | tę samą nazwę |
+
+Płytki Moshi, Cohesion3D i Smoothieware mówią innym językiem i nie będą działać.
+
+**Sterownik USB:** jeśli laser działał już na tym komputerze z LaserDRW, CorelLaser albo K40 Whisperer, niczego nie instaluj. Na nowym komputerze:
+
+1. Podłącz laser kablem i włącz go.
+2. Zainstaluj sterownik CH341 z płyty dołączonej do lasera albo sterownik z instalatora [K40 Whisperer](https://www.scorchworks.com/K40whisperer/k40w_setup.html). Wystarczy jeden z nich.
+3. Klucz USB od LaserDRW nie jest potrzebny.
+
+**Podłączenie:**
+
+1. Zamknij inne programy, które używają lasera.
+2. **Laser → Urządzenia → Dodaj → M2 Nano**. Wybierz płytkę i wpisz rozmiar pola. Zero jest w K40 z tyłu po lewej, tam głowica jedzie po włączeniu. Jeśli jedzie w prawo, zmień **Zero maszyny** na tył, prawa strona.
+3. Kliknij **Połącz**. Głowica się nie ruszy.
+
+**Pierwsza próba:**
+
+1. Włącz chłodzenie wodą i wyciąg, zamknij pokrywę, połóż odpad. Trzymaj rękę przy wyłączniku zasilania.
+2. W panelu **Ruch** naciśnij przycisk z domkiem. Płytka nie podaje swojej pozycji, więc program liczy ją od tego miejsca.
+3. Sprawdź strzałkami kierunki ruchu.
+4. Ustaw małą moc na maszynie, narysuj kwadrat 50 × 50 mm, kliknij **Ramka**, a potem **Start**.
+5. Zmierz kwadrat. Jeśli wymiar się nie zgadza, wpisz korektę w **Urządzenia → Maszyna**.
+
+**Moc:** ustawiasz ją pokrętłem lub przyciskami na maszynie, a moc w warstwach niczego nie zmienia. Jeśli wybierzesz **z programu, impulsami lasera**, program będzie włączał i gasił laser wiele razy na milimetr. Działa wtedy moc każdej warstwy, skala szarości i stożek, a na maszynie ustawiasz największą moc. M3 Nano potrafi też przyjąć moc z programu.
+
+**Po STOP** w trakcie ruchu program nie wie, gdzie stoi głowica, i poprosi o bazowanie.
+
+**Zadanie bez bazowania:** kliknij **Zwolnij silniki**, ustaw głowicę ręką i wybierz **Zacznij od: Bieżąca pozycja**.
+
+**Kontury przesunięte po dłuższych przejazdach:** w **Urządzenia → Maszyna** wyłącz szybkie przejazdy.
+
+**Czego nie ma dla M2 Nano:** osi Z i nadmuchu sterowanych z programu, drugiego lasera, plików w pamięci i parametrów sterownika. Cięcie jest możliwe do 240 mm/s, a grawerowanie do 500 mm/s, ale słabsze silniki mogą gubić kroki już wcześniej. Program ostrzega, gdy cięcie jest szybsze niż 140 mm/s.
+
+**Plik EGV** otworzysz w LaserDRW, K40 Whisperer i MeerK40t. Zadanie zaczyna się w zerze maszyny, więc najpierw ją zbazuj.
+
 ## Obsługa lasera GCC LaserPro Spirit
 
 Dla Windows laser GCC jest drukarką. Program wysyła zadanie do pamięci maszyny i na tym jego rola się kończy: maszyna niczego nie odsyła. **Uruchamiasz, wstrzymujesz i zatrzymujesz ją tylko klawiszami na jej panelu.** STOP w programie przerywa jedynie wysyłanie.
@@ -278,13 +333,15 @@ Szablon to [jezyki/laserpilot.pot](jezyki/laserpilot.pot), a kompletny przykład
 | GRBL 1.1 i zgodne | USB | port COM płytki, zwykle 115200 b/s |
 | GRBL 1.1 i zgodne | TCP | płytki z Wi-Fi, zwykle port 23 |
 | GRBL 1.1 i zgodne | plik `.gcode` | do uruchomienia z karty albo innego programu |
+| M2 Nano, M3 Nano i starsze Lihuiyu | USB | sterownik CH341 albo libusb ([opis](#m2-nano)) |
+| M2 Nano, M3 Nano i starsze Lihuiyu | plik `.egv` | do uruchomienia z innego programu |
 | GCC LaserPro Spirit | drukarka Windows, LPT, plik `.prn` | pracę uruchamia się na panelu maszyny |
 
 Dla Ruidy obsługiwane są trzy znane warianty kodowania (644x / 844x / 6332, 634XG i 0x38). Po sieci wariant wykrywa się sam, przy USB decyduje wybrany model.
 
 ## Czego brakuje względem LightBurna
 
-- sterowników innych niż Ruida, GRBL i GCC LaserPro Spirit,
+- sterowników innych niż Ruida, GRBL, M2 Nano i GCC LaserPro Spirit,
 - importu ręcznie ustawionych mostków z projektów LightBurna.
 
 Zmiana osi Z w trakcie zadania oraz lasery 3 i 4 działają na symulatorze, ale nie sprawdzono ich jeszcze na maszynie.
@@ -293,7 +350,7 @@ Względem sterownika wizyjnego RDV6445G brakuje rozpoznawania dowolnego wzoru za
 
 ## Kolejne wersje
 
-Następna wersja, 0.7.0, doda sterownik M2 Nano (lasery K40). Cały plan: [PLANY.md](PLANY.md).
+Plan rozwoju: [PLANY.md](PLANY.md).
 
 ## Licencja
 
@@ -311,6 +368,7 @@ py -3 -m venv .venv
 
 - `laserpilot/ruida` protokół, transport, pliki `.rd`, symulator
 - `laserpilot/grbl` G-code, połączenie, ustawienia i symulator GRBL
+- `laserpilot/lihuiyu` zadania, połączenie USB i symulator M2 Nano
 - `laserpilot/gcc` zadania GCC Spirit, wysyłanie, dekoder i symulator
 - `laserpilot/drivers.py` wybór generatora według rodzaju sterownika
 - `laserpilot/core` geometria, model projektu, generator ścieżek
@@ -325,4 +383,4 @@ Testy: `.venv\Scripts\python -m pytest`. Testy oznaczone `sim` zajmują porty 50
 
 Ustawienia, biblioteka materiałów i dziennik błędów leżą w `%USERPROFILE%\.laserpilot`.
 
-Źródła opisów protokołów Ruida, GRBL i GCC: [LICENCJE-BIBLIOTEK.txt](LICENCJE-BIBLIOTEK.txt).
+Źródła opisów protokołów Ruida, GRBL, Lihuiyu i GCC: [LICENCJE-BIBLIOTEK.txt](LICENCJE-BIBLIOTEK.txt).

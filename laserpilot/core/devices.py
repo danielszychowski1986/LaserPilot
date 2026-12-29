@@ -18,18 +18,19 @@ def config_dir() -> Path:
     return d
 
 
-KINDS = {"ruida": "Ruida", "grbl": "GRBL (grblHAL, FluidNC)", "gcc": "GCC LaserPro Spirit"}
+KINDS = {"ruida": "Ruida", "grbl": "GRBL (grblHAL, FluidNC)", "m2": "M2 Nano, M3 Nano (K40)",
+         "gcc": "GCC LaserPro Spirit"}
 # motion: ruch ręczny i odczyt pozycji; control: pauza i STOP; files/params: pamięć sterownika
 ABILITIES = {"ruida": ("motion", "control", "files", "params"), "grbl": ("motion", "control", "params"),
-             "gcc": ()}
+             "m2": ("motion", "control"), "gcc": ()}
 
 
 @dataclass
 class Device:
     name: str = "Ruida 644xG"
-    kind: str = "ruida"                 # ruida | grbl | gcc
+    kind: str = "ruida"                 # ruida | grbl | m2 | gcc
     model: str = "RDC6442G / RDC6442S / RDC6445 (644x)"
-    link: str = "usb"                   # ruida: usb | udp | tcp | sim; grbl: usb | tcp | sim; gcc: printer | lpt | sim
+    link: str = "usb"                   # ruida: usb | udp | tcp | sim; grbl: usb | tcp | sim; m2: usb | sim; gcc: printer | lpt | sim
     port: str = ""                      # COMx; puste = wykryj układ FTDI
     host: str = "192.168.1.100"
     magic: int = -1                     # -1 = automatycznie / wg modelu
@@ -95,8 +96,14 @@ class Device:
     grbl_home: bool = True              # maszyna ma krańcówki i bazowanie ($22)
     grbl_x0: float = 0.0                # współrzędne rogu stołu, w którym leży zero profilu
     grbl_y0: float = 0.0
-    grbl_origin: list = field(default_factory=list)    # punkt użytkownika zapamiętany przez program
+    grbl_origin: list = field(default_factory=list)    # punkt użytkownika zapamiętany przez program (także M2)
     grbl_vmax: float = 0.0              # największa prędkość osi ($110, $111) [mm/s]; 0 = jeszcze nieodczytana
+    # płytki Lihuiyu (M2 Nano i pokrewne)
+    board: str = "M2"                   # M2 | M3 | M1 | M | B2 | B1 | B | A
+    m2_power: str = "knob"              # knob: pokrętło na maszynie | pulse: impulsy lasera | pwm: moc z M3 Nano
+    m2_jump: bool = True                # szybkie przejazdy między konturami bez zatrzymywania programu
+    m2_scale_x: float = 1.0             # korekta wymiaru, np. po wymianie paska
+    m2_scale_y: float = 1.0
 
     @classmethod
     def from_dict(cls, d):
@@ -126,6 +133,11 @@ class Device:
         """Czy położenie głowicy na stole jest pewne. Bez bazowania zero jest tam, gdzie ją włączono."""
         return self.kind != "grbl" or self.grbl_home
 
+    @property
+    def soft_origin(self) -> bool:
+        """Czy punkt użytkownika pamięta program, a nie sterownik."""
+        return self.kind in ("grbl", "m2")
+
     def speed_pct(self, v: float) -> float:
         return v / max(1.0, self.max_speed) * 100
 
@@ -152,6 +164,13 @@ class Device:
         d = self.rotary_diameter if self.rotary_kind == "chuck" else self.rotary_roller
         return self.rotary_mm_per_rev / (g.math.pi * max(0.1, d))
 
+    def scan_run(self, speed: float, horizontal=True) -> float:
+        """Rozbieg poza grawerowanym polem [mm]."""
+        if self.kind == "m2":
+            from ..lihuiyu.codes import MIL, RUN, accel
+            return RUN[accel(speed, True, horizontal)] * MIL
+        return speed * speed / (2 * self.acc_scan)
+
     def scan_offset(self, speed: float) -> float:
         t = sorted((float(a), float(b)) for a, b in self.scan_offsets)
         if not t:
@@ -174,6 +193,10 @@ def new_device(kind: str, n: int = 1) -> Device:
         return Device(name=f"GRBL {n}", kind="grbl", width=400.0, height=400.0, origin_right=False, origin_front=True,
                       max_power=100.0, jog_speed=50.0, frame_speed=50.0, rapid_speed=100.0, acc_rapid=1000.0,
                       acc_cut=1000.0, acc_scan=1000.0, corner_speed=10.0, cam_speed=50.0, z_table=False, z_speed=5.0)
+    if kind == "m2":
+        return Device(name=f"K40 M2 Nano {n}", kind="m2", width=300.0, height=200.0, origin_right=False, max_power=70.0,
+                      rapid_speed=138.0, frame_speed=100.0, acc_rapid=3000.0, acc_cut=3000.0, corner_speed=100.0,
+                      cam_speed=100.0)
     return Device(name=f"Ruida {n}")
 
 

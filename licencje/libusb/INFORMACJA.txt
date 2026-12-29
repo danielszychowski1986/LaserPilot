@@ -1,0 +1,3 @@
+libusb 1.0 (plik _internal/libusb-1.0.dll) jest na licencji GNU LGPL 2.1 lub nowszej.
+Program łączy się z nim dynamicznie, więc plik DLL można podmienić na własną wersję.
+Kod źródłowy: https://github.com/libusb/libusb

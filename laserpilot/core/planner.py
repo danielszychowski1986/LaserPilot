@@ -655,16 +655,16 @@ def estimate(plan: Plan, dev, start=(0.0, 0.0)) -> dict:
                 rapid += rl * o.passes
                 t += (ct + rt) * o.passes
         else:
-            acc = dev.acc_scan
-            over = v * v / (2 * acc)
+            over = dev.scan_run(v, o.kind == "hscan")
             for r in o.rows:
                 w = abs(float(r.e[-1] - r.e[0]))
                 on = float(np.abs(np.diff(r.e))[r.on > 0].sum())
                 cut_len += on * o.passes
                 rapid += (w - on + 2 * over) * o.passes
-                t += (w / v + 2 * v / acc) * o.passes
-                if not o.cut.bidir:
-                    t += _rapid_time(w, dev.rapid_speed, dev.acc_rapid) * o.passes
+                once = w / v + 4 * over / v
+                t += once * o.passes
+                if not o.cut.bidir:                      # M2 wraca z tą samą prędkością
+                    t += (once if dev.kind == "m2" else _rapid_time(w, dev.rapid_speed, dev.acc_rapid)) * o.passes
             if o.rows:
                 r = o.rows[-1]
                 pos = (float(r.e[-1]), r.c) if o.kind == "hscan" else (r.c, float(r.e[-1]))

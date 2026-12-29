@@ -22,7 +22,7 @@ from ..core.devices import Device, from_lightburn, lightburn_dir
 from ..core.model import Cut, Layer
 from ..i18n import tr
 
-SETTINGS_EXT = (".clb", ".lbzip", ".lbdev", ".lbprefs", ".lbset")
+SETTINGS_EXT = (".clb", ".lbzip", ".lbdev", ".lbprefs", ".lbset", ".lib", ".rld")      # dwa ostatnie: RDWorks
 MODES = {"cut": "line", "scan": "fill", "offset": "offset", "image": "image", "scanimage": "image",
          "tool": "line", "scan+cut": "fill", "scanthencut": "fill"}
 DITHER = {"threshold": "threshold", "ordered": "ordered", "atkinson": "atkinson", "dither": "floyd",
@@ -332,6 +332,9 @@ def read_bytes(data: bytes, name: str) -> list[Item]:
     head = data[:4096].lstrip(b"\xef\xbb\xbf \t\r\n")
     if data[:2] == b"PK":
         return _bundle(data, name)
+    from . import others
+    if out := others.read_bytes(data, name):
+        return out
     if head[:1] == b"<":
         try:
             root = ET.fromstring(data)
@@ -350,7 +353,7 @@ def read_bytes(data: bytes, name: str) -> list[Item]:
             return [_params(d, name)]
         if out := _prefs(d, name):
             return out
-    raise ValueError(tr("to nie jest plik ustawień LightBurna"))
+    raise ValueError(tr("to nie jest plik ustawień, który program zna"))
 
 
 def _bundle(data: bytes, name: str) -> list[Item]:

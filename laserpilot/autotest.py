@@ -73,7 +73,7 @@ def run(report: str) -> int:
     def jobs():
         from . import drivers
         plan = build_plan(doc)
-        for d in (dev, new_device("gcc"), new_device("grbl")):
+        for d in (dev, new_device("gcc"), new_device("grbl"), new_device("m2")):
             assert sum(map(len, drivers.build_job(plan, d, JobOptions()))) > 100, d.kind
 
     def vision():
@@ -106,15 +106,18 @@ def run(report: str) -> int:
 
     def others():
         import segno
+        import libusb_package
         import serial.tools.list_ports
         import shapely
+        import usb.backend.libusb1 as libusb
         from PIL import features
         serial.tools.list_ports.comports()              # sama lista portów, żaden nie jest otwierany
         assert segno.make("LaserPilot").symbol_size()[0] > 20 and features.check("jpg") and features.check("zlib")
+        assert libusb.get_backend(find_library=libusb_package.find_library) is not None     # niczego nie otwiera
         return f"shapely {shapely.__version__}"
 
     check("tłumaczenia", lambda: "en" in i18n.available())
-    for name, fn in (("okno programu", window), ("SVG i DXF", files), ("PDF", pdf), ("zadania Ruida, GCC i GRBL", jobs),
+    for name, fn in (("okno programu", window), ("SVG i DXF", files), ("PDF", pdf), ("zadania Ruida, GCC, GRBL i M2", jobs),
                      ("obraz i kamera", vision), ("układanie części", nesting), ("korekcja obiektywu", lens), ("pozostałe biblioteki", others)):
         check(name, fn)
     lines.insert(0, f"LaserPilot {__version__}, Python {sys.version.split()[0]}, błędów: {bad}")

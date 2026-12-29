@@ -27,7 +27,8 @@ class CutForm(QWidget):
         self.cut = cut
         self.f: dict[str, QWidget] = {}
         gcc = self.gcc = dev is not None and dev.kind == "gcc"
-        self.grbl = dev is not None and dev.kind == "grbl"
+        self.grbl, m2 = (dev is not None and dev.kind == k for k in ("grbl", "m2"))
+        self.one = self.grbl or m2                       # jedna moc na warstwę
         h = QHBoxLayout(self)
         left, right = QVBoxLayout(), QVBoxLayout()
         h.addLayout(left)
@@ -43,7 +44,7 @@ class CutForm(QWidget):
             "Liczba impulsów lasera na cal linii. Więcej to gładsza krawędź, mniej to mniej ciepła. "
             "Sterownik GCC domyślnie używa 400.")))
         f.setRowVisible(self.f["ppi"], gcc)              # GCC: jedna moc na pisak i PPI
-        f.setRowVisible(self.f["min_power"], not gcc and not self.grbl)
+        f.setRowVisible(self.f["min_power"], not gcc and not self.one)
         self._add(f, "const_power", tr("Stała moc (M3)"), QCheckBox(tr("włączona")))
         self.f["const_power"].setToolTip(tr(
             "Zwykle wyłączona: sterownik sam zmniejsza moc, gdy głowica zwalnia (M4). Włącz, gdy cienkie cięcie "
@@ -51,6 +52,7 @@ class CutForm(QWidget):
         f.setRowVisible(self.f["const_power"], self.grbl)
         self._add(f, "passes", tr("Liczba przejść"), Int(1, 1, 200))
         self._add(f, "air", tr("Nadmuch"), QCheckBox(tr("włączony")))
+        f.setRowVisible(self.f["air"], not m2)
         self._add(f, "output", tr("Wyjście"), QCheckBox(tr("wykonuj tę podwarstwę")))
         self._add(f, "z_offset", tr("Przesunięcie Z"), Num(0, -100, 100, 2, 0.5, " mm", tr(
             "O ile niżej ma być ostrość na tej warstwie (plus = w głąb materiału). Po warstwie oś wraca.")))
@@ -89,7 +91,7 @@ class CutForm(QWidget):
         self._add(f, "on_delay", tr("Opóźnienie włączenia"), Num(0, 0, 5000, 1, 10, " ms"))
         self._add(f, "off_delay", tr("Opóźnienie wyłączenia"), Num(0, 0, 5000, 1, 10, " ms"))
         for k in ("on_delay", "off_delay"):
-            f.setRowVisible(self.f[k], not gcc)
+            f.setRowVisible(self.f[k], not gcc and not m2)
         f = self.fill_box = self._group(tr("Wypełnienie"), right)
         self._add(f, "interval", tr("Odstęp linii"), Num(0.1, 0.01, 10, 4, 0.01, " mm"))
         self.lpi = Num(254, 2, 2540, 1, 10, tr(" linii/cal"))
@@ -146,7 +148,7 @@ class CutForm(QWidget):
         for k in ("ramp", "ramp_outer"):
             self.fill_box.setRowVisible(self.f[k], m == "fill" and not self.gcc)
         self.f["ramp_outer"].setEnabled(self.cut.ramp > 0)
-        if self.grbl:                                    # moc min. liczy się tu tylko przy zmiennej mocy
+        if self.one:                                     # moc min. liczy się tu tylko przy zmiennej mocy
             self.base.setRowVisible(self.f["min_power"], self.cut.ramp > 0 if m == "fill"
                                     else m == "image" and self.cut.dither == "gray")
         for k in ("on_delay", "off_delay"):
@@ -319,7 +321,7 @@ class LayersPanel(QWidget):
         d = self.win.settings.device
         self._loading = True
         self.speed.set_device(d)
-        one = d.kind in ("gcc", "grbl")                  # GRBL sam zmniejsza moc przy zwalnianiu
+        one = d.kind in ("gcc", "grbl", "m2")            # GRBL sam zmniejsza moc przy zwalnianiu
         self.pmin.setVisible(not one)
         self.pow_l.setText(tr("Moc") if one else tr("Moc maks. / min."))
         self._loading = False
@@ -460,7 +462,7 @@ class MaterialPanel(QWidget):
         v.addWidget(self.t, 1)
         v.addWidget(row(button(tr("Zastosuj"), fn=self.apply, tip=tr("Wpisz ustawienia do wybranej warstwy")),
                         button(tr("Dodaj z warstwy..."), fn=self.add), button(tr("Usuń"), fn=self.remove)))
-        v.addWidget(row(button(tr("Importuj..."), fn=self.import_, tip=tr("Także biblioteki i pakiety LightBurna (.clb, .lbzip)")),
+        v.addWidget(row(button(tr("Importuj..."), fn=self.import_, tip=tr("Także ustawienia z programów LightBurn, RDWorks i K40 Whisperer")),
                         button(tr("Eksportuj..."), fn=self.export), stretch=True))
         self.refresh()
 
@@ -531,7 +533,7 @@ class MaterialPanel(QWidget):
 
     def import_(self):
         fn, _ = QFileDialog.getOpenFileName(self, tr("Importuj bibliotekę"), "",
-                                            tr("Biblioteki (*.json *.clb *.lbzip)"))
+                                            tr("Biblioteki") + " (*.json *.clb *.lbzip *.lib *.rld k40*.txt)")
         if not fn:
             return
         if not fn.lower().endswith(".json"):

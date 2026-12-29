@@ -35,7 +35,7 @@ class AboutDialog(QDialog):
         self.tabs = QTabWidget()
         v.addWidget(self.tabs, 1)
         self._page(tr("O programie"), "<p>" + tr("Projektowanie, cięcie i grawerowanie laserem na sterownikach Ruida, "
-                                               "GRBL i GCC LaserPro Spirit, z odczytem znaczników druku z kamery.")
+                                               "GRBL, M2 Nano (K40) i GCC LaserPro Spirit, z odczytem znaczników druku z kamery.")
                    + "</p><p>" + tr("<b>Program został stworzony przy użyciu sztucznej inteligencji (AI).</b> Zanim "
                                     "użyjesz go do prawdziwej pracy, wypróbuj go na symulatorze i na odpadzie.")
                    + "</p><p>" + tr("LaserPilot powstał z potrzeby: brakowało bezpłatnej alternatywy, która jest "

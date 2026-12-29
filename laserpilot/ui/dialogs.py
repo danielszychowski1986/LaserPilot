@@ -17,6 +17,7 @@ from ..core import lens as lens_
 from ..core import raster
 from ..core.devices import KINDS, new_device
 from ..gcc.port import list_printers
+from ..lihuiyu.codes import BOARDS
 from ..ruida import protocol as p
 from ..ruida.transport import list_serial_ports
 from .widgets import (Combo, Form, Int, Num, SpeedNum, ask, button, on_change, row, set_value,
@@ -28,12 +29,15 @@ class DeviceDialog(QDialog):
                        "tcp": tr("Sieć TCP (RDC8445S, moduły Wi-Fi)"), "sim": tr("Symulator")},
              "grbl": {"usb": tr("USB (port COM)"), "tcp": tr("Sieć Wi-Fi lub Ethernet (TCP)"),
                       "sim": tr("Symulator")},
+             "m2": {"usb": "USB", "sim": tr("Symulator")},
              "gcc": {"printer": tr("Drukarka Windows (USB, LPT lub sieć)"), "lpt": tr("Bezpośrednio port LPT"),
                      "sim": tr("Symulator")}}
     # pola widoczne tylko dla niektórych rodzajów sterownika
     ONLY = {**dict.fromkeys(("model", "magic", "lasers"), ("ruida",)),
-            **dict.fromkeys(("port", "host", "origin", "has_z", "z_table", "z_invert", "z_speed", "z_range", "head_dx", "head_dy"),
-                            ("ruida", "grbl")),
+            **dict.fromkeys(("port", "host", "has_z", "z_table", "z_invert", "z_speed", "z_range"), ("ruida", "grbl")),
+            **dict.fromkeys(("origin", "head_dx", "head_dy"), ("ruida", "grbl", "m2")),
+            "frame_speed": ("ruida", "grbl", "gcc"),
+            **dict.fromkeys(("m2_help", "board", "m2_power", "m2_jump", "m2_scale_x", "m2_scale_y"), ("m2",)),
             **dict.fromkeys(("baud", "tcp_port", "grbl_smax", "grbl_air", "grbl_home", "grbl_x0", "grbl_y0"), ("grbl",)),
             **dict.fromkeys(("printer", "lpt", "gcc_help", "max_speed", "gcc_x0", "gcc_raster"), ("gcc",))}
 
@@ -70,6 +74,10 @@ class DeviceDialog(QDialog):
                 "Laser GCC jest dla Windows drukarką. Jeśli nie ma go na liście, dodaj w Windows drukarkę "
                 "„Generic / Text Only” na porcie, do którego jest podłączony (USB001, LPT1...), i otwórz to "
                 "okno ponownie."))),
+            ("board", tr("Płytka"), Combo([(k, t) for k, t in BOARDS.items()])),
+            ("m2_help", "", self._note(tr(
+                "Nazwa jest nadrukowana na płytce, np. „6C6879-LASER-M2”. Na nowym komputerze zainstaluj sterownik "
+                "USB: CH341 z płyty od lasera albo ten z instalatora K40 Whisperer. Wystarczy jeden z nich."))),
             ("port", tr("Port COM"), Combo([("", tr("wykryj automatycznie"))] + [
                 (d, f"{t}{tr('  (FTDI - możliwa Ruida)') if r else ''}") for d, t, r in list_serial_ports()])),
             ("baud", tr("Prędkość łącza"), Combo([(b, f"{b}") for b in (
@@ -99,6 +107,13 @@ class DeviceDialog(QDialog):
                 "Współrzędna maszyny w rogu stołu wybranym wyżej. Zwykle 0. Gdy po bazowaniu maszyna liczy "
                 "ujemnie, program zaproponuje właściwą wartość."))),
             ("grbl_y0", tr("Zero stołu: Y"), Num(0, -10000, 10000, 2, 1, " mm")),
+            ("m2_power", tr("Moc"), Combo({"knob": tr("ustawiana pokrętłem na maszynie"),
+                                           "pulse": tr("z programu, impulsami lasera"),
+                                           "pwm": tr("z programu, tylko M3 Nano")})),
+            ("m2_jump", tr("Przejazdy"), QCheckBox(tr("szybkie, bez zatrzymywania programu"))),
+            ("m2_scale_x", tr("Korekta wymiaru X"), Num(1, 0.5, 2, 5, 0.001, "", tr(
+                "Wymiar z rysunku podziel przez zmierzony. Przykład: miało być 100 mm, wyszło 99,5 mm, wpisz 1,00503."))),
+            ("m2_scale_y", tr("Korekta wymiaru Y"), Num(1, 0.5, 2, 5, 0.001)),
             ("max_power", tr("Ostrzegaj powyżej mocy"), Num(80, 1, 100, 0, 5, " %")),
             ("frame_speed", tr("Prędkość ramki"), Num(200, 1, 2000, 0, 10, " mm/s")),
             ("lasers", tr("Liczba laserów"), Combo({1: "1", 2: "2", 3: "3", 4: "4"})),
@@ -143,6 +158,11 @@ class DeviceDialog(QDialog):
         self._load()
         self.l.currentRowChanged.connect(self._switch)
         self.f["link"].currentIndexChanged.connect(lambda *_: self._link_rows())
+        self.f["m2_power"].setToolTip(tr(
+            "Impulsy: laser włącza się i gasi wiele razy na milimetr, więc mniejsza moc to krótsze błyski. Moc na maszynie "
+            "ustaw wtedy na największą, jakiej używasz. Trzecia możliwość działa tylko na M3 Nano."))
+        self.f["m2_jump"].setToolTip(tr("Wyłącz, jeśli po dłuższych przejazdach kontury są przesunięte. Praca będzie "
+                                        "trwała dłużej."))
         self.f["z_invert"].setToolTip(tr("Naciśnij Z+ w panelu Ruch. Jeśli stół lub głowica rusza w dół zamiast w górę, "
                                          "zaznacz to pole."))
         self.f["has_z"].toggled.connect(lambda *_: self._z_rows())
@@ -165,7 +185,7 @@ class DeviceDialog(QDialog):
                 self.form[k].setRowVisible(self.f[k], on)
 
     def _z_rows(self):
-        on = self.devs[self.cur].kind != "gcc" and self.f["has_z"].isChecked()
+        on = self.devs[self.cur].kind in self.ONLY["has_z"] and self.f["has_z"].isChecked()
         for k in ("z_table", "z_invert", "z_speed", "z_range"):
             self.form[k].setRowVisible(self.f[k], on)
 
@@ -198,7 +218,7 @@ class DeviceDialog(QDialog):
         for i in (3, 4):                                 # obrotnica i korekta skanu
             self.tabs.setTabVisible(i, d.kind != "gcc")
         for k, w in self.f.items():
-            if k == "gcc_help":
+            if k in ("gcc_help", "m2_help"):
                 continue
             if k == "lpt":
                 w.set(d.port if d.port.startswith("LPT") else "LPT1")
@@ -225,7 +245,7 @@ class DeviceDialog(QDialog):
         for k, w in self.f.items():
             if d.kind not in self.ONLY.get(k, (d.kind,)):
                 continue                                 # pole innego rodzaju maszyny
-            if k == "gcc_help":
+            if k in ("gcc_help", "m2_help"):
                 continue
             if k == "lpt":
                 d.port = w.key()
@@ -430,12 +450,14 @@ def parse_range(text: str) -> list[float]:
 
 
 def material_test(win):
-    f = Form(win, tr("Test materiału"), tr("Siatka pól o różnej prędkości i mocy. Zakres wpisz jako "
-             "od-do/liczba (np. 50-300/6) albo jako listę wartości oddzielonych spacją."), tr("Utwórz"))
     d = win.settings.device
+    knob = d.kind == "m2" and d.m2_power == "knob"
+    f = Form(win, tr("Test materiału"), tr("Siatka pól o różnej prędkości i mocy. Zakres wpisz jako "
+             "od-do/liczba (np. 50-300/6) albo jako listę wartości oddzielonych spacją.")
+             + (" " + tr("Moc ustaw pokrętłem na maszynie, siatka zmienia tylko prędkość.") if knob else ""), tr("Utwórz"))
     gcc = d.kind == "gcc"                                 # 16 pisaków: 15 pól i opisy
     f.add("speeds", tr("Prędkości [%]") if gcc else tr("Prędkości [mm/s]"), QLineEdit("10-50/5" if gcc else "50-300/6"))
-    f.add("powers", tr("Moce [%]"), QLineEdit("20-60/3" if gcc else "10-60/6"))
+    f.add("powers", tr("Moce [%]"), QLineEdit("20-60/3" if gcc else "50" if knob else "10-60/6"))
     f.add("mode", tr("Rodzaj"), Combo({"fill": tr("wypełnienie"), "line": tr("linia (cięcie)")}))
     f.add("interval", tr("Odstęp linii"), Num(0.1, 0.01, 5, 3, 0.01, " mm"))
     f.add("passes", tr("Przejścia"), Int(1, 1, 50))
